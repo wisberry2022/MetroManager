@@ -11,6 +11,7 @@ const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 const Text = preload("res://scripts/ui/proposal_presentation.gd")
 const Operations = preload("res://scripts/ui/operations_view.gd")
 const MapView = preload("res://scripts/ui/stage1_map.gd")
+const GOVERNMENT_ACTION := "submit_government_review"
 
 var controls: Dictionary = {}
 var labels: Dictionary = {}
@@ -80,7 +81,7 @@ func _ready() -> void:
 	for action: String in Text.ACTIONS:
 		_button(self, action, Text.ACTIONS[action], _request.bind(action))
 		Operations.add_text(self, labels, action, "")
-	Operations.add_text(self, labels, "facts", "추가 사실 자료 미공급 · 재접수 제한")
+	Operations.add_text(self, labels, "facts", "")
 	Operations.add_text(self, labels, "feedback", "")
 	_button(self, "construction", "같은 사업 공사·검증 (P05)", _construction)
 	_button(self, "refresh", "현재 상태 다시 확인", _refresh)
@@ -125,7 +126,11 @@ func present(state: Variant) -> bool:
 
 func _consumer_fields_valid(packet: Dictionary) -> bool:
 	for item: Dictionary in packet.snapshot.proposals:
-		if not item.get("name") is String or not Contract.strings(item.get("persuasion_used_for")):
+		if (
+			not item.get("name") is String
+			or not Contract.strings(item.get("persuasion_used_for"))
+			or not Contract.strings(item.get("business_alias_slots"))
+		):
 			return false
 	for record: Variant in packet.snapshot.commands:
 		if not record is Dictionary or not record.get("command") is Dictionary:
@@ -173,6 +178,8 @@ func _plan_selected(index: int) -> void:
 func _render() -> void:
 	labels.status.text = "현재 제안 상태 확인 불가" if not available else "제안 슬롯을 선택하세요"
 	labels.identity.text = ""
+	labels.facts.text = "" if available else "추가 사실 자료 확인 불가"
+	controls[GOVERNMENT_ACTION].text = Text.ACTIONS[GOVERNMENT_ACTION]
 	for id: String in ["validation", "prediction", "review", "requests", "decisions", "contract"]:
 		labels[id].text = ""
 	for slot: String in ["P-A", "P-B"]:
@@ -196,6 +203,7 @@ func _render() -> void:
 		labels.requests.text = Text.request_text(shown.snapshot.commands, selected_slot)
 		labels.decisions.text = Text.decisions_text(row)
 		labels.contract.text = Text.contract_text(row)
+		labels.facts.text = Text.fact_text(shown.snapshot.fact_supply, row.business_alias_slots)
 	_render_map()
 	if not row.is_empty():
 		_render_actions()
@@ -215,8 +223,10 @@ func _render_actions() -> void:
 	controls.down.disabled = not edit or not _map_valid or index < 0 or index >= stops.size() - 1
 	controls.predict.disabled = not row.predict_state.allowed
 	controls.predict.tooltip_text = Text.reasons(row.predict_state.reason_codes)
+	if row.government_retry_state.applicable:
+		controls[GOVERNMENT_ACTION].text = Text.GOVERNMENT_RETRY_LABEL
 	for action: String in Text.ACTIONS:
-		var allowed: Dictionary = row.action_states[action]
+		var allowed := _action_state(action)
 		controls[action].disabled = not allowed.allowed
 		labels[action].text = "현재 요청 가능" if allowed.allowed else Text.reasons(allowed.reason_codes)
 	controls.construction.disabled = row.business_contract.is_empty()
@@ -299,12 +309,32 @@ func _can_request(action: String) -> bool:
 		return row.edit_state.allowed
 	if action == "predict_proposal":
 		return row.predict_state.allowed
-	return row.action_states.get(action, {}).get("allowed", false)
+	return _action_state(action).get("allowed", false)
+
+
+func _action_state(action: String) -> Dictionary:
+	var retry: Dictionary = row.government_retry_state
+	if action != GOVERNMENT_ACTION or not retry.applicable:
+		return row.action_states.get(action, {})
+	if not retry.fact_id.is_empty():
+		# 관련 슬롯이 달라도 같은 사실의 미처리 요청은 한 번만 받는다.
+		for record: Dictionary in shown.snapshot.commands:
+			if (
+				record.pending
+				and record.command.get("action") == GOVERNMENT_ACTION
+				and record.command.get("fact_id") == retry.fact_id
+			):
+				return {"allowed": false, "reason_codes": ["RETRY_ADMISSION_PENDING"]}
+	return retry
 
 
 func _request(action: String) -> void:
-	if _can_request(action):
-		_emit_command(action)
+	if not _can_request(action):
+		return
+	var payload := {}
+	if action == GOVERNMENT_ACTION and row.government_retry_state.applicable:
+		payload["fact_id"] = row.government_retry_state.fact_id
+	_emit_command(action, payload)
 
 
 func _emit_command(action: String, payload: Dictionary = {}) -> void:
@@ -317,10 +347,10 @@ func _emit_command(action: String, payload: Dictionary = {}) -> void:
 			"binding": row.binding.duplicate(true)
 		}
 	)
-	if action in ["submit_government_review", "submit_persuasion", "sign_proposal_contract"]:
+	if action in [GOVERNMENT_ACTION, "submit_persuasion", "sign_proposal_contract"]:
 		for index: int in range(row.decisions.size() - 1, -1, -1):
 			var decision: Dictionary = row.decisions[index]
-			var kind := "CITY" if action == "submit_government_review" else "GOVERNMENT"
+			var kind := "CITY" if action == GOVERNMENT_ACTION else "GOVERNMENT"
 			if (
 				decision.kind == kind
 				or (action == "sign_proposal_contract" and decision.kind != "CITY")

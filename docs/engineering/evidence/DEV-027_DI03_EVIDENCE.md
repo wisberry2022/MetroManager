@@ -46,3 +46,32 @@ Godot 4.7.2 headless에서 W04B, Session API, VS-02 자동 공급·운행, 제�
 
 Agent-ID: AGT-DEV-0004
 Task-ID: DEV-027
+
+
+## 5. UI11/12 기능 L2 반영과 국소 화면 확인 — 2026-11-28
+
+[기능 L2 한정 수용](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7238259500)의 두 조건을 PR #189 병합본 `0c5dc3935261a70661ca98c7889a953a9d7b64ad` 기준 로컬 브랜치 `codex/DEV-027-di03-ui11-ui12`의 기존 제안 화면에 반영했다. [작업 범위·정확한 경로](../tasks/DEV-027_W04B_VS02_IMPLEMENTATION.md#24-ui1112-기능-l2-반영-착수--dev-027)
+
+- 정부 일반 제출의 기존 버튼을 재사용한다. 재접수는 `government_retry_state`의 현재 자격에 따라 동일 슬롯·계획/예측 binding, 현재 시청 승인 `decision_id`, 유효 `fact_id`를 보낸다. 관련 슬롯에서 같은 사실의 미처리 접수도 함께 확인해 대기 중 새 요청을 차단한다.
+- `fact_supply`의 유효 0건, 예정, 발생·효력, 미사용과 사용을 근거 계획에 연결한다. 기존 정부 일반 제출 사유는 공급 상태를 나타내는 데 사용하지 않는다. 요청 이력에서 접수/사용 시각과 당시 실패를 표시하고 버튼 옆에 현재 제한을 표시한다.
+
+| 표본 | 실제 Control 및 명령 확인 |
+| --- | --- |
+| T2039·T2040 | 사건은 T2039에 예정 상태로 표시된다. 별개 슬롯은 관련 사실 없음이다. T2040에는 발생·효과와 미사용이 표시되며 현재 예측이 필요한 사유를 보인다. |
+| T2099 | 모델의 `government_retry_state.allowed`는 true이고 사실은 미사용이다. UI는 같은 사실의 접수 대기를 표시하고 버튼을 비활성화한다. 같은 버튼의 콜백을 다시 호출해도 새 명령 발행 0, Session 상태 차이 0이다. |
+| T2100 | 실제 접수 성공 결과에 소비 시각 2100이 연결된다. 화면의 대기 이력이 실제 접수와 추가 사실 사용 시각으로 갱신된다. |
+| T2072 별도 실행 | 등록 뒤 계획 변경으로 효력 검사 `STALE_PLAN_OR_PREDICTION`이 발생한다. 이력은 “요청 후 계획 또는 예측이 변경됐습니다”, 현재 버튼은 “현재 계획의 예측이 필요합니다”로 표시한다. 사실은 미사용이고 RNG 추첨 횟수는 그대로다. |
+| T3600 | 최초 사용 상태가 유지되고 동일 사업의 추가 E01은 없다. 현재 버튼에 새 사실 필요 사유가 표시된다. |
+
+기존 runner가 실제 Stage1 Host와 제안 Control을 사용한다. 버튼 신호와 게임시계 진행은 자동 입력이다. `run_proposal_ui_tests.gd`의 새 직접 영향 단언 33개를 포함해 전체 243개가 통과했다. 기록 JSON은 파일 저장 성공 단언 직전 242개를 기록한다. `.local/validation/di03-ui11-ui12/proposal-api/results.json`의 SHA256은 `eebea4460b9207b300f968b163e10c9cf1e84bb40b3a0d59b4c2a87025e2e8fd`다. `DI03_VIEW_*`에 화면 문자열·버튼 상태와 실제 제안 봉투가 있다.
+
+Godot 4.7.2의 `--headless --script tests/game/run_proposal_view_tests.gd` 전체 회귀 888개가 통과했다. 기존 키보드, RP/EX 지역 오류 가드의 동작, K01/F04 포커스·복귀 단언이 포함된다. 회귀 JSON SHA256은 `e3028ade192025d2d08d48be7737f2d59727f1143e4bef52f21789718db25211`이다. `--headless --editor --quit` 프로젝트 로드는 exit 0, 엔진 오류 0이다. 결과는 같은 실행 디렉터리의 `proposal-view/`, `load/`에 있다. PR #189 원본의 결과 JSON SHA256 `5d1936058ab2682f0a78aed9d8807f1fa574d526d7142eef9444f0b309c8f830`를 보존했다.
+
+| 실행 소스 | SHA256 |
+| --- | --- |
+| `scripts/ui/proposal_view.gd` | `8c4bf1846ea2571f466626f09f4c5c690da3a42816dfa7556c3f24a5b80456e5` |
+| `scripts/ui/proposal_presentation.gd` | `24c823500f60d953a9dd8493c76ce56fc8ba3fbd4aa17dae7bd488b4d62bfc62` |
+| `tests/game/run_proposal_ui_tests.gd` | `198da0075cda18a220a6f328b786a538b6bac0f3ce0472dd5eb2ce6dff153bd3` |
+| `tests/game/run_proposal_view_tests.gd` | `6a7d4ec2ad70f838ffd75ea716cd8bb5054da94eba4dabe3e6f4f25c0b73b4b6` |
+
+RP/EX 세부 판정, 제품 화면 수용 및 최종 인수는 대기다. DEV 자체 OS 입력, 독립 GUI, 자연 VS-02 재완주, 빌드/export, 원격 제출은 이번 로컬 변경에서 NOT_RUN이다. 게임 명세 변경 필요 없음.

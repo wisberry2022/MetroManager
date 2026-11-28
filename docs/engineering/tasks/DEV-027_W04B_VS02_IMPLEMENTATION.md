@@ -406,3 +406,19 @@ Development / AGT-DEV-0004. 별도 작업 트리 `codex/DEV-027-di03-supply`의 
 PM-022 Owner 조건부 착수 및 HQ 준비도 판단을 근거로 로컬 구현·자동/회귀·로드·DEV 자체 국소 확인을 진행한다. 기존 Pipeline 분 처리, 도시 원본·원장·시계·심사 확률·세이브·F-08은 제외한다. D01-06 제품 화면은 실제 공급의 Track A/B L2 확인 뒤 연결한다. 부서 제출 Git과 독립 GUI는 해당 단계의 유효 승인으로 진행하며, S3-12 및 전체 DEV-027·Stage 인수는 대기다.
 
 **후속 결과.** D01-01~05 모델·실제 공급, D01-06의 공급/소속 검사와 D01-07 직접 영향 자동 증거를 [공급·L2 패킷](../evidence/DEV-027_DI03_EVIDENCE.md)과 [결과 JSON](../evidence/DEV-027_DI03_RESULTS.json)에 연결한다. T600→T2040, T2099 등록→T2100 성공 소비, T2160 재실패→T3600 추가 없음과 T2072 접수 실패 미소비를 확인했다. 실제 운행 OD와 허가 당시 수요판이 예측과 일치했다. Planning의 [D01 정적 대조](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7237184859)에 실제 로컬 표본을 제공한다. 명세 변경 필요 없음. 실제 제품 화면 통합·독립 GUI·원격 제출·최종 수용은 대기다.
+
+
+## 24. UI11/12 기능 L2 반영 착수 — DEV-027
+
+Owner의 확정 L2 후속 진행 지시에 따라 PR #189 병합본 `0c5dc3935261a70661ca98c7889a953a9d7b64ad`에서 [Track A의 한정 수용과 2개 연결 조건](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7238259500)을 로컬에 반영한다. [Planning의 D01-01~05 정합성 확인](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7237834861)을 사용한다.
+
+| 경로 | 변경 범위 |
+| --- | --- |
+| `scripts/ui/proposal_view.gd` | 기존 정부 버튼에서 현재 재접수 자격과 같은 사실의 접수 대기를 함께 확인한다. 재접수 시에만 현재 시청 승인·binding에 유효 fact ID를 보낸다. |
+| `scripts/ui/proposal_presentation.gd` | 실제 공급 오류·정상 0건·예정·발생·사용, 당시 실패·현재 사유 및 성공 소비 시각을 표시한다. |
+| `tests/game/run_proposal_ui_tests.gd`, `tests/game/run_proposal_view_tests.gd` | 기존 Session runner에 국소 Host/Control 판정과 화면 표본을 추가한다. View runner에서는 1,000행 상한을 지키면서 초기 0건·예정 분기와 기존 입력/복귀를 회귀 확인한다. |
+| 본 티켓, `docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md` | L2 반영 범위·실행 및 미실행·검수 잔여를 후속 기록한다. PR #189 결과 JSON과 원본은 보존한다. |
+
+Godot 4.7.2 `--headless --editor --quit`, `--headless --script tests/game/run_proposal_view_tests.gd`, 기존 Session 계약 회귀 `run_proposal_ui_tests.gd`, `policy.py doctor/check`, `git diff --check`로 확인한다. 제품 연결의 범위는 승인된 UI11/12 기능이다. Session/Pipeline·Host 복귀·소속 guard의 기존 동작을 사용한다. RP/EX 세부 Design 판정과 실제 제품 수용, 독립 GUI 및 S3-12/Stage 최종 인수는 대기다. 원격 제출 권한은 별도로 확인한다.
+
+**로컬 검토 결과.** 재접수 대기 중 중복 발행 차단과 실제 사실·현재 사유 표시를 반영했다. 6개 경로에서 Session/Control 243개, View 회귀 888개, 프로젝트 로드 통과를 확인했다. [화면/명령 표본과 원본 해시](../evidence/DEV-027_DI03_EVIDENCE.md#5-ui1112-기능-l2-반영과-국소-화면-확인--2026-11-28)를 검토 요청한다.

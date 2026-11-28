@@ -10,6 +10,7 @@ const ACTIONS := {
 }
 const KINDS := {"CITY": "시청", "GOVERNMENT": "정부", "PERSUASION": "설득"}
 const OUTCOMES := {"APPROVED": "승인", "HELD": "보류", "REJECTED": "거부"}
+const GOVERNMENT_RETRY_LABEL := "정부 재접수 요청"
 const REASONS := {
 	"PLAN_LOCKED": "심사 중 · 편집 잠금",
 	"REVIEW_IN_PROGRESS": "심사가 진행 중입니다",
@@ -20,7 +21,13 @@ const REASONS := {
 	"HELD_DECISION_REQUIRED": "정부 보류 판정이 필요합니다",
 	"PERSUASION_ALREADY_USED": "이번 보류의 설득 기회를 사용했습니다",
 	"PERSUASION_REQUIRED": "보류된 사업은 설득 결과를 확인하세요",
-	"NEW_FACT_REQUIRED_DI03_PENDING": "추가 사실 자료 미공급 · 재접수 제한",
+	"NEW_FACT_REQUIRED_DI03_PENDING": "재접수에 사용할 새로운 사실이 필요합니다",
+	"NEW_FACT_REQUIRED": "재접수에 사용할 새로운 사실이 필요합니다",
+	"FACT_NOT_OCCURRED": "추가 사실이 아직 발생하지 않았습니다",
+	"FACT_ALREADY_USED": "이 추가 사실은 이미 사용했습니다",
+	"UNRELATED_FACT": "이번 실패와 관련된 추가 사실이 필요합니다",
+	"FACT_NOT_AFTER_DECISION": "실패 판정 뒤 발생한 추가 사실이 필요합니다",
+	"RETRY_ADMISSION_PENDING": "같은 추가 사실의 정부 재접수가 접수 대기 중입니다",
 	"PERMISSION_REQUIRED": "정부 허가가 필요합니다",
 	"PROJECT_IN_PROGRESS": "진행 중인 사업을 먼저 완료하세요",
 	"STALE_PLAN_OR_PREDICTION": "요청 후 계획 또는 예측이 변경됐습니다",
@@ -86,11 +93,14 @@ static func request_text(records: Array, slot: String) -> String:
 		var command: Dictionary = record.get("command", {})
 		if command.get("slot_id") != slot:
 			continue
+		var label: String = ACTIONS.get(command.get("action"), "요청")
+		if command.get("action") == "submit_government_review" and command.has("fact_id"):
+			label = GOVERNMENT_RETRY_LABEL
 		lines.append(
 			(
 				"%s · 요청 %s / 등록 %s"
 				% [
-					ACTIONS.get(command.get("action"), "요청"),
+					label,
 					time_text(record.get("requested_at")),
 					time_text(record.get("registered_at"))
 				]
@@ -110,11 +120,32 @@ static func request_text(records: Array, slot: String) -> String:
 					% [time_text(record.get("admitted_at")), time_text(record.get("effective_at"))]
 				)
 			)
+			if record.get("fact_consumed_at") is int:
+				lines.append("추가 사실 사용 %s" % time_text(record.fact_consumed_at))
 		else:
 			lines.append("당시 요청 처리 실패: " + reason(record.get("reason", "")))
 			if record.get("requires_new_request", false):
 				lines.append("새 요청 필요 · 현재 행동 가능 여부는 아래 버튼 사유 확인")
 	return "요청 이력 없음" if lines.is_empty() else "\n".join(lines)
+
+
+static func fact_text(supply: Dictionary, related_slots: Array) -> String:
+	if not supply.available or supply.status != "READY":
+		return "추가 사실 자료 확인 불가"
+	var lines: PackedStringArray = []
+	for fact: Dictionary in supply.scheduled:
+		if fact.slot_id in related_slots:
+			lines.append("추가 사실 발생 예정 %s" % time_text(fact.scheduled_at))
+			lines.append("근거 계획 역: " + " → ".join(fact.basis_station_ids))
+	for fact: Dictionary in supply.facts:
+		if fact.slot_id not in related_slots:
+			continue
+		lines.append(
+			"추가 사실 발생 %s / 수요 효과 %s" % [time_text(fact.occurred_at), time_text(fact.effect_at)]
+		)
+		lines.append("근거 계획 역: " + " → ".join(fact.basis_station_ids))
+		lines.append("사용 %s" % time_text(fact.consumed_at) if fact.used else "미사용")
+	return "관련 추가 사실 없음" if lines.is_empty() else "\n".join(lines)
 
 
 static func review_text(row: Dictionary) -> String:

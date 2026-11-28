@@ -1,9 +1,11 @@
 extends SceneTree
-## Session/소비 계약 자동 검사. Control·OS 입력·Design 심사가 아니다.
+## Session 계약과 DI-03 Host/Control 자동 검사. OS 입력·Design 심사와 구분한다.
 
 const FX = preload("res://tests/game/w04b_fixtures.gd")
+const Host = preload("res://scenes/stage1.tscn")
 const Guard = preload("res://scripts/ui/s01_observation_contract.gd")
 const Proposal = preload("res://scripts/model/company_proposal.gd")
+const Text = preload("res://scripts/ui/proposal_presentation.gd")
 var _checks: int = 0
 var _failures: int = 0
 var _assertions: Array[Dictionary] = []
@@ -17,6 +19,8 @@ func _initialize() -> void:
 func _run() -> void:
 	if "--verify-failure-exit" in OS.get_cmdline_user_args():
 		_expect("intentional_failure", false, true)
+	elif "--di03-controls-only" in OS.get_cmdline_user_args():
+		await _test_di03_controls()
 	else:
 		_test_commands()
 		_test_office()
@@ -25,6 +29,7 @@ func _run() -> void:
 		_test_prediction()
 		_test_di03_timing_and_retry()
 		_test_di03_failed_admission()
+		await _test_di03_controls()
 		for id: String in _samples:
 			var sample: Dictionary = _samples[id]
 			if sample.kind == "ACTUAL_SESSION_API":
@@ -46,7 +51,7 @@ func _run() -> void:
 				"failures": _failures,
 				"assertions": _assertions,
 				"samples": _samples,
-				"scope": "SESSION_SUPPLY_NO_SCREEN"
+				"scope": "SESSION_AND_HEADLESS_DI03_CONTROL_NOT_OS_GUI"
 			}
 		),
 		true
@@ -407,6 +412,162 @@ func _test_di03_failed_admission() -> void:
 	)
 	_expect("DI03/admission_no_draw", value.pipeline.proposal_snapshot().rng.draw_count, 1)
 	_samples.DI03_rejected_admission = FX.sample(value)
+
+
+func _di03_control_host(value: FX.Session) -> Control:
+	var host := Host.instantiate()
+	host.session = value
+	root.add_child(host)
+	host.set_process(false)
+	await process_frame
+	host.controls.open_proposals.pressed.emit()
+	host.proposal_view.controls["P-A"].pressed.emit()
+	return host
+
+
+func _record_di03_control(id: String, host: Control) -> void:
+	var view: Control = host.proposal_view
+	_samples[id] = {
+		"kind": "ACTUAL_CONTROL_WITH_AUTOMATIC_TIME_INPUT",
+		"state": host.session.snapshot().proposal_ui,
+		"facts_text": view.labels.facts.text,
+		"requests_text": view.labels.requests.text,
+		"government_reason": view.labels.submit_government_review.text,
+		"government_button": view.controls.submit_government_review.text,
+		"government_disabled": view.controls.submit_government_review.disabled,
+	}
+
+
+func _di03_ready_control(host: Control) -> void:
+	var value: FX.Session = host.session
+	var view: Control = host.proposal_view
+	FX.advance(value, 2040)
+	host.present(value.snapshot())
+	view.controls.predict.pressed.emit()
+	view.controls.submit_city_review.pressed.emit()
+	FX.advance(value, 2071)
+	host.present(value.snapshot())
+	_expect(
+		"DI03/view_retry_title",
+		view.controls.submit_government_review.text,
+		Text.GOVERNMENT_RETRY_LABEL
+	)
+	_expect("DI03/view_retry_enabled", view.controls.submit_government_review.disabled, false)
+
+
+func _test_di03_controls() -> void:
+	var value := _di03_first_failure(4)
+	FX.advance(value, 2039)
+	var host := await _di03_control_host(value)
+	var view: Control = host.proposal_view
+	var button: Button = view.controls.submit_government_review
+	_expect("DI03/view_scheduled", view.labels.facts.text.contains("발생 예정"), true)
+	_expect(
+		"DI03/view_failure_stops", view.labels.facts.text.contains(" → ".join(FX.ROUTE_A)), true
+	)
+	_expect("DI03/view_scheduled_disabled", button.disabled, true)
+	view.controls["P-B"].pressed.emit()
+	_expect("DI03/view_none_for_unrelated_slot", view.labels.facts.text, "관련 추가 사실 없음")
+	view.controls["P-A"].pressed.emit()
+	_record_di03_control("DI03_VIEW_T2039", host)
+	FX.advance(value, 2040)
+	host.present(value.snapshot())
+	_expect("DI03/view_occurred", view.labels.facts.text.contains("수요 효과"), true)
+	_expect("DI03/view_unused", view.labels.facts.text.contains("미사용"), true)
+	_expect(
+		"DI03/view_prediction_reason",
+		view.labels.submit_government_review.text,
+		Text.reason("PREDICTION_NOT_CURRENT")
+	)
+	_record_di03_control("DI03_VIEW_T2040", host)
+	_di03_ready_control(host)
+	FX.advance(value, 2099)
+	host.present(value.snapshot())
+	var fact_id: String = view.row.government_retry_state.fact_id
+	var city: Dictionary = view.row.decisions.back()
+	var binding: Dictionary = view.row.binding.duplicate(true)
+	button.pressed.emit()
+	var pending: Dictionary = view.shown.snapshot.commands.back()
+	_expect("DI03/view_fact_id_sent", pending.command.get("fact_id"), fact_id)
+	_expect("DI03/view_current_city_sent", pending.command.get("decision_id"), city.decision_id)
+	_expect("DI03/view_current_binding_sent", pending.command.get("binding"), binding)
+	_expect("DI03/view_pending_supply_allowed", view.row.government_retry_state.allowed, true)
+	_expect("DI03/view_pending_button_disabled", button.disabled, true)
+	_expect(
+		"DI03/view_pending_reason",
+		view.labels.submit_government_review.text,
+		Text.reason("RETRY_ADMISSION_PENDING")
+	)
+	_expect("DI03/view_pending_unused", view.shown.snapshot.fact_supply.facts[0].used, false)
+	var before := value.snapshot()
+	var emitted: Array[Dictionary] = []
+	var capture := func(command: Dictionary) -> void: emitted.append(command.duplicate(true))
+	view.command_requested.connect(capture)
+	button.pressed.emit()
+	view.command_requested.disconnect(capture)
+	_expect("DI03/view_duplicate_no_signal", emitted.size(), 0)
+	_expect("DI03/view_duplicate_no_session_effect", value.snapshot(), before)
+	_record_di03_control("DI03_VIEW_T2099", host)
+	FX.advance(value, 2100)
+	host.present(value.snapshot())
+	var accepted := value.proposal_result(pending.command_id)
+	_expect("DI03/view_admitted_consumed", accepted.get("fact_consumed_at"), 2100)
+	_expect("DI03/view_pending_cleared", view.labels.requests.text.contains("접수 대기"), false)
+	_expect(
+		"DI03/view_receipt_consumption_time",
+		view.labels.requests.text.contains("추가 사실 사용 " + Text.time_text(2100)),
+		true
+	)
+	_expect(
+		"DI03/view_used_time", view.labels.facts.text.contains("사용 " + Text.time_text(2100)), true
+	)
+	_record_di03_control("DI03_VIEW_T2100", host)
+	FX.advance(value, 3600)
+	host.present(value.snapshot())
+	_expect(
+		"DI03/view_single_fact_after_refailure", view.shown.snapshot.fact_supply.facts.size(), 1
+	)
+	_expect(
+		"DI03/view_no_new_fact_reason",
+		view.labels.submit_government_review.text,
+		Text.reason("NEW_FACT_REQUIRED")
+	)
+	_record_di03_control("DI03_VIEW_T3600", host)
+	host.queue_free()
+	await process_frame
+	await _test_di03_control_failed_admission()
+
+
+func _test_di03_control_failed_admission() -> void:
+	var value := _di03_first_failure(1)
+	var host := await _di03_control_host(value)
+	_di03_ready_control(host)
+	var view: Control = host.proposal_view
+	view.controls.submit_government_review.pressed.emit()
+	var id: String = view.shown.snapshot.commands.back().command_id
+	var edit := FX.session_command(value, "di03-ui-change-plan", "edit_proposal")
+	edit.station_ids = FX.ROUTE_B.duplicate()
+	_expect("DI03/view_changed_plan_accepted", value.request_proposal(edit).accepted, true)
+	FX.advance(value, 2072)
+	host.present(value.snapshot())
+	var failed := value.proposal_result(id)
+	_expect("DI03/view_failed_effective_reason", failed.get("reason"), "STALE_PLAN_OR_PREDICTION")
+	_expect("DI03/view_failed_no_consume_time", failed.has("fact_consumed_at"), false)
+	_expect("DI03/view_failed_fact_unused", view.labels.facts.text.contains("미사용"), true)
+	_expect(
+		"DI03/view_failed_historical",
+		view.labels.requests.text.contains(Text.reason("STALE_PLAN_OR_PREDICTION")),
+		true
+	)
+	_expect(
+		"DI03/view_failed_current_reason",
+		view.labels.submit_government_review.text,
+		Text.reason("PREDICTION_NOT_CURRENT")
+	)
+	_expect("DI03/view_failed_no_draw", view.shown.snapshot.rng.draw_count, 1)
+	_record_di03_control("DI03_VIEW_REJECTED_T2072", host)
+	host.queue_free()
+	await process_frame
 
 
 func _test_guard() -> void:
