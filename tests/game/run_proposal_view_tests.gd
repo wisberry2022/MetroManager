@@ -228,11 +228,11 @@ func _branches() -> void:
 			_expect(
 				"persuasion_branch:" + str(seed_value), _view.row.decisions.back().outcome, expected
 			)
-		_expect("DI03_visible", _view.labels.facts.text.contains("미공급"), true)
 		if seed_value in [1, 0]:
 			_expect("failure_reentry_block", _view.controls.submit_government_review.disabled, true)
-			var facts: String = _view.labels.submit_government_review.text
-			_expect("failure_not_zero_facts", facts.contains("미공급"), true)
+			_expect("DI03_scheduled", _view.labels.facts.text.contains("발생 예정"), true)
+			var fact_reason: String = _view.labels.submit_government_review.text
+			_expect("failure_waits_for_fact", fact_reason, Text.reason("FACT_NOT_OCCURRED"))
 		else:
 			_expect("permit_no_contract", _view.row.business_contract.is_empty(), true)
 			_expect("permit_no_p05", _view.controls.construction.disabled, true)
