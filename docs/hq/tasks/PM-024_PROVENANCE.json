@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "task_id": "PM-024",
+  "primary_agent_id": "AGT-PM-0002",
+  "base_sha": "6f23cb80b05fa10118d9644e1e58e0bf1d6ed144",
+  "artifacts": [
+    {
+      "path": "docs/hq/PM-024_STAGE3_CLOSEOUT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "9ac973e488020ab4b16c9015d1298b97c68aaa00"
+    },
+    {
+      "path": "docs/hq/PM-024_W09_EXECUTION_PLAN.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "8df085f51457ff4caa170183c39dac27c7fa8a3f"
+    },
+    {
+      "path": "docs/hq/requests/PM-024_W09_DEPARTMENT_REQUESTS.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "520920f5f7cb775e55754814b7058bf53f81622b"
+    },
+    {
+      "path": "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "0f91ef5482677626d3b555e2cfb5eb9350642e72"
+    },
+    {
+      "path": "docs/hq/STAGE3_FINAL_EVIDENCE_MATRIX.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "13f78adb7534231e9c6d184d4e1f687a94cc90e7",
+      "old_blob_sha": "db2f39859135cc0a1a7f769f5c6cf89fe9bfc941"
+    },
+    {
+      "path": "docs/hq/PM-020_STAGE3_EXECUTION_PLAN.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "792e9cd836930faea4e33a2701fd397e844c24d0",
+      "old_blob_sha": "171df3198fc588522b594ee039f8709fe6511e25"
+    },
+    {
+      "path": "docs/hq/STAGE3_S3_12_ACCEPTANCE_SCOPE.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "e566e3ba31449abf292416a393355f738c4c6731",
+      "old_blob_sha": "759122b08cabff81541b6416134a233a35fe7e06"
+    },
+    {
+      "path": "docs/hq/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "7b0f5305073c06817a4f4d5f9606d9da2e61edf2",
+      "old_blob_sha": "5f31b8304a7c9251ce2755d70f1463250e3ab76d"
+    },
+    {
+      "path": "docs/hq/requests/PM-022_DI03_DEPARTMENT_REQUESTS.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "bad6909c149fb49bea8182a01a20a5a4f034f975",
+      "old_blob_sha": "9fd35fdb4721648745e5afedce20f031e8717837"
+    },
+    {
+      "path": "docs/hq/tasks/PM-024_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796",
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036",
+        "docs/hq/tasks/PM-024_STAGE3_CLOSEOUT_W09_PLAN.md"
+      ],
+      "blob_sha": "943ad49046dfb6601dc77aa8efc46a6f20acb932"
+    }
+  ],
+  "notes": "REPORT_ONLY; HQ document commit/push/PR authorized. Merge, other-department implementation/Git and MVP/release acceptance are separate. Original authorship, fixed execution evidence and approved deferrals preserved. Manifest excludes itself."
+}
