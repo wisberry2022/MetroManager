@@ -1,6 +1,6 @@
 # PM-022 — DI-03 착수 및 부서별 실행 요청 — 완료 이력
 
-> **2026-11-29 PM-023 현재 상태:** [Owner 결정](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844)으로 DI-03 제품 수용·DEV-027 DONE·S3-12 최종 인수가 확정되고 #185는 CLOSED(completed)다. 이 문서의 아래 착수/미수용 문구는 **2026-11-28 당시 실행 요청의 보존 원문**이다. 같은 구현·GUI·정책 승인을 다시 시작하지 않는다. 현재 후속은 [최종 증거표](../STAGE3_FINAL_EVIDENCE_MATRIX.md) G01~07과 #186의 S3-11 취합이다. 새로운 구현/검증/Git 권한을 부여하지 않는다.
+> **2026-11-29 PM-023 현재 상태:** [Owner 결정](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844)으로 DI-03 제품 수용·DEV-027 DONE·S3-12 최종 인수가 확정되고 #185는 CLOSED(completed)다. 이 문서의 아래 착수/미수용 문구는 **2026-11-28 당시 실행 요청의 보존 원문**이다. 같은 구현·GUI·정책 승인을 다시 시작하지 않는다. 이후 [#186 최종 결정](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796)으로 S3-11·Stage 3 인수도 완료됐다. 현재 후속은 [W09 계획](../PM-024_W09_EXECUTION_PLAN.md)과 [PM-024 요청서](PM-024_W09_DEPARTMENT_REQUESTS.md)다. 새로운 구현/검증/Git 권한을 부여하지 않는다.
 
 > **PM-023 후속 취합:** G01-A/B 결과·F01 배율·F03 승인 콘텐츠 공급/정적 PASS가 최종 증거표 M15~19에 연결됐다. F03 제품 적용은 Stage 3 이후·MVP 최종 인수 전, F01 최종 규격/폰트는 W09 준비~MVP 인수 전이다. 현재 Design 후속은 AGT-DSG-0005, 기존 DI-03·Track A/B 판정은 원 저자를 유지한다. 아래 완료된 착수 요청은 다시 수행하지 않는다.
 
