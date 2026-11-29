@@ -61,8 +61,20 @@ func advance_usec(elapsed: int) -> void:
 
 
 func snapshot() -> Dictionary:
+	return _snapshot(pipeline.clock.snapshot(), pipeline.snapshot())
+
+
+## 화면 갱신은 기본 Pipeline에서 검증용 실행 추적을 만들지 않는다.
+func view_snapshot() -> Dictionary:
 	var clock := pipeline.clock.snapshot()
-	var current := pipeline.snapshot()
+	# 별도 Pipeline이 제공하는 기존 관측은 snapshot() 재정의를 따른다.
+	var current := (
+		pipeline.view_snapshot() if pipeline.get_script() == Pipeline else pipeline.snapshot()
+	)
+	return _snapshot(clock, current)
+
+
+func _snapshot(clock: Dictionary, current: Dictionary) -> Dictionary:
 	var daily := pipeline.reports.current(current.day_id)
 	var day: int = current.day_id - 1
 	var report := pipeline.reports.report(day) if day > 0 else {}
