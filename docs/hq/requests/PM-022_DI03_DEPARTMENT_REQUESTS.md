@@ -1,4 +1,8 @@
-# PM-022 — DI-03 착수 및 부서별 실행 요청
+# PM-022 — DI-03 착수 및 부서별 실행 요청 — 완료 이력
+
+> **2026-11-29 PM-023 현재 상태:** [Owner 결정](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844)으로 DI-03 제품 수용·DEV-027 DONE·S3-12 최종 인수가 확정되고 #185는 CLOSED(completed)다. 이 문서의 아래 착수/미수용 문구는 **2026-11-28 당시 실행 요청의 보존 원문**이다. 같은 구현·GUI·정책 승인을 다시 시작하지 않는다. 현재 후속은 [최종 증거표](../STAGE3_FINAL_EVIDENCE_MATRIX.md) G01~07과 #186의 S3-11 취합이다. 새로운 구현/검증/Git 권한을 부여하지 않는다.
+
+## 2026-11-28 착수 요청 원문 — 당시 상태 보존
 
 - 발신: HQ / AGT-PM-0002 / 2026-11-28 KST. 정본 후속: [#185](https://github.com/wisberry2022/MetroManager/issues/185).
 - 원문: [Owner 결정/HQ 착수 판단](https://github.com/wisberry2022/MetroManager/issues/146#issuecomment-7236141995), [PM-022 승인 범위](../tasks/PM-022_S3_12_DI03_TRANSITION.md).

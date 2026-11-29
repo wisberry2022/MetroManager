@@ -1,15 +1,15 @@
 # PM-020 — Stage 3 실행 계획·통합 인수표
 
-- 최초 계획: HQ / AGT-PM-0002 / 2026-11-15. 최신 갱신: **PM-022 / 2026-11-28 (Asia/Seoul)**.
+- 최초 계획: HQ / AGT-PM-0002 / 2026-11-15. 최신 갱신: **PM-023 / 2026-11-29 (Asia/Seoul)**.
 - 현재 F-08: **O01_O07_OWNER_DIRECTION_APPROVED / FINAL_SPEC_PENDING / PRODUCT_APPLICATION_SCOPE_PENDING / F08_OPEN**.
-- 최신 확인 main: `1c4481187980fe6b37de0fec8e0019f2736ce1f2`. 최초 PM-020 기준 `96c51ae6c3352195b9a8e8b89f92dd51c13be81c` 및 [PR #145](https://github.com/wisberry2022/MetroManager/pull/145) 병합 이력은 보존한다.
-- [이번 Owner 승인·HQ Git 범위](tasks/PM-021_STAGE3_F08_DIRECTIONS.md) / [검증 결과](tasks/PM-021_RESULT.md) / [최초 요청](tasks/PM-020_STAGE3_ENTRY_PLAN.md).
+- 최신 확인 main: `7ca1f3c5beb40cddcd43b0e9b9596667737d7a20`. 과거 PM-020/021/022 계획·실행 기준은 Git 이력과 기존 티켓에 보존한다.
+- [현재 문서 갱신 범위](tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md) / [검증 결과](tasks/PM-023_RESULT.md) / [최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md).
 
-> **PM-022 현재 적용:** [OD-S312-01·02 승인](https://github.com/wisberry2022/MetroManager/issues/146#issuecomment-7236141995)으로 DEV-027 DI-03 비의존 구현·관측된 국소 검수는 한정 종료한다. [S3-12 상세 행/증거/처분](STAGE3_S3_12_ACCEPTANCE_SCOPE.md)과 [DI-03 부서 착수 요청](requests/PM-022_DI03_DEPARTMENT_REQUESTS.md)을 현재 정본으로 적용한다. DI-03은 Stage 3 필수 유지, HQ 착수 가능 판단으로 범위 내 로컬 구현·검증을 시작한다. #185는 DI-03, #186은 S3-12→S3-11, #104는 RP/EX 관측 한계, #92는 F-08 잔여를 관리한다. #146은 비의존 협의/검수의 종료 기록으로 보존한다. 아래 PM-020/021 당시의 미래 공급·HOLD·전체 진척 미평가 표현은 그 시점의 이력이며 현재 결정을 되돌리지 않는다. **DEV-027 전체 DONE·전체 Design·S3-12/Stage 최종 인수는 대기**다.
+> **PM-023 현재 적용:** [Owner 최종 결정](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844)으로 DI-03 제품 수용·#185 종료, **DEV-027 전체 DONE / S3-12 최종 인수 완료**. 이전 비의존 한정 종료와 신규 DI-03 공급·기획/Design·필수 CI를 결합한다. [S3-12 상세 범위](STAGE3_S3_12_ACCEPTANCE_SCOPE.md)와 [최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md)를 따른다. **S3-11/Stage 3·전체 MVP 최종 수용은 별도**. 과거 문서의 HOLD/미공급/Owner 결정 대기는 해당 시점의 이력이다.
 
 PM-021 갱신은 [#92 Owner 결정](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7057405335)을 실행 계획과 §6 인수표에 반영한다. **O-01~07 방향 선택은 완료**됐으며 같은 선택을 재승인 대기로 돌리지 않는다. 구체 규격·실제 제품 적용·검증·S3-10 전체 수용·Stage 3 DONE은 별개다. O-02/O-07의 구체 수치 결정을 뒤로 두는 방향도 승인된 선택이다.
 
-Stage 2 DONE과 DEV-026의 Stage 3 공식 편입은 유지한다. DEV-026은 [현재 공급 한정 수용·P07 구분 승인](https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7057161624) 및 PR #158 병합까지 반영하되 원본 PARTIAL·미관측·W04B 미래 공급과 S3-12 최종 인수 대기는 보존한다. §2.1은 최초 편입 당시 판단 이력이다. W04B·VS-02의 전체 최신 실행 결과를 이번 F-08 문서 작업에서 재평가하지 않는다. 초기 계획의 미실행 기록은 당시 사실이며 후속 부서 증거를 NOT_RUN으로 되돌리는 근거가 아니다.
+Stage 2 DONE과 DEV-026의 Stage 3 편입·현재 공급 한정 수용을 유지한다. W04B 비의존 및 DI-03 실제 공급·직접 영향 심사와 S3-12 Owner 최종 인수가 완료됐다. 원 PARTIAL·미관측·P07 일반 재진입/문맥 복귀 구분은 보존한다. §2.1은 최초 편입 판단 이력이며 현재 미구현/HOLD를 뜻하지 않는다.
 
 ## 1. 현재 출발점과 우선 판단
 
@@ -18,11 +18,11 @@ Stage 2 DONE과 DEV-026의 Stage 3 공식 편입은 유지한다. DEV-026은 [�
 | Stage 2 | Owner 최종 인수, PR #144 main 반영, #141 CLOSED(completed) [R01] | W04A→W05→W06·VS-01 및 기존 GUI 수용을 기반으로 사용. Stage 2를 다시 열지 않음. |
 | DEV-025 | PR #143 공급과 [#97 기술 종료](https://github.com/wisberry2022/MetroManager/issues/97#issuecomment-7052796254), PR #157 Track B 심사 게시·병합 완료 [R10] | **기술 공급/심사 완료**. 동일 실험·첫 심사를 다시 요청하지 않음. 최종 제품 규격과 구별. |
 | F-08 / #92 | [O-01~07 권고 방향 전부 Owner 승인](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7057405335) [R10] | 방향 결정 대기 해소. **FINAL_SPEC_PENDING / #92 OPEN**. §2.2·§6.1의 실제 적용 전제와 잔여를 추적. |
-| DEV-026 / #104 | [현재 공급 한정 수용·P07 일반 재진입/문맥 복귀 구분 승인](https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7057161624), PR #158 main 반영 [R11] | **OWNER_APPROVED_LIMITED_ACCEPTANCE / OVERALL_PARTIAL**. 동일 승인/GUI 반복 비요구. W04B 미래 공급·분담 수용 연결·S3-12/Stage 최종 인수 별도. |
-| W04B / VS-02 | 승인 MVP의 자체 제안 경로가 Stage 2에서 이월됨 [R04]. 최초 PM-020은 구현 수용 NOT_VERIFIED·HQ 실행 NOT_RUN으로 기록 | PM-022: P3-A/P3-B·자연 VS-02 및 후속 국소 수용을 상세 N행/E01~08로 연결. 비의존 한정 종료 승인, DI-03 #185는 실제 구현·검증 착수, 전체 인수 #186 별도. |
+| DEV-026 / #104 | 기존 Owner 한정 수용·P07 구분 [R11], W04B/DI-03 직접 영향·S3-12 최종 수용 [R13] | **S3_12_OWNER_ACCEPTED**, 원 PARTIAL/INCONCLUSIVE 보존. #104는 관측 한계·재개 조건 추적. 동일 승인/GUI 반복 없음. |
+| W04B / VS-02 | P1/P3-A/P3-B·자연 VS-02·K/F 국소 수용·DI-03 PR189~191, Owner 전체 완료 [R13] | **DEV027_DONE / #185 CLOSED(completed)**. 전체 MVP VP 대응의 남은 연결·적용 시점은 최종 증거표 G01. |
 | INF-012 / #139 | Owner 정본·보관 담당 확정, 백업/복구 이월 승인 [R08] | Stage 3 진입의 공통 차단조건으로 올리지 않음. 이월 의무·NOT_RUN 유지. |
 
-**권고:** Stage 3의 필수 경로는 **회사 자체 제안 W04B → 기존 시공·운행 기반 연결 → 독립 VS-02 완주**로 둔다. 공통 UI 안정성을 위한 **DEV-026 구현·제품 검증을 필수 범위로 함께 수행**하고, 완료된 DEV-025 Design 심사와 F-08 승인 방향의 적용 준비를 연결한다. 최종 아트·환경 규격이 미확정이라는 이유로 W04B 의미 검토·순수 모델·최소 기능 UI 준비 전체를 멈추지 않는다. 다만 그 규격을 실제로 채택하거나 관련 제품 UI를 바꾸는 작업은 해당 결정/계약을 먼저 확인한다.
+**현재 우선순위:** 완료된 W04B·VS-02·DI-03·S3-12를 재사용해 AC/VP 최종 증거를 취합하고 F-08의 실제 적용/후속 시점을 정리한다. Stage 3 필수 제품 범위의 신규 구현·GUI 보완은 현재 특정되지 않았다. 최종 MVP 증거 연결의 차이는 기능 미완료와 구분해 §6 및 최종 증거표에서 추적한다.
 
 ## 2. Stage 3 목표와 포함·제외
 
@@ -77,12 +77,12 @@ Stage 2 DONE과 DEV-026의 Stage 3 공식 편입은 유지한다. DEV-026은 [�
 | 각 모델/화면/검증 작업 착수 | 자기 티켓·정확한 포함/제외 경로·기준 SHA·실행 범위·개별 Git 권한 | 각 담당이 현재 유효한 원문을 연결. 미확인/부족한 범위만 Owner 결정 대상으로 제출. HQ가 DEV/DSG/PLN 번호를 선점하지 않음. |
 | 새 UI 통합 | DEV 실제 payload/명령/허용 행동·사유·revision과 Track A L2 대조 | 해당 행에 계약 차이가 있으면 먼저 해결. 문서 의견·표시 fixture·실제 제품 공급을 구별. |
 | F-08 규격 종속 적용 | O-01~07 승인 방향과 Track B 심사 [R10], 실제 적용할 규격·계약 | **방향 승인 완료 / FINAL_SPEC_PENDING**. §6.1에서 해당 제품 변경의 적용 전 조건만 확인. 최종 수치 미정 때문에 W04B 준비 전체를 차단하지 않음. |
-| DEV-026 후속 적용 | 현재 공급 한정 수용·P07 구분 승인 [R11], 실제 W04B 공급/변경 영향 | 기존 승인과 증거 재사용. 미관측을 없애기 위한 전면 재실행 비요구. 미래 공급·필요한 분담 수용·S3-12 최종 취합만 구분. |
-| Stage 3 최종 인수 | 아래 필수 기준·부서 수용·필수 CI·미해결/이월·Owner 결정 | **NOT_RUN / ACCEPTANCE_PENDING**. 계획 문서 게시·병합만으로 완료 선언 금지. |
+| DEV-026 후속 적용 | 기존 한정 수용·P07 구분 + 실제 W04B/DI-03 직접 영향 수용 | **S3-12 최종 인수 완료**. 관련 변경·반대 증거·더 넓은 주장 때 영향 행만 검토. |
+| Stage 3 최종 인수 | S3-01~10/12·CI·AC/VP 차이·미해결/이월 및 Owner 결정 | **S3_11_OWNER_DECISION_PENDING**. S3-12 승인 대기는 해소. G01/G02/G07 처분을 준비한다. HQ NOT_RUN과 제품 완료 상태를 혼동하지 않음. |
 
 ## 4. 기존 승인 의미를 사용하는 구현·검증 범위
 
-게임 규칙 정본은 **C v0.7 / D v0.9 / DATA v1.4**, Gate 2·PAR·SEM/CLOSE 및 R01~03 결정이다. 과거 본문의 DRAFT/제안 표현은 최신 승인 절과 함께 읽는다. 아래는 작업 추적 요약이며 정본 수치·정책을 새로 정의하지 않는다. [R04]
+게임 규칙은 **C v0.7 / D v0.9 / DATA v1.4**의 기존 승인 및 Gate 2·PAR·SEM/CLOSE·R01~03·**PLN-016 A1+B1** 후속 결정을 따른다. 최신 C/DATA E01 개정 문안의 작성 당시 review 표기를 새 정책 미결이나 추가 승인으로 해석하지 않는다. 과거 본문의 DRAFT/제안 표현은 최신 승인 절과 함께 읽는다. 아래는 작업 추적 요약이며 정본 수치·정책을 새로 정의하지 않는다. [R04]
 
 | W04B 영역 | 기존 승인 의미와 확인할 경계 | 주 담당·인계 |
 | --- | --- | --- |
@@ -94,41 +94,42 @@ Stage 2 DONE과 DEV-026의 Stage 3 공식 편입은 유지한다. DEV-026은 [�
 
 계약·난수·입력 의미가 모호하거나 구현과 승인 명세가 충돌할 때만 [RFC 절차](../templates/RFC_AND_DECISION.md)로 해당 쟁점·영향·대안을 상정한다. 기존 Owner 결정 전체를 다시 승인 대기로 돌리지 않는다.
 
-## 5. 현재 작업 순서 — PM-022
+## 5. 현재 작업 순서 — PM-023
 
 | 우선순위 | 수행·결과 | 의존성과 종료 신호 |
 | --- | --- | --- |
-| P0 | #185 DEV-027 DI-03 로컬 모델·실제 공급·자동 경계 착수 | 정책 A1+B1 확정. 범위 내 실행은 현재 Owner 조건부 지시/HQ 판단 적용. 최신 base·선택 경로·명령 기록 |
-| P1 | 실제 payload의 A/B L2 → 해당 화면 통합 → 신규/직접 영향 검수 | 공급 생성 전 L2를 요구하지 않음. 미래 Git·독립 GUI 유효 원문은 해당 단계 전에 연결 |
-| 병행 | #104 RP/EX 한계 보존, #92 F-08 실제 공급·최종 규격/적용 준비 | OD-S312-02로 현재 관측 한계 추가 GUI 비차단. F-08 미결은 유지, DI-03 모델 전체를 막지 않음 |
-| P2 | #186 S3-12 취합 → S3-01~10/AC·VP/CI·미해결·이월 → S3-11 Owner 결정 | DI-03 실제 필수 수용과 F-08 적용/이월 정리 후 최종 판단. 기존 자연 VS-02·국소 GUI 반복 없음 |
+| 완료 | DI-03 제품 수용·#185 종료 / DEV-027 DONE / S3-12 OWNER_ACCEPTED | Owner 2026-11-29 결정. 정책·완료 재승인/동일 GUI 반복 없음 |
+| P0 | HQ 현재 문서·최종 증거표 갱신, G01 기존 증거 연결 | AC-01~10·11 MUST·두 VP를 원 실행에 대응. VP별 전체 재현 비교/별도 탈락 접근의 정확한 기존 증거부터 확인; 없을 때만 최소 후속·적용 시점 특정 |
+| P1 | #92 F-08 실제 적용·조건부·후속 시점 처분 | 이름12행·담당/공급 창구, 기준 PC·용도·배율·폰트/권리·소비 계약. 기존 선택 재승인0. 새 이월 전체 승인으로 쓰지 않음 |
+| 병행 | #104 관측 한계, #139 승인된 백업/복구 이월 보존 | 과거 미확인을 새 GUI 차단으로 추가하지 않음. 실제 영향 때만 해당 행 재검토 |
+| P2 | #186 → S3-11 Owner Stage 3 최종 결정 | S3-01~10/12·CI·G01/G02 처분·후속 MVP 차이와 담당/시점 제시 |
 
-정확한 경로·부서 역할·검증·권한은 [PM-022 요청](requests/PM-022_DI03_DEPARTMENT_REQUESTS.md)을 따른다. 공수/일정은 NOT_ESTIMATED. 최초 P0~P4 및 PM-021 계획 이력은 이전 고정 SHA에서 보존한다.
+[PM-022 요청](requests/PM-022_DI03_DEPARTMENT_REQUESTS.md)은 완료된 실행의 이력이다. 현재 산출물은 [최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md)이며 새로운 부서 구현/Git·배포 권한을 부여하지 않는다.
 
 ## 6. Stage 3 종료 기준안
 
-이 절은 Stage 3 통합 인수표다. 최초 계획의 일괄 NOT_RUN 표기는 당시 HQ 실행 기록이며 현재 전 부서 상태가 아니다. **S3-10 방향 결정 대기는 해소**, S3-12는 현재 공급 한정 수용과 상위 인수 대기를 구분한다. S3-01~09의 전체 진척은 이번에 재판정하지 않으며 후속 부서 기록을 보존한다. S3-11/Stage 최종 인수는 별도다. Stage 2/DEV-025에서 이미 수용된 증거는 새 실행 수에 합산하지 않는다. 각 행별 담당 티켓·시험 SHA·기대/실제·부서 판정·잔여를 추적한다.
+현재 **DEV-027 DONE / S3-12 OWNER_ACCEPTED**, S3-11/Stage 최종 결정은 별도다. 아래 M-ID는 [최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md)의 실행별 근거다. 기존 수용을 새 실행 PASS로 합산하지 않는다.
 
-| ID | 필수 수용 기준안 | 완료 증거·책임 |
+| ID | 수용 기준 | 현재 증거·상태·잔여 |
 | --- | --- | --- |
-| S3-01 | 승인 기준·기존 기반·담당/권한 연결 | C/D/DATA 버전, 유효 작업 승인·고정 시험본, Stage 2 재사용/실제 변경 목록. HQ/각 담당 |
-| S3-02 | 자체 제안 편집·예측·동일성·잠금 | AC-04의 정상/비정상 노선·revision·재접수 우회 방지, 자동/해당 실제 UI. DEV·Planning·Track A |
-| S3-03 | 시청 승인/거부·수정 재제출 | 0 포함 비음수/음수 경계, 시청과 정부 제한 구분, 요청·효력·기간의 명세 대응. DEV·Planning·Track A |
-| S3-04 | 정부3분기·설득·감액 | 정상 RNG 경로와 별도 강제 분기 검증 분리, 설득1회·실패/재클릭·정산/기간·재접수 제한. DEV·Planning |
-| S3-05 | RNG 재현·E01 발생/소비 | 실제 seed/엔진/추출 이력, 동일 입력 재현, 조회/중복 무효과, 판정 전후/미사용/소비/접수 실패 경계. DEV·Planning. 기존 RNG 증거 재사용; E01 실제 D01-01~05는 #185 실행/수용 대기 |
-| S3-06 | 사업 허가·계약·지급과 W05/W06 연결 | 같은 사업 ID·효력시각·원장, 단회 지급·자금 보호·표준 공사·시험/안전·개통·실제 영업의 연속 증거. DEV |
-| S3-07 | 신규 실제 UI 독립 수용 | 정상/거부/대기/보류/실패/자료 없음/0·허용 행동/사유·표시 선택/포커스/revision·복귀 의미를 확인. Track A/B 기존 N행 한정 수용 재사용. DI-03 실제 UI11/12는 #185 L2/신규 영향 행 수용 대기 |
-| S3-08 | VS-02 독립 초기 상태 실제 완주 | 회사 제안→시청→정상 정부 적합→계약/지급→표준 공사→시범/안전→개통→실제 완료 통행/영업 실적 보고→다음 후보 조회. 독립 실행/Design 심사와 DEV 자체 실행 구별. PM-022 E03 자연 관측 수용 연결, 추가 전체 반복 비요구; 상위 최종 인수 #186 |
-| S3-09 | 기존 경로 회귀·MVP 증거 대응 | 실제 공통 변경의 W01~03/W04A/W05/W06/W07·VS-01 영향 회귀, AC-01~10·VP-01/02의 충족/재사용/잔여 표. 기존 E02/E04~08 회귀 재사용, DI-03 직접 영향 #185 및 최종 대응 #186. 전체 동일 GUI 재실행 비요구 |
-| S3-10 | F-08 심사·규격 결정 또는 적용 시점 명시 | **심사 게시·방향 승인 완료 [R10] / FINAL_SPEC_PENDING / 적용 범위 취합 대기**. §2.2 결정표·§6.1 하위 인수표 적용. 실제 미확정 규격에 종속되는 변경만 수용 보류. F-08 전체 CLOSED를 Stage 종료의 자동 조건으로 추가하지 않음. S3-10 전체 PASS는 아님 |
-| S3-11 | 통합 기록·필수 CI·Owner 최종 수용 | **S3-12 DEV-026을 포함한 필수 범위**의 실행 SHA별 증거·부서 수용·CI·미해결/이월·HQ 보고·Owner Stage 3 결정. 전체 MVP 최종 수용은 실제 남은 범위와 별도 판단. #186 FINAL_ACCEPTANCE_PENDING |
-| S3-12 | DEV-026 공통 UI 예외 처리·실행 소속·복귀 수용 | [PM-022 상세 인수표](STAGE3_S3_12_ACCEPTANCE_SCOPE.md): N01~14 기존 증거와 N15 취합, OD-S312-01 비의존 한정 종료·02 관측 한계 비차단 승인. 원 OVERALL_PARTIAL·P07 구분 유지. 실제 W04B 비의존 공급은 수용 연결 완료; DI-03 #185 신규 필수, F-08 #92 별도. **최종 인수 #186 PENDING** |
+| S3-01 | 승인 기준·기존 기반·담당/권한 연결 | M01~14·Owner 결정 연결. PM-023 문서 갱신·원격 제출 승인, main 반영 G06 별도 |
+| S3-02 | 자체 제안 편집·예측·동일성·잠금 | AC-04 / M01/M05~09 수용 근거 연결; DEV-027 DONE. 이름 실제 공급 확장은 G02 |
+| S3-03 | 시청 승인/거부·수정 재제출 | AC-05 / M05/M06의 −1/0/+1·접수/효력·기간 경계와 M08 실제 UI. fixture/자연 구분 |
+| S3-04 | 정부3분기·설득·감액 | AC-05 / M05~08 정상 RNG·단회 설득/사본·800000/640000. 각 별도 실행 원범위 수용 |
+| S3-05 | RNG 재현·E01 발생/소비 | M10~13 실제 D01-01~05·Planning·GUI/직접 영향 연결, DI-03 제품 수용 완료. 기존 내부 OS 한계 G03 |
+| S3-06 | 허가·계약·지급→W05/W06 | AC-06~10 / M04/M06~08 같은 사업 원장·표준 공사·안전·실제 영업 수용 연결 |
+| S3-07 | 신규 실제 UI 독립 수용 | M08/M09 + PR190 기능4행·PR191 표시3행·RP/EX M11~13. 합의 범위 수용 완료, 전 조합 보장 아님 |
+| S3-08 | VS-02 독립 초기 실제 완주 | M08 자연 관측 수용·DEV-027 DONE. 동일 GUI 재완주 불필요; 전체 MVP 재현 비교 연결은 G01 |
+| S3-09 | 기존 영향 회귀·MVP 증거 대응 | AC-01~10·11 MUST·VP 표 작성. 기존 회귀·M10~12 직접 영향 재사용. **G01 기존 VP 결과 비교/별도 탈락 접근 연결 및 적용 시점 처분 필요** |
+| S3-10 | F-08 심사·규격/적용 시점 | 심사·방향/선택 완료, **G02 FINAL_SPEC/PRODUCT_APPLICATION_SCOPE_PENDING**. 전체 #92 종료를 자동 조건으로 추가하지 않음 |
+| S3-11 | 통합·CI·Owner 최종 수용 | #186 / **OWNER_DECISION_PENDING**. G01/G02/G07 처리 및 후속/범위 밖 연결. 전체 MVP 최종 수용 별도 |
+| S3-12 | DEV-026 예외·소속·복귀 통합 | **OWNER_ACCEPTED**. N01~15/E01~11/D01 + C01~05 처분, P07 의미 경계 보존. #185 종료; #104 원 관측 한계 유지 |
 
-S3-12는 기존 번호를 보존하여 추가한 필수 행이며 **S3-11 최종 결정 전에 완료**한다. EX-05 소비 fixture 한정·EX-16 일반 S01 대기 제외·EX-18 격리 외부역 입력을 유지한다. RP는 대조 식별자, X는 검증 묶음이며 새 독립 GUI 횟수나 전체 조합 의무가 아니다. P07 FIXED_DAY에 S01 직전일 조건을 일괄 적용하지 않는다.
-
-S3-04/05의 실패 분기는 모든 경로를 독립 전체 사업 E2E로 반복하라는 요구가 아니다. 자동검사와 실제 상태/조작의 필요한 증거를 조합하며, S3-08 정상 성공은 승인된 정상 RNG의 실제 경로로 확보한다. 관측 도구·MODEL_CHAIN_SETUP·강제 분기는 용도를 밝혀야 하며 전체 정상 완주의 시작 상태를 대신하지 않는다.
+S3-12의 최종 인수 선행조건은 충족됐다. 승인된 기능·자연 경로 종료와 MVP 최종 증거의 적용 시점 판단을 구분한다. G01은 새 전체 GUI/runner 발주나 완료된 DEV-027의 재개방 명령이 아니다.
 
 ### 6.1 S3-10 하위 인수·적용 시점표
+
+기존 Track B 심사·작성 이력은 보존한다. 현재 신규 Design 후속은 AGT-DSG-0004에게 연결한다. 최종 증거표 G02와 아래 실제 적용 시점을 함께 관리한다.
 
 아래 식별자는 HQ 추적 행이며 신규 부서 티켓이나 추가 검수 횟수가 아니다. 각 실행의 자동검사·실제 GUI·Design 심사·성능/빌드를 구분한다. 일정/공수 **NOT_ESTIMATED**; 시점은 제품 적용 조건으로 명시하고 없는 날짜를 생성하지 않는다.
 
@@ -147,32 +148,30 @@ S3-04/05의 실패 분기는 모든 경로를 독립 전체 사업 E2E로 반복
 
 F08-01~04와 #92는 **OPEN / FINAL_SPEC_PENDING**이다. 위 조건부 행 전체를 즉시 실행하거나 모두 CLOSED로 만들어야 Stage 3에 진입한다는 뜻이 아니다. 반대로 방향 승인만으로 제품 적용/검증을 PASS로 표시하지 않는다. 기존 Stage 2·DEV-026 수용은 유지하며 실제 변경·새 결함·증거 신뢰성 문제의 영향 행만 다시 확인한다.
 
-## 7. 부서별 요청서·첫 회신
+## 7. 현재 담당과 후속 자료
 
-아래 문서는 Owner 전달 및 부서의 작업 준비용이다. PR 게시를 각 채팅에 자동 전달·숙지 완료한 것으로 가정하지 않는다. 담당 Agent-ID는 현재 등록부의 역할 참조이며 권한 인증이 아니다. 개발 DESKTOP AGT-DEV-0003의 새 공동 쓰기 업무는 배정하지 않는다. [R07]
+DEV-027·DI-03의 부서 실행과 검수는 종료됐다. 아래는 최종 증거 연결·잔여 관리의 담당이며 새 구현·Git·전체 GUI 실행 승인이 아니다. 기존 요청서의 당시 담당과 승인 원문은 보존한다. 과거 Track A/B 판정을 동일 작성자의 새 판정으로 변경하지 않는다.
 
-| 수신 | 요청서 | 첫 회신으로 필요한 것 |
+| 현재 담당 | 필요한 후속 | 기존 요청·처리 범위 |
 | --- | --- | --- |
-| Development / AGT-DEV-0004 | [개발 요청](requests/PM-020_DEVELOPMENT_STAGE3.md) | F-08 현재 충족/실제 변경 경로·최소 검증·유효 권한을 Track B 공통표에 연결. W04B와 DEV-026 후속은 별도 증거로 추적 |
-| Planning / AGT-PLN-0003 | [기획 요청](requests/PM-020_PLANNING_STAGE3.md) | 승인 의미/반례·AC/VP 대응, 실제 모호점만 RFC, POST-MVP와 분리 |
-| Design Track A / AGT-DSG-0002 | [기능 UI·인수 요청](requests/PM-020_DESIGN_A_STAGE3.md) | 새 UI와 DEV-026 영향 L2/독립 검수 분담, Stage 2 재사용 행 |
-| Design Track B / AGT-DSG-0003 | [F-08 승인 후속 요청](requests/PM-020_DESIGN_B_STAGE3.md) | 승인 방향의 후보·적용 전제·M-01~05 대응표. DEV와 한 묶음으로 제출하며 최초 심사·7개 선택 재요청 없음 |
-| INF / AGT-INF-0002 | [연속성·이월 요청](requests/PM-020_INFRA_STAGE3.md) | 원본/정정/이월 참조·담당 연속성의 실제 누락만, 통상 인계 간소화 유지 |
-| Convention / AGT-DEV-0002 | [검사 지원 요청](requests/PM-020_CONVENTION_STAGE3.md) | 필요한 경우 신규 RNG/재현 검사와 현재 CI의 실제 차이·소관 지원 범위 |
+| HQ / AGT-PM-0002 | G01 기존 증거의 정확한 실행/비교 식별, G02 적용 시점, S3-11 취합·Owner 보고 | 최종 증거표 G01~07, #186 |
+| Development / AGT-DEV-0004 | G01의 기존 로그/재현 결과 위치와 실제 비교 범위. F-08 채택 시 경로·계약·최소 검증·기존 유효 권한 연결 | [최초 개발 요청](requests/PM-020_DEVELOPMENT_STAGE3.md)은 당시 이력. 완료된 DEV-027 반복 지시 아님 |
+| Planning / AGT-PLN-0003 | 실제 증거와 승인된 AC/VP 의미가 다를 때 해당 쟁점만 확인 | [최초 기획 요청](requests/PM-020_PLANNING_STAGE3.md). A1+B1 재승인 없음 |
+| Design / AGT-DSG-0004 | F-08 실제 공급/표현·환경/적용 시점 후속. 새 영향이 있을 때 해당 행 심사 | [최초 A 요청](requests/PM-020_DESIGN_A_STAGE3.md)·[B 요청](requests/PM-020_DESIGN_B_STAGE3.md)은 원 담당의 이력. 기존 판정은 보존하고 새 Design 업무를 종료한 Track B에 재배정하지 않음 |
+| INF / AGT-INF-0002 | #139 승인된 보관/복구 이월과 다음 인계 연결 | [최초 INF 요청](requests/PM-020_INFRA_STAGE3.md). 통상 인계 반복 시험·새 Stage 차단 비요구 |
+| Convention / AGT-DEV-0002 | 실제 CI/도구 차이가 특정된 경우 소관 지원 | [최초 Convention 요청](requests/PM-020_CONVENTION_STAGE3.md). 게임 의미·검수 대행 아님 |
 
-**공통 회신은 한 묶음:** 기준 SHA·담당/자기 티켓, 재사용 증거, 새 작업/경로·유효 승인(부족한 부분만), 산출물·완료 기준, 선행 입력/정확한 차단 시점, 검증 종류와 NOT_RUN, Owner 결정 필요 사항을 짧게 정리한다. 불필요한 일일 장문 보고·동일 자료 재첨부·정상 세대교체 수용시험 반복은 요구하지 않는다. #92/#104의 잔여와 #139 이월을 추적하고 #97의 기술 종료는 유지하며 신규 기능 티켓은 실제 범위가 분해된 때 소관 부서가 발급한다.
-
-HQ는 회신의 중복/누락·같은 파일 동시 변경·범위/일정 충돌을 조정하고, 검토 가능한 단위로 필요한 Owner 결정을 묶는다. 세부 기술 구조는 DEV, 의미는 Planning, 전문 표현은 Design, 도구/CI는 Convention, 연속성은 INF, 최종 선택은 Owner 소관이다.
+후속 자료는 고정 SHA·기존 증거 위치·남은 필드/시점·담당·적용 조건을 짧게 연결한다. 제품 수정이나 신규 실행이 필요해지면 실제 범위와 유효 승인부터 확인한다. 문서 작성은 타 채팅 전달·숙지나 새 권한 부여를 뜻하지 않는다.
 
 ## 8. 증거 재사용·이월·Owner 결정
 
 - [GUI 검수 지침](GUI_REVIEW_PROTOCOL.md) 준수: 고정 SHA·조건·입력→기대→실제·authority/원장·종료/로그·해시를 한 패킷으로 연결한다. 합의된 범위를 한 번에 심사하고 필수 누락·결함·권고를 분리한다. SHA 진전/기록 정정만으로 이미 수용한 GUI를 반복하지 않는다.
 - #97 기술 종료·PR #157 심사와 O-01~07 방향 승인은 완료 [R10]. #92는 최종 규격/제품 적용 잔여로 OPEN 유지한다. 기존 심사·방향 선택을 재요청하지 않으며 이번 PR에서 Issue를 닫지 않는다.
-- #104 DEV-026은 Stage 3 필수 범위이며 현재 공급 한정 수용·P07 구분 승인과 PR #158을 연결한다 [R11]. 원본 PARTIAL·미관측은 보존하고 W04B 비의존 공급/분담 수용은 PM-022 N행에 연결했다. DI-03 #185·HQ/S3-12 최종 취합 #186은 별도다. F-08 승인이나 문서 SHA 진전만으로 동일 GUI를 다시 요구하지 않는다.
+- #104 DEV-026은 Stage 3 필수 범위이며 현재 공급 한정 수용·P07 구분 승인과 PR #158을 연결한다 [R11]. 원본 PARTIAL·미관측은 보존하고 W04B/DI-03 실제 공급과 소관 수용을 연결했다. #185 종료·S3-12 최종 인수 완료, #186은 S3-11/Stage 3 최종 취합이다. F-08 승인이나 문서 SHA 진전만으로 동일 GUI를 다시 요구하지 않는다.
 - #139는 현재 정본/Owner 보관·백업 이월 상태를 유지한다. 백업 없음·복구 NOT_RUN·일정 NOT_SCHEDULED; 다음 재사용/인계 시 이월 전달·재확인, 대상/접근/일정 마련 후 수행. 일반 통상 인계는 INF-009 간소화 절차를 사용한다. [R08, R09]
 - 과거 DPI/물리 신원·보조 도구 바이트 NOT_VERIFIED, Q12/EXIT 등 NOT_CAPTURED, requested_exit NOT_PROVIDED와 실패 이력은 사실대로 유지한다. 실제 새 신뢰성 문제의 영향 행만 검토한다.
 
-**이번 PM-021 PR 검토 범위**는 이미 승인된 O-01~07과 부서 후속/적용 시점의 문서 정합성이다. 방향 선택을 재승인받는 절차가 아니다. 실제 추가 제품 변경·실험/Git 중 기존 권한에 없는 부분과 최종 규격이 필요한 해당 단위만 구체화한다. W04B/VS-02·S3-12/Stage 최종 인수는 각 증거와 Owner 결정으로 별도 추적한다. 이번 main 병합은 별도 Owner 승인 대상이다.
+**현재 PM-023 갱신 범위**는 확정된 DI-03·DEV-027·S3-12 결정, AC/VP 증거 대응과 남은 범위의 정리다. PM-021 방향 승인과 PM-022 착수/비의존 한정 종료는 과거 결정으로 보존한다. F-08 실제 적용·최종 규격과 S3-11/Stage 3 결정은 별도다. Owner의 [PM-023 추가 승인](tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md#owner-제출-승인--2026-11-29)은 이 HQ 변경의 Commit/Push/PR을 허용하며 main 병합은 별도 결정 대상이다.
 
 ## 9. 공식 근거
 
@@ -186,9 +185,11 @@ HQ는 회신의 중복/누락·같은 파일 동시 변경·범위/일정 충돌
 - **R08 — 원본/백업:** [#138 수용](https://github.com/wisberry2022/MetroManager/issues/138#issuecomment-6891410426), [#139 Owner 결정](https://github.com/wisberry2022/MetroManager/issues/139#issuecomment-6891629210), [#141 최종 이월 기록](https://github.com/wisberry2022/MetroManager/issues/141#issuecomment-6892772104).
 - **R09 — 간소화 인계:** [INF-009](../infra/tasks/INF-009_LIGHTWEIGHT_SUCCESSION.md), [전환 규정](../infra/agents/REGISTRY_TRANSITION_RULES.md). 통상 Owner 전환 지시+후임 인수 확인, 불필요한 반복 시험/PM 확인/Owner 재승인 생략. 정확한 효력 시각·실제 기록·Git 권한 경계 유지.
 
-본 HQ 작업의 게임 자동검사·Godot 로드·GUI/플레이·프로파일·빌드/export·백업 복구는 **NOT_RUN**. 비공개 QA 원본 재해시·새 Design 판정은 **NOT_VERIFIED**. 게임 명세 변경 필요 없음. 이번 PM-021은 승인 결정의 문서 반영이며 신규 제품 수용 판정이 아니다.
+본 HQ 작업의 게임 자동검사·Godot 로드·GUI/플레이·프로파일·빌드/export·백업 복구는 **NOT_RUN**. 비공개 QA 원본 재해시·새 Design 판정은 **NOT_VERIFIED**. 게임 명세 변경 필요 없음. 이번 PM-023은 Owner가 이미 확정한 수용 결정과 기존 증거의 문서 반영이며 HQ의 새 게임/GUI 실행 판정이 아니다.
 
 - **R10 — F-08 최신 결정 계보:** [#97 기술 종료](https://github.com/wisberry2022/MetroManager/issues/97#issuecomment-7052796254), [PR #157](https://github.com/wisberry2022/MetroManager/pull/157) merge `c5000c7094f987a84beb10b2ac2b9219117ceee9`, [Track B 전달](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7057347487), [Owner O-01~07 결정](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7057405335). 심사·선택안 원본은 위 merge SHA에 고정. 기존 `OPTIONS_NOT_APPROVED`는 승인 전 이력. 출처 보고 REPORT_ONLY/MANIFEST_NOT_FOUND를 인증 PASS로 바꾸지 않음.
 - **R11 — DEV-026 최신 한정 수용:** [Owner 승인](https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7057161624), [PR #158](https://github.com/wisberry2022/MetroManager/pull/158) merge `74cd75045feb1369aa429feaec64fd3558c14813`, [DEV 결과](../engineering/tasks/DEV-026_RESULT.md). 문서 병합 SHA이며 새 제품 시험 SHA가 아님. 기존 시험본 `ae614d922c837eddf4e615fda985bd978e217461`의 관측 한계·원본 PARTIAL 보존.
 
 - **R12 — PM-022 현재 결정:** [Owner/HQ 기록](https://github.com/wisberry2022/MetroManager/issues/146#issuecomment-7236141995), [상세 인수표](STAGE3_S3_12_ACCEPTANCE_SCOPE.md), [DI-03 실행 요청](requests/PM-022_DI03_DEPARTMENT_REQUESTS.md), [티켓](tasks/PM-022_S3_12_DI03_TRANSITION.md). 과거 계획의 HOLD/미공급 표현보다 최신 결정·행별 증거를 우선한다.
+
+- **R13 — PM-023 현재 수용:** [Owner 결정](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844), [HQ 잔여](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940), [#104 공급/상위 수용 갱신](https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7248785290), [최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md). 이전 DI-03/S3-12 대기는 해소; F-08·S3-11/전체 MVP는 별도.
