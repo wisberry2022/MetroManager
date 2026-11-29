@@ -1,9 +1,9 @@
 # PM-023 — Stage 3 최종 증거 대응표
 
 - 작성: HQ / AGT-PM-0002 / 2026-11-29 KST.
-- 확인 main: `7ca1f3c5beb40cddcd43b0e9b9596667737d7a20`.
+- 확인 main: `9e1eafd4ff430b7076d26da87af58635f8ba9daa`. PR #192 최초 대응 이후 [#186 최신 취합][HQ]·OD-PM023-01~03을 동기화한다. 제품 시험 SHA는 각 M행에 고정한다.
 - 제품 결정: **DI03_PRODUCT_OWNER_ACCEPTED / DEV027_DONE / S3_12_OWNER_ACCEPTED**. [Owner 결정·#185 종료][OD]를 반영한다.
-- 이 문서: **REVIEW / EVIDENCE_MAPPING_PREPARED / OWNER_SUBMISSION_APPROVED / S3_11_OWNER_DECISION_PENDING**. 최종 인수를 위한 증거표이며 Stage 3 또는 전체 MVP 최종 승인서가 아니다.
+- 이 문서: **REVIEW / FINAL_ACCEPTANCE_PACKAGE_PREPARED / OWNER_GIT_AND_MERGE_APPROVED / S3_11_OWNER_DECISION_PENDING**. 최종 인수를 위한 증거표이며 Stage 3 또는 전체 MVP 최종 승인서가 아니다.
 - [실행 계획](PM-020_STAGE3_EXECUTION_PLAN.md), [S3-12 상세 범위](STAGE3_S3_12_ACCEPTANCE_SCOPE.md), [작업 범위](tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md), [검증 결과](tasks/PM-023_RESULT.md), [공식 후속 #186][HQ].
 
 ## 1. 판정 기준과 읽는 순서
@@ -32,6 +32,27 @@ Owner 결정 → 승인된 의미 → 작업 티켓 → 실제 실행/부서 판
 | M12 | PR191 GUI/main `7ca1f3c5beb40cddcd43b0e9b9596667737d7a20`, 제출 head `b7e1098d2779fe285c45b61f55725dcc75c27449` | [DEV 표시 보완][D3]·[Design 표시3행][DG3]: 동일 슬롯·새 명령 전 최초 요청/재접수 성공/실패의 실제 하단 갱신. 국소44·View888/로드0. 기존 M11 기능4행을 같은 SHA에서 전수 재실행한 것은 아님 |
 | M13 | 2026-11-29, AGT-DSG-0004 직접 영향 심사 | [RP/EX 최종 판정][RP]: RP01/02/08·영향 EX의 소속·지역 격리·정상0/미확인·현재/과거·Control 수명 충분성. 자동+GUI를 원범위 재사용, 추가 제품/독립 GUI 요청 없음. 원 Track B/C01~05 보존 |
 | M14 | 2026-11-29 Owner 결정, #185 CLOSED/completed | [D1~D5·SHA·CI·공식 수용][OD]: 비의존 한정 종료 + DI-03 제품 수용 = DEV-027 DONE / S3-12 OWNER_ACCEPTED. [#104 후속][RPOD], [#186][HQ]. Stage 3/MVP 최종 승인과 구분 |
+| M15 | G01-A `G01-VP02-A01`, Design AGT-DSG-0005; base `db41e12297666f188de996949371f04de00b686c` + 관측기 해시 (§2.1) | [후속 결과][FOLLOW]: TEST_ONLY FRACTION T360/현금799999 → 실제 응찰T360/접수T361 → LOWER_SCORE 마감T1800·실제 정지T1899 → 비활성 재응찰 클릭 → 목록/S01 → 별개 P-B. 해당 구간 새 명령·응찰·계약·지급·원장0. 독립 국소 GUI PASS, 이벤트907/OS입력34/캡처12, 실제 exit0. shader cache 오류1건 보존 |
+| M16 | G01-B `G01-VP02-B01/B02`, DEV AGT-DEV-0004; base `db41e12297666f188de996949371f04de00b686c`, 기존 `run_operations_ui_tests.gd -- --evidence` 무수정 | [후속 결과][FOLLOW]: 두 독립 사본/프로세스 각158/실패0/exit0, 같은 초기값·규칙·DATA1.3·명령/효력시각과 T5760 모델/전체 순서 원장·명령/결과·보고 종합 해시 일치. 첫 유효 일4 완료4291/운임429100/비용95500/마감현금1533600. 자동 재현이며 독립 GUI 아님. 회사 제안 RNG 비활성, seed N/A |
+| M17 | F01 지정 Windows PC, DEV 읽기 `2026-11-29T12:17:14+09:00` | [Owner 지정][OD23]·[배율 결과][FOLLOW]: Owner 현용 PC·내부 검토용, 주 디스플레이 OS 배율200%, 열거1/API성공. 해당 배율 관측의 Godot root/client/viewport NOT_MEASURED. 물리 DPI·지원 규격 인증과 구분 |
+| M18 | F03 승인 콘텐츠 `2026.11.29-approved.1` / ko-KR, PR #196 merge `4ba23f58e99073b8fa3f07ce93f01fef457ca3f4` | [12행 정본][NAMES]·[#92 공급][NAME_SUPPLY]·[#97 Design 공식 판정][NAME_DESIGN]: OWNER_CONTENT_APPROVED / MVP_ONLY / CONTENT_DOCUMENT_SUPPLIED / DESIGN_STATIC_REVIEW_PASS / PRODUCT_NOT_APPLIED. ID·행정 소속·좌표12/12 일치, 중복 전체 이름0, 표기 수정 요청 없음. 실제 이름 GUI/키보드 접근 NOT_RUN |
+| M19 | OD-PM023-01~03 Owner 결정, 2026-11-29 | [승인 원문 기록][OD23]: VP 기존 자연 실행+자동 비교 및 최소 A/B 보완 방식, 현재 PC·내부 검토·배율 확인, 이름 담당·창구·적용 시점 승인. 새 전체 자연 GUI 재실행을 기본 의무로 추가하지 않음 |
+
+### 2.1 G01 후속 원본·관측 경계
+
+M15~17의 실행 원본은 로컬 제한 보관이다. [HQ 결과 댓글][FOLLOW]의 상대 위치·SHA256과 부서 결과서를 사용하며 원본 전체가 공개 Git에 업로드됐다고 주장하지 않는다. HQ는 당시 주요 원본의 해시·이벤트·종료와 두 B 결과의 동일성을 읽기 대조했으며 이번 문서 작업에서는 새 제품 실행을 하지 않았다.
+
+| 식별 | SHA256 / 의미 |
+| --- | --- |
+| A 관측기 `tests/game/run_vs01_tests.gd` | `49b50dc62051f52c64dc67da07417bb60d3189b9f7997927da04c85e85935395`; base 원본 `fa20d87f05d3726e9ca583a92e113977b9060932438bb27aec6b5eda0ecefd81` |
+| A `events.jsonl` | `0f246e35835bb92c4c90dea2409ebfaad1534dc304db595302e4960afae4813d` |
+| A 엔진 로그 | `dc97d8dae56f3b111500abbc90d28f8fab358e3413ad19e483b1921bc597d1de`; shader cache 폴더 오류1건, requested_exit0·실제 exit0 |
+| B01/B02 각 결과 JSON | 각각 `09bc908194f4a12d560db5405adefadab0045a445bbd727957ce35ad2c0a62ac` |
+| B 비교표 | `7cde5d787c76641272bcb491008480e98c3ff43b3351994b381b806e16211b0f` |
+| B T5760 종합 상태/원장 | 두 실행 동일 `05748d9515b8b5850d323e6d8af6c75cdc15ab3b7a091e49dbaec45b3b4849f4` |
+| F01 OS 배율 원본 | `0026777d209d89c37fa3b7fcba5cb7d3e5366526702c60b1ddb0f976467d1ff4` |
+
+A는 실제 입력·시계로 탈락한 국소 GUI이며 초기 조건만 TEST_ONLY다. 비활성 버튼 OS 클릭은 기존 서비스 ROUND_CLOSED 자동 거부와 구분한다. 창1100×900·관측 viewport1152×942는 해당 실행의 값이며 OS 배율·물리 DPI 인증으로 바꾸지 않는다. B의 자동 명령 요청/효력은 응찰360→361, 계약1800→1801, 착공1801→1802, 시범4682→4683, 안전4743→4744, 개통4804→4805다. M04 자연1115A와 M08 자연 VS-02의 입력/시각·실적은 B와 다른 원 실행으로 보존한다. 과거 자연 GUI의 정확한 명령열 재생은 NOT_VERIFIED이며, [승인된 증거 결합 방식][OD23]으로 현재 G01 공백을 처리한다.
 
 ## 3. AC-01~10 최종 대응
 
@@ -39,30 +60,29 @@ Owner 결정 → 승인된 의미 → 작업 티켓 → 실제 실행/부서 판
 
 | AC / S3 연결 | 정상·실패/경계·중복/재현 근거 | HQ 현재 판정 | 남은 범위·담당 |
 | --- | --- | --- | --- |
-| AC-01 / S3-01·02·09 | M01 행정 부모/관할/12후보·W03 101, M06/M07 지도·선택/지역 guard | **기존 수용 근거 연결**. 실제 행정/수요 조회와 오류 거부 재사용 | F-08 전체 표시명12행·최종 지도 표현은 G02. 현행 안정ID/행정 기능을 미구현으로 되돌리지 않음 |
+| AC-01 / S3-01·02·09 | M01 행정 부모/관할/12후보·W03 101, M06/M07 지도·선택/지역 guard, M18 이름 콘텐츠 승인·정적 검토 | **기존 수용 근거 연결**. 실제 행정/수요·오류 거부 재사용 | 이름 콘텐츠 공급 완료; 실제 이름 화면/계약·제품 적용은 G02의 승인 후속 시점. 현행 기능 수용 유지 |
 | AC-02 / S3-09 | M02 Q03의 B-X 비노출·UNKNOWN_TENDER 효과0/자격·BUSY, M04 실제 B01 | **Stage 2 수용 재사용**. 타 시 비노출/정상 공고·자격 안내 유지 | 관할/공기 표시 fixture를 모든 실제 모델 실패로 확대하지 않음. 추가 구현 요구 없음 |
-| AC-03 / S3-09 | M02 DEV-018/019 모델·Q04 358/359/360/361 경계, M04 낙찰/계약/실제 지급 | **Stage 2 수용 재사용**. 동점·탈락·중복/기산 자동과 실제 B01 경로를 구별 | VP-02 별도 탈락/다른 사업 접근 및 전체 재현 연결은 G01. 기존 입찰/VS-01 완료 재개방0 |
+| AC-03 / S3-09 | M02 DEV-018/019·Q04 경계, M04 실제 계약/지급, M15 같은 탈락 Session의 제한·P-B 접근, M16 실행 간 자동 비교 | **Stage 2 수용 + 승인된 G01 보완 연결 완료** | fixture/자동/자연 GUI를 분리. 과거 자연 GUI 정확 명령열 재생 NOT_VERIFIED 보존, 현재 추가 전체 GUI 요구 없음 |
 | AC-04 / S3-02·07 | M01 W03 6/8·5/9역/단절/중복/관할, M05 W4B01~05 동일성/편집/예측, M06 L01/03/04, M07 B01, M08 자연 편집·예측 | **DEV-027 수용 범위 연결**. 이름/순서/교차 슬롯으로 제한 우회 금지, 잠금/사본·현 초안 분리 | 신규 실제 이름판 소비 계약·비편집 읽기 확장은 G02에 한정 |
 | AC-05 / S3-03·04·05·07 | M05 비음수/음수·정상 RNG3분기·설득1회/640000, M06 현재/과거 접수/효력, M08 정상/별도 분기, M10~13 E01 및 실제 재접수 | **수용 근거 연결 / DI-03 제품 수용 완료**. 0/음수 경계의 순수/격리 fixture와 자연 성공 구별 | 과거 일부 seed 내부 OS RNG·GUI command ID 미관측은 G03. 같은 정책·기능 재승인 없음 |
 | AC-06 / S3-06·09 | M01 원장/시간, M02 W05 기성/중단/재개·Q05 배속, M04 표준 공사, M06/M08 자체 사업에서 같은 계약/원장·표준 공사 | **기존 W05 + 자체 사업 연결 수용**. 비용 발생/지급·R/K·최종 미지급/공정 완료 구별 | TEST_ONLY 자금/빠른공사 반례 원범위 보존. 빠른 별도 전체 E2E 추가 없음 |
 | AC-07 / S3-06·09 | M02 시험/안전·빠른 첫 결함/수리/재시험·중복/영업 차단, M04/M08 표준 시범·안전·개통 | **기존 수용과 VS 연결 완료** | 빠른 경로의 한정 반례를 자연 전체 완주로 바꾸지 않음. 새 제품 잔여 특정 없음 |
 | AC-08 / S3-06·09 | M03 W06 OD·도착·운임/만족/0·정산과 운영 GUI, M04/M08 실제 완료 통행·영업 보고, M10 DI-03의 예측/실운행 같은 수요판·carry | **승인된 계산·운영 UI 수용 재사용**. 정상 실적과 CLOSE-01/경계 자동 분리 | 대표 운행 표시를 전 열차/정차·최종 아트/성능 보장으로 확대하지 않음. 최종 MVP 표현/사용성 범위 G04 |
 | AC-09 / S3-06·08·09 | M04 유효보고→P01조회·P07복귀(F1~3), M08 같은 자체사업 보고→후보, M06/M07 query 무지급/무추첨, 기존 자금 보호 | **관측 경로·자동 무효과 연결 완료** | 마지막 과거 OS raw counter는 G03. 두 번째 실제 수주 의무 없음 |
-| AC-10 / S3-06·09 | M01 C/R/F/K/A/B 원장·자정, M02/M03 지급/기성/도착/마감, M05~08 허가액·계약/지급 및 두 사업 격리, M10 다른 사업 수요/사건 격리 | **기존 장부/정산·연결 수용 재사용**. 800000/640000과 실제 지급 구별 | 승인 장부 예시·자동 경계와 자연 GUI 실적을 혼합하지 않음. 전체 VP 동일 입력 결과 비교는 G01 |
+| AC-10 / S3-06·09 | M01 C/R/F/K/A/B 원장·자정, M02/M03 지급/기성/도착/마감, M05~08 허가액·계약/지급 및 두 사업 격리, M10 다른 사업 수요/사건 격리 | **기존 장부/정산·연결 수용 재사용**. 800000/640000과 실제 지급 구별 | 승인 장부 예시·자동 경계와 자연 GUI 실적을 혼합하지 않음. 승인된 VP 증거 결합·자동 동일 입력 비교는 M16/M19·G01 |
 
 ## 4. VP-01·VP-02와 재현 증거의 정확한 경계
 
-| VP 구성 | 기존 근거·판정 | 최종 증거표에 남긴 차이 |
+| VP 구성 | 근거·판정 | 현재 인수 범위·보존 한계 |
 | --- | --- | --- |
-| VP-01 정상 독립 실제 경로 | M08 Track A 동일 P-A·정상 seed2/sample50/draw1 → 시청/정부 → 계약/지급 → 표준 공사/시범/안전/개통 → 유효 영업 보고 → 후보/복귀. M09 입력/복귀 후속, M14 Owner DEV-027 DONE | **자연 경로 수용 완료**. 최신 main의 새 완주로 변경하지 않음. 시청0은 M05/M06의 경계 증거이며 자연 GUI에서0 관측을 주장하지 않음 |
-| VP-01 별도 정부/설득/사실 경계 | M05/M06/M07 정상 seed0/8/1 자동, M08의 별도 GUI 관측 범위, M10~13 DI-03 예정/발생·성공 소비/실패 미소비/표시 | **승인된 분기 범위 수용 연결**. seed별 내부 raw·당시 캡처 한계는 원문 보존; 실패 분기마다 전체 재완주를 요구하지 않음 |
-| VP-02 정상 독립 실제 경로 | M04 자연1115A + 국소1115B, M02/M03 기존 기능 수용, Stage 2 DONE | **자연 경로 수용 완료**. 1115B는 setup 기반 보완이며 별도 독립 전체 정상 완주로 세지 않음 |
-| VP-02 별도 탈락·이동·동일 회차 제한 | M02/S2의 입찰 모델·Q03~05·QA 수용에서 정상/실패·반복 거부 재사용 | 실패 자동 근거는 존재. [C §6][C]의 ‘별도 탈락 실행→다른 사업 접근’에 대응하는 실제 실행/화면 식별은 이번 공개 색인 대조에서 **NOT_VERIFIED**. G01에서 기존 원본 위치부터 확인 |
-| 두 VP의 동일 초기/규칙/시드/명령·효력시각 재현 일치 | M01/M02 W02·Q05/W05/W06 경계·분할, M05 `W4B-30/speed_split_replay`, M06 `chunk_speed/chunk_city`, M10 `DI03/boosted_split_carry` | **각 자동 단언은 원범위 재사용**. W4B-30은 정부 심사 T452의 proposal snapshot 비교이며 실제 공사/운영/최종 보고까지 동일 입력을 재생한 비교가 아님. M08 A/B는 시각/입력이 달라 서로 재현 일치 증거가 아님. 두 VP 전체의 동일 명령 결과 비교 연결은 **NOT_VERIFIED (G01)** |
+| VP-01 정상 독립 실제 경로 | M08 동일 P-A 정상 seed2/sample50/draw1 → 심사/계약/지급 → 표준 공사/시범/안전/개통 → 유효 영업 보고 → 후보/복귀, M09 국소 입력, M14 Owner DONE | 자연 경로 수용 유지. 최신 main에서 새 실행한 것으로 바꾸지 않음 |
+| VP-01 정부/설득/사실 경계·자동 재현 | M05~07·M10~13의 기존 자동/QUERY/fixture와 M08의 실제 관측, M19 승인 방식 | 원범위 재사용. W4B-30은 T452 proposal snapshot 비교이며 전체 자연 명령열 재생이 아님. M08 A/B도 다른 실행 입력/시각이므로 상호 동일 재현으로 합산하지 않음 |
+| VP-02 정상 독립 실제 경로 | M04 자연1115A + setup 기반 국소1115B, M02/M03 기존 수용·Stage 2 DONE | 자연 경로 수용 유지. setup 보완을 별도 자연 전체 완주로 세지 않음 |
+| VP-02 별도 탈락·이동·동일 회차 제한 | M15 Design 독립 GUI + M02 서비스 자동 ROUND_CLOSED | **G01-A 공백 해소 / 한정 PASS**. 같은 탈락 Session에서 재응찰 비활성 클릭·목록/S01·별개 P-B 접근. 두 번째 실제 수주는 추가 의무 아님 |
+| VP-02 공공입찰 고정 입력의 실행 간 비교 | M16 B01/B02 동일 초기·규칙·명령/효력, T5760 모델·전체 원장·보고 일치 | **G01-B 자동 재현 PASS**. 독립 GUI로 세지 않음. 실제 자연1115A의 정확 명령열 재생은 NOT_VERIFIED 보존 |
+| S3-09/11 최종 증거 조합 | M01~14 기존 수용 + M15/M16 보완 + M19 Owner 승인 | **승인된 방법의 G01 증거 연결 완료**. 자연 경로/자동 재현/국소 GUI의 역할을 구분하며 추가 전체 GUI·새 러너 요청 없음. Stage 3·전체 MVP Owner 최종 인수는 별도 |
 
-G01은 새로 발견한 게임 결함 또는 DEV-027 종료 철회가 아니다. C §6의 MVP 최종 증거 요구와 기존 인수의 범위를 정확히 분리한 것이다. 신규 전체 GUI나 새 러너부터 발주하지 않고 **기존 로그/재현 결과에서 해당 비교가 이미 존재하는지** 우선 확인한다. Stage 3에서는 이 차이의 적용 시점을 S3-09/11에 명시해야 하며, MVP 최종 충족으로 바꾸려면 실제 증거 또는 Owner의 명시적 범위 처리가 필요하다.
-
-위 자동검사의 범위는 고정 main의 [W04B `_test_time_and_observation`](https://github.com/wisberry2022/MetroManager/blob/7ca1f3c5beb40cddcd43b0e9b9596667737d7a20/tests/game/run_w04b_tests.gd#L412)과 [제품 제안 UI 검사](https://github.com/wisberry2022/MetroManager/blob/7ca1f3c5beb40cddcd43b0e9b9596667737d7a20/tests/game/run_proposal_ui_tests.gd)를 정적으로 대조했다. 공개 색인에서 연결하지 못한 증거가 비공개 원본에도 없다는 뜻은 아니다.
+PR #192 당시 공개 색인에서 NOT_VERIFIED였던 G01은 [OD-PM023-01 승인][OD23]과 [실제 후속 결과][FOLLOW]로 위와 같이 갱신했다. 원문·과거 실패/미관측·시험 SHA는 삭제하지 않는다. 모든 VP를 최신 SHA의 단일 자연 재실행으로 인증하거나 원래 관측 범위를 확대하지 않는다.
 
 ## 5. 11 MUST·실행 품질 대응
 
@@ -71,14 +91,14 @@ G01은 새로 발견한 게임 결함 또는 DEV-027 종료 철회가 아니다.
 | F-ADM-001 | AC-01/02 | M01/M02, 관할·공고 기존 수용 |
 | F-CITY-001 | AC-01/04/08 | M01/M05/M10, 수요/OD와 실제 운행 |
 | F-COMP-001 | AC-10 | M01/M03/M04/M08, 시철·재무·사업별 자금 |
-| F-BID-001 | AC-02/03·VP-02 | M02/M04; VP 별도 실행 대응 G01 |
+| F-BID-001 | AC-02/03·VP-02 | M02/M04/M15/M16, G01 승인 방식 연결 완료 |
 | F-PROP-001 | AC-04/05·VP-01 | M05~14; DEV-027 DONE |
 | F-CONST-001 | AC-06/10 | M02/M04/M06/M08 |
 | F-OPEN-001 | AC-07 | M02/M04/M08 |
 | F-OPS-001 | AC-08 | M03/M04/M08/M10; 최종 표현/환경 G02/G04 |
 | F-FIN-001 | AC-08/10 | M01/M03/M04/M08 |
 | F-NEXT-001 | AC-09 | M04/M08 및 자동 query 무효과 |
-| F-TIME-001 | AC-06/08 | M01/M02/M05/M06·분할/정지·마감, 전체 VP 비교 G01 |
+| F-TIME-001 | AC-06/08 | M01/M02/M05/M06·분할/정지·마감 및 M16 자동 재현; 원 자연 입력 한계 보존 |
 
 이는 11 MUST의 **증거 추적 누락 방지표**다. 제품 최종 가독성·지원 PC/배율·Windows export·FPS·외부 사용성은 M14로 자동 수용되지 않는다. 저장/불러오기 SHOULD와 POST-MVP 회사 상태·평판/조직/기관 기획을 Stage 3 MUST로 추가하지 않는다.
 
@@ -86,13 +106,13 @@ G01은 새로 발견한 게임 결함 또는 DEV-027 종료 철회가 아니다.
 
 | ID·우선 | 현재 상태 | 최소 후속 / 담당·적용 시점 | 완료 신호 |
 | --- | --- | --- | --- |
-| G01 / P0 취합 | **FINAL_VP_EVIDENCE_LINK_NOT_VERIFIED**. VP-02 별도 탈락/다른 사업 이동, 두 VP 동일 명령의 최종 상태·원장·보고 비교 식별이 부족 | HQ가 DEV의 기존 패킷/재현 결과에 `run ID·시험 SHA 또는 base+hash·명령/효력시각·비교 대상·실제 결과·관측 유형`을 연결. Planning은 의미 차이가 있을 때만 확인. 기존 증거가 없을 때 부족 필드/최소 보완/적용 시점을 Owner에게 상정. **새 GUI 전면 재실행이나 DEV-027 재개방 지시 아님** | 증거 연결 또는 잔여의 후속 시점/담당에 대한 명시적 처분. Stage 3 종결 자료에는 차이를 명시; 전체 MVP 최종 인수 전 증거/범위 처리 |
-| G02 / P1 | **F08_OPEN / FINAL_SPEC_PENDING / PRODUCT_APPLICATION_SCOPE_PENDING** | #92와 S3-12 F01~04 재사용. HQ/Owner: 이름 작성·승인 담당과12행 공급 창구, 기준 PC·용도·배율. DEV/Design AGT-DSG-0004: 실제 이름/버전·오류/읽기 계약, 폰트 파일/권리/fallback·환경, 채택 변경의 최소검증. 현행 유지·실제 적용·후속 시점을 한 표로 확정 | S3-10 적용/이월 처분과 담당/시점. 기존 O01~07/S1/E1/F1/N1/A1/P1 재선택 없음. #92 전체 close가 Stage 종료 자동조건 아님. 아직 결정되지 않은 새 이월을 승인된 것으로 쓰지 않음 |
+| G01 / 취합 완료 | **APPROVED_METHOD_EVIDENCE_LINKED / G01_A_DESIGN_PASS / G01_B_AUTO_PASS** | M15/M16·§4, [OD-PM023-01][OD23] 방식. HQ가 S3-09/11에 연결. 기존 자연·자동·fixture 경계와 과거 정확 명령열 NOT_VERIFIED 보존 | 추가 필수 제품/GUI 보완 요청 없음. 최종 상위 수용은 G07. 원 실행을 최신 main 재실행으로 바꾸지 않음 |
+| G02 / 시점 승인·후속 | **OWNER_DISPOSITION_LINKED / F08_OPEN / FINAL_SPEC_PENDING / PRODUCT_NOT_APPLIED** | M17 지정 내부 검토 PC·OS200% 확인, M18 이름12행 Owner 승인·공개 공급·Design 정적 PASS. F01 최종 규격/폰트는 W09 품질·배포 준비부터 MVP 최종 인수 전, F03 실제 제품은 Stage 3 이후·MVP 최종 인수 전. DEV 계약→Design AGT-DSG-0005 해당 L2→제품·국소 검증; F02/F04 기존 유지/조건부 처분 | [OD-PM023-02·03][OD23] 및 S3-12 F01~04. 현재 Stage 3의 새 선행조건 아님. #92 OPEN으로 실제 공급·제품 수용 추적; 콘텐츠 승인 재요청 없음 |
 | G03 / 비차단 | **C01~05 원 PARTIAL/INCONCLUSIVE/NOT_VERIFIED 보존**, S3-12 수용 완료 | #104에서 실제 직접 변경·반대 증거·증거 신뢰성 문제 또는 더 넓은 인수 주장 시 해당 필드/시점만 재검토. 현재 추가 독립 GUI/제품 요청 없음 | 유지 기록·영향이 생길 때만 국소 조치. 정확한 과거 수치의 소급 생성0 |
 | G04 / 후속 MVP | **W09·최종 실행 품질/사용성 인수 별도** | DEV·Design/HQ·Owner: 합의 환경의 export/실행·표현/성능 목표, 필요 시 외부 사용성 범위/표본/예산을 구체화. 현 Stage 3의 기본 추가조건 아님 | 실제 승인 범위의 후속 티켓·증거·최종 인수. 최종 FPS/지원 규격을 지금 임의 확정하지 않음 |
 | G05 / 병행 | **OWNER_APPROVED_DEFERRED / NO_BACKUP_REPORTED / RESTORE_NOT_RUN** | #139 Owner 정본·보관 담당 확정 유지. 백업 대상/접근/일정 마련 시 보관 담당 실행·INF 검증 지원. 다음 인계 때 이월 상태 연결. 일정 NOT_SCHEDULED | 원본+정정 보존·실제 복구 증거 또는 후속 처분. Stage 3 새 일괄 차단 아님 |
-| G06 / P0 문서 | **OWNER_SUBMISSION_APPROVED / MAIN_FILE_UPDATE_PENDING** | HQ: 본 표·PM-020·S3-12·README·완료된 착수요청의 갱신과 PM-023 Commit/Push/PR을 Owner가 승인. 실제 제출 SHA·필수 CI는 PR에 연결 | 승인된 작업 브랜치 제출·필수 CI 확인 후 별도 Owner main 병합 결정. 기존 제품 결정의 효력은 문서 PR을 기다리지 않음 |
-| G07 / 최종 | **S3_11_OWNER_DECISION_PENDING** | HQ가 S3-01~10/12·필수 CI·G01/G02 처분·G03~05 후속을 취합해 Owner에게 Stage 3 최종 판단 요청 | Owner 명시 결정·공식 기록. DEV-027·S3-12 재승인 없음 |
+| G06 / 이번 제출 | **FINAL_ACCEPTANCE_PACKAGE_PREPARED / OWNER_GIT_AND_MERGE_APPROVED** | HQ가 #186 후속 결과를 본 표·PM-020·S3-12·README·작업/결과·완료 요청 진입점에 동기화. [후속 승인](tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md)으로 Commit/Push/PR·필수 검사 후 squash 병합 가능 | 이 변경의 실제 PR head·필수 CI·병합 SHA/파일 대조를 PR에 기록. 문서 병합 확인 후 반영 완료, 제품/Stage 승인 자동 생성 없음 |
+| G07 / 최종 | **S3_11_OWNER_DECISION_PENDING** | G01/G02 처리와 S3-01~10/12·CI·G03~05 이월을 이 패키지에 취합. HQ는 문서 병합 검증 후 Owner Stage 3 최종 결정에 제출 | Owner 명시적 Stage 3 수용·공식 기록. 이번 PR 병합 승인을 Stage DONE으로 확장하지 않음; DEV-027·S3-12 재승인 없음 |
 
 ## 7. 필수 CI와 이번 검증 수준
 
@@ -104,10 +124,12 @@ M01/M02~04 및 S3-12 E01~08의 원 제출 CI는 각 기존 인수표의 고정 h
 | #190 | `98749216f179677b5e85d64a4d7f21a6b6adc75a` | [SUCCESS](https://github.com/wisberry2022/MetroManager/actions/runs/46199100217/job/141147035074) | [SUCCESS](https://github.com/wisberry2022/MetroManager/actions/runs/46199100329/job/141147037438) |
 | #191 | `b7e1098d2779fe285c45b61f55725dcc75c27449` | [SUCCESS](https://github.com/wisberry2022/MetroManager/actions/runs/46205698361/job/141167762076) | [SUCCESS](https://github.com/wisberry2022/MetroManager/actions/runs/46205698390/job/141167763949) |
 
+이름 정본 PR #196의 제출 head `a6ef178c14a14e7b87fed04374922e3832f5e169`는 [policy SUCCESS](https://github.com/wisberry2022/MetroManager/actions/runs/46221682420/job/141217570598)·[department-policy SUCCESS](https://github.com/wisberry2022/MetroManager/actions/runs/46221682317/job/141217572353), 제출/병합 tree `6a21ccfb32cd5ecc77bcde2aba8bba3a518a6922` 일치를 #186에서 확인했다. 이번 HQ 제출의 CI로 재사용하지 않는다. 이번 PR의 실제 head·필수 CI·병합 결과는 PR 본문을 따른다.
+
 PR #190의 비필수 출처 job은 REPORT_ONLY/DIAGNOSTICS/MANIFEST_BASE였다. 그 success를 DECLARATION_CONSISTENT·신원/Owner 승인 인증으로 바꾸지 않는다. HQ는 이번 문서 대조에서 원본 ZIP 전체 재해시·물리 환경 재인증을 수행하지 않았다. HQ 신규 게임 자동검사·Godot 로드·플레이/GUI·독립 GUI·빌드/export·성능·백업 복구는 각각 **NOT_RUN**. 문서 검사와 게임 검증을 구분한다. 명세 변경 요구 **NONE**.
 
 [OD]: https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844
-[HQ]: https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940
+[HQ]: https://github.com/wisberry2022/MetroManager/issues/186
 [RPOD]: https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7248785290
 [C]: https://github.com/wisberry2022/MetroManager/blob/7ca1f3c5beb40cddcd43b0e9b9596667737d7a20/docs/planning/PLN-001-C.md
 [G2]: https://github.com/wisberry2022/MetroManager/blob/7ca1f3c5beb40cddcd43b0e9b9596667737d7a20/docs/planning/PLN-001_GATE2_FINAL_APPROVAL.md
@@ -134,3 +156,26 @@ PR #190의 비필수 출처 job은 REPORT_ONLY/DIAGNOSTICS/MANIFEST_BASE였다. 
 [D3]: https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248033659
 [DG3]: https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248631766
 [RP]: https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248656058
+
+## 8. Stage 3 최종 인수 제출안과 이월
+
+HQ 권고: 이번 문서의 필수 CI·main 반영을 확인한 뒤 **현재 Stage 3 범위의 최종 인수 결정에 제출 가능**하다. 승인된 G01 보완·G02 시점 처분을 반영했으며 현재 범위에서 추가 필수 제품 수정·전체 GUI는 특정되지 않았다. 최종 결정권자는 Owner이며 #186은 결정 기록까지 OPEN으로 유지한다.
+
+| 구분 | 제출 범위·현재 상태 | 후속 책임·시점 |
+| --- | --- | --- |
+| 이미 수용 | Stage 2 DONE, DI-03 제품 수용, DEV-027 DONE, S3-12 OWNER_ACCEPTED, 기존 Track A/B 한정 판정 | 기존 결정 유지. 영향 있는 변경·결함·증거 문제만 국소 재검토 |
+| S3-09/10 증거·처분 | M15~19, G01 보완과 F01/F03 결정·관측/콘텐츠 공급·정적 PASS 반영 | S3-11 Owner 최종 인수에 연결. 개별 제품 검수 범위를 확대하지 않음 |
+| F01 / #92 | 현행 기본 폰트/fallback, 지정 내부 PC·OS200%; 최종 지원 규격/새 폰트 미확정 | DEV 실물·권리/해시·fallback/환경 공급, Design 영향 확인, HQ/Owner 채택. W09 품질·배포 준비부터 MVP 최종 인수 전 |
+| F03 / #92 | MVP 이름 콘텐츠12행 승인·공개 공급·정적 PASS; 제품 미적용 | DEV payload/필드·버전/locale·승인 참조·ID/순서·오류/fallback·읽기/편집·갱신/Session 계약→Design L2→제품/국소 자동·GUI. Stage 3 이후·MVP 최종 인수 전. S01 지도·후보/계획 목록·읽기 영역 기본; 제안 화면 확장은 영향 경로 특정 후 승인 |
+| F02/F04 / #92 | 현행 아트/Control·구조 유지, 신규 필수 이미지0; 성능 목표 결정 시점 이월 승인 | 교체/구조 변경 채택 시 해당 경로만 공급·검증. 성능 인수 시 목표환경·부하·기간·목표 결정 |
+| 관측 한계 / #104 | C01~05·P07 구분·OS RACE INCONCLUSIVE 등 G03 원판정 유지 | 현 범위 비차단. 실제 영향/반대 증거/더 넓은 인수 주장 때 해당 필드·시점만 DEV·Design 보완 |
+| 백업 / #139 | OWNER 정본·보관 담당 확정, NO_BACKUP_REPORTED / RESTORE_NOT_RUN / NOT_SCHEDULED | [Owner 이월 결정](https://github.com/wisberry2022/MetroManager/issues/139#issuecomment-6891629210). OWNER가 위치·대상·접근/담당·일정 지정 후 보관 담당 실행·INF 확인, HQ 추적. 다음 재사용·인계 때 이월 재확인; 새 Stage 차단 아님 |
+| W09·MVP 최종 | Windows export·실행 품질·합의 지원 환경/표현·성능·필요한 사용성 인수 별도 | 실제 후속 티켓/승인 범위에서 수행. Stage 3 종료만으로 전체 MVP DONE 아님 |
+
+2026-11-29 #186 취합 기준 열린 Issue는 #92·#104·#139·#186의 4건이며 신규 등록 Issue는 없었다. [PR #197](https://github.com/wisberry2022/MetroManager/pull/197)의 PLN-025 29개 기준은 POST-MVP 기획 문서 반영이며 구현/부서 검토 요청·게임 검증은 미수행이다. 이를 현재 Stage 3/MVP 필수 작업으로 추가하지 않는다. MVP 이후 플레이어 작명 PLN-IDEA-010도 별도 BACKLOG다.
+
+[OD23]: https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7249906985
+[FOLLOW]: https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250190238
+[NAMES]: https://github.com/wisberry2022/MetroManager/blob/4ba23f58e99073b8fa3f07ce93f01fef457ca3f4/docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md
+[NAME_SUPPLY]: https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250256914
+[NAME_DESIGN]: https://github.com/wisberry2022/MetroManager/issues/97#issuecomment-7250273323
