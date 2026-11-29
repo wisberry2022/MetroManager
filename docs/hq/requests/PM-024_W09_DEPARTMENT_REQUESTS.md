@@ -1,5 +1,21 @@
 # PM-024 — W09 부서별 요청서
 
+## PM-025 후속 적용 — 현재 부서 업무
+
+[Owner 사용성 이월·최신 취합](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267), [현재 W09 증거표](../W09_FINAL_EVIDENCE_MATRIX.md), [지원 권고](../PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md)를 우선 적용한다. 아래 최초 요청 중 완료된 공급·측정과 현재 사람2명 섭외/관찰 요청을 반복하지 않는다.
+
+| 담당 | 완료 근거·현재 후속 |
+| --- | --- |
+| DEV | PR #205 이름·#208 성능 보완, Windows 후보·자동/성능·R08 색인·재준비 공급 완료. 지원 권고의 실제 부족한 기술 사실/채택 환경 영향만 지원. R07 사람 대상 상태 준비는 현재 차단에서 제외 |
+| Design | F03·#208 국소 독립 GUI 한정 수용 유지. 현재 사람2명 모집·일정/관찰을 중단하고 NOT_RUN/Owner 이월 보존. MVP 개발 후 프로토타입 준비 시 실제 사람 검토 재계획. 지원 권고의 추가 영향만 심사 |
+| Planning | R08 정적 의미 대조·R07 기대값 보충 완료, 새 정책/명세 차이 NONE. 이월된 과제 준비를 현 MVP 필수 구현으로 전환하지 않음 |
+| HQ·Owner | R01~10·부서 판정/한계 취합, 지원 규격/폰트 권고 상정 후 전체 MVP 인수안 작성. 게시/병합은 최종 규격 채택 아님 |
+| Convention·INF | 새 정책 개편 없음. R10 백업/복구의 승인 이월·원본 보존 유지 |
+
+원 실행/시험 SHA와 역할별 한계를 보존한다. 원시 QUERY 로그 미생성은 실제 화면 관측·자동 내부 무효과와 분리하고 같은 GUI 전면 재실행의 새 선행조건으로 삼지 않는다. 문서 게시와 실제 세션 전달·수신은 별도다.
+
+## PM-024 최초 요청 — 당시 기록
+
 - 발신: HQ / AGT-PM-0002 / 2026-11-29 KST.
 - 기준 main `6f23cb80b05fa10118d9644e1e58e0bf1d6ed144`. [W09 실행 계획·R01~10](../PM-024_W09_EXECUTION_PLAN.md), [Stage 3 최종 기록](../PM-024_STAGE3_CLOSEOUT.md), [#92 후속](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250742036).
 - 상태: **REQUEST_DOCUMENT_PREPARED / W09_PLAN_REVIEW**. 이번 작업은 요청서 작성·PR 제출이다. 각 세션에 실제 전달·수신·착수했다고 주장하지 않는다.

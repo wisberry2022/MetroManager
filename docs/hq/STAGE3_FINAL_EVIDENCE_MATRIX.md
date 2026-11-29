@@ -1,5 +1,7 @@
 # PM-023 / PM-024 — Stage 3 최종 증거·인수 대응표
 
+> **PM-025 후속 / 2026-11-29:** Stage3 기존 최종 인수와 아래 고정 증거·한계를 유지한다. 이후 PR #205/#208의 W09 이름 제품·성능·부서 검수와 Owner 사용성 이월은 [W09 최종 증거·잔여표](W09_FINAL_EVIDENCE_MATRIX.md), [결정·지원 권고](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md)에 연결한다. MVP 최종 인수는 별도이며 아래 Stage3 당시 미실행/제품 미적용 표기를 현재 W09 상태로 재사용하지 않는다.
+
 - 작성: HQ / AGT-PM-0002 / 2026-11-29 KST.
 - 확인 main: `9e1eafd4ff430b7076d26da87af58635f8ba9daa`. PR #192 최초 대응 이후 [#186 최신 취합][HQ]·OD-PM023-01~03을 동기화한다. 제품 시험 SHA는 각 M행에 고정한다.
 - 제품 결정: **DI03_PRODUCT_OWNER_ACCEPTED / DEV027_DONE / S3_12_OWNER_ACCEPTED**. [Owner 결정·#185 종료][OD]를 반영한다.
