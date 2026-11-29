@@ -1,9 +1,11 @@
 # Agent Registry — 전환 기록 양식
 
-- ID: INF-REG-TEMPLATE / v1.2 / 2026-11-14 / TEMPLATE_ONLY / 개정 INF-009
+- ID: INF-REG-TEMPLATE / v1.3 / 2026-11-29 / TEMPLATE_ONLY / 개정 INF-009, INF-016
 - 양식 소유: INF / 최초 임명·효력·권한 이전: Owner / 후속 등록 실행: Owner 또는 지정·승인한 담당자 / 담당·의존성 갱신: HQ
 - [전환 규정](agents/REGISTRY_TRANSITION_RULES.md)이 정본이다. 이 빈 양식은 실제 ID 발급·schema 변경·시험 합격을 뜻하지 않는다.
 - 실제 내용은 Owner 제한 보관이 기본이며 공개 Git에는 필요한 운영 사실만 남긴다.
+
+Owner가 선택한 기획 에이전트의 신규 독립 주제 배정은 [전환 규정 §7](agents/REGISTRY_TRANSITION_RULES.md#planning-topic-start)과 [간이 배정·일괄 기록 양식](PLANNING_TOPIC_ASSIGNMENT_TEMPLATE.md)을 사용한다. 아래 교체용 전임·인계 ID·후임 확인란은 해당 신규 배정에 요구하지 않는다. INF가 후속 기록을 맡으며 이 양식 완성을 착수 조건으로 삼지 않는다.
 
 ## 전환 결정과 후임 확인
 
@@ -37,6 +39,8 @@
 - 정정은 이전/새 값·사유·근거를 새 티켓·PR로 남긴다. 일반 append-only event schema는 별도 미결이다.
 
 ## 정정·복구 이력
+
+선택된 기획 에이전트의 배치 등록은 배정별 Owner 근거·ID·주제·효력과 실제 수행 시각·미확인 필드를 분리하고, 같은 배치 티켓·base/head/merge SHA에 연결할 수 있다. 각 ID의 REGISTRY_RECORD_PENDING/REGISTRY_RECORDED는 실제 반영 여부로 따로 갱신한다. 한 행의 누락을 배치 전체 완료로 덮지 않는다.
 
 | 기록 시각 | 대상 결정/ID | 이전 값 → 새 값·사유 | Owner 근거·티켓·PR·SHA |
 |---|---|---|---|

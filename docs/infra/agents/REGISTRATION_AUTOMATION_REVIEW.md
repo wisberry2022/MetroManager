@@ -1,5 +1,7 @@
 # INF-002 — 후임 Agent-ID 자동 등록 적합성 및 안전 설계
 
+> INF-016 / 2026-11-29 적용 안내: Owner가 선택한 일부 기획 에이전트의 신규 주제 배정은 [전환 규정 §7](REGISTRY_TRANSITION_RULES.md#planning-topic-start)에 따라 ID·주제 지정 후 즉시 착수하고 INF가 후속 일괄 등록한다. 아래 과거 설계의 시험·후보 PR·PM 확인을 신규 착수 조건으로 적용하지 않는다. 이번 정책이 DEV-017에 미반영 배정 대조·일괄 ACTIVE 등록·새 이력 계약을 구현한 것은 아니다. 원래 INF-002 설계·미결 이력은 보존한다.
+
 > INF-009 / 2026-11-14 적용 안내: 아래는 INF-002 당시의 설계·미결 이력이다. 통상 수동 인계의 필수 시험·PM 확인·재승인 및 업무상 ID 예약·활성화 순서는 [전환 규정](REGISTRY_TRANSITION_RULES.md)으로 대체한다. 아래 과거 제안이 현재 의무를 다시 부과하지 않는다. DEV-017 도구의 PENDING 제안·trusted base 검사·실운영시험·ENFORCE는 별개이며, 이 문서 개정은 자동 활성화·자동 병합이나 도구 구현 완료를 승인하지 않는다.
 - 문서: v1.0 / 2026-11-02 / 담당: INF / 상태: REVIEW — Owner 구현·운영 승인 필요
 - 대상: `docs/infra/agents/registry.json` / DEV-013 REPORT_ONLY 시제품
