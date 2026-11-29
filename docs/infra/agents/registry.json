@@ -371,15 +371,15 @@
       "agent_id": "AGT-DSG-0004",
       "department": "DSG",
       "generation": 3,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Design Track A / Art Director & UI/UX Designer",
       "session_scope": "DESIGN-TRACK-A-SUCCESSOR-CURRENT",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-DSG-0002",
       "activated_at": "2026-11-22T08:42:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-11-29T11:49:40+09:00",
       "role_observed_on": "2026-11-22",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-11-29",
       "owner_approval_ref": "docs/infra/tasks/INF-013_TRACK_A_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-013_TRACK_A_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-013_TRACK_A_SUCCESSION.md#handoff-record",
@@ -388,10 +388,36 @@
         "docs/infra/tasks/INF-013_TRACK_A_SUCCESSION.md#handoff-record",
         "docs/infra/tasks/INF-009_LIGHTWEIGHT_SUCCESSION.md",
         "docs/infra/agents/REGISTRY_TRANSITION_RULES.md",
-        "https://github.com/wisberry2022/MetroManager/issues/146"
+        "https://github.com/wisberry2022/MetroManager/issues/146",
+        "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer"
+      ],
+      "record_version": 2,
+      "notes": "Owner-designated third-generation Track A successor to AGT-DSG-0002 under INF-009. Effective start is 2026-11-22T08:42:00+09:00. Actual successor acknowledgement and actual work start are NOT_RECORDED in the reviewed evidence and are not backdated. The inherited session_scope identifies the same logical Track A role, not the same physical session; session_kind remains UNCONFIRMED. Existing valid Track A authority transfers within its original scope; Track B AGT-DSG-0003 remains independent. ACTIVE records Owner lifecycle authority, not technical identity authentication, acceptance-test PASS or new blanket Git authority. Owner designated AGT-DSG-0005 as fourth-generation Track A successor effective 2026-11-29T11:49:40+09:00 (INF-015). This row is RETIRED from the same effective time. Original activation, predecessor, authorship, approval references and prior notes are preserved. Registry recording time does not extend the predecessor's work authority."
+    },
+    {
+      "agent_id": "AGT-DSG-0005",
+      "department": "DSG",
+      "generation": 4,
+      "status": "ACTIVE",
+      "role": "Art Director & UI/UX Designer / Design Track A",
+      "session_scope": "DESIGN-TRACK-A-SUCCESSOR-CURRENT",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-DSG-0004",
+      "activated_at": "2026-11-29T11:49:40+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-11-29",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer",
+      "handoff_ref": "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#handoff-record",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer",
+        "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#handoff-record",
+        "docs/infra/tasks/INF-009_LIGHTWEIGHT_SUCCESSION.md",
+        "docs/infra/agents/REGISTRY_TRANSITION_RULES.md"
       ],
       "record_version": 1,
-      "notes": "Owner-designated third-generation Track A successor to AGT-DSG-0002 under INF-009. Effective start is 2026-11-22T08:42:00+09:00. Actual successor acknowledgement and actual work start are NOT_RECORDED in the reviewed evidence and are not backdated. The inherited session_scope identifies the same logical Track A role, not the same physical session; session_kind remains UNCONFIRMED. Existing valid Track A authority transfers within its original scope; Track B AGT-DSG-0003 remains independent. ACTIVE records Owner lifecycle authority, not technical identity authentication, acceptance-test PASS or new blanket Git authority."
+      "notes": "Owner-designated fourth-generation Track A successor to AGT-DSG-0004 under INF-009; the transfer and OWNER/Infrastructure recording assignment were relayed by Design at Owner direction. Effective start is 2026-11-29T11:49:40+09:00. Actual successor acknowledgement time and actual work start time are each NOT_RECORDED pending the successor's direct reply; neither is inferred or backdated, and their absence is not an additional prerequisite for authorized registry recording. role_observed_on records the designation date, not verified actual work start. The inherited session_scope denotes the logical Track A role; session_kind remains UNCONFIRMED. Existing valid Design authority transfers only within the original scope, conditions and term. Track B AGT-DSG-0003 retirement and all historical authorship, approvals and evaluations are preserved. ACTIVE records Owner lifecycle authority, not technical identity authentication, an acceptance-test PASS or blanket Git authority."
     }
   ],
   "unresolved_identity_checks": [
