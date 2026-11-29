@@ -1,5 +1,13 @@
 # PM-025 — W09 사용성 이월과 현재 MVP 지원 범위 권고
 
+## PM-026 최종 반영 — 현재 결정
+
+**REC-PM025-01·02 OWNER_ADOPTED / MVP_OWNER_FINAL_ACCEPTED / OWNER_PLAY_PACKAGE_DELIVERED.** Owner가 아래 지원 권고 전부를 채택하고 MVP를 최종 인수했다. [최종 인수·빌드 전달·#92 종료](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md), [현재 증거표](W09_FINAL_EVIDENCE_MATRIX.md)를 우선 사용한다. R07 사용성·R10 보관/복구 이월과 기존 수용·관측 한계는 유지한다.
+
+## PM-025 작성 당시 권고·결정 이력
+
+아래 채택/인수 대기는 PR #212 제출 당시 상태다. 이후 결정을 미결로 되돌리지 않는다.
+
 - 작성: HQ / AGT-PM-0002 / 2026-11-29 KST.
 - 기준 main: 1f48c3bc287efe9ac50c7b56ca3e417f7a9d9aa5. 제품 검수 기준: PR #208 병합 aed6e39362d6e1ced495c687db4301660ac2318a.
 - 상태: OWNER_USABILITY_DEFERRED / DEPARTMENT_EVIDENCE_COLLECTED / SUPPORT_RECOMMENDATION_REVIEW / MVP_FINAL_ACCEPTANCE_PENDING.

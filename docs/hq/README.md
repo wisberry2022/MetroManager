@@ -14,18 +14,16 @@ HQ의 신규 계획·일정·공유 보고서는 이 디렉터리에 둡니다. 
 - [PM-015 제출 범위](tasks/PM-015_GUI_REVIEW_PROTOCOL.md) / [검증 결과](tasks/PM-015_RESULT.md). 기존 PM-008·PM-014 수용 기준과 개별 실행/Git 권한을 유지합니다.
 - Owner가 부서별로 전달할 공통 진입점입니다. PR 게시만으로 세션 간 자동 전달이나 숙지 완료를 가정하지 않습니다.
 
-## 현재 인수·증거 진입점 — PM-025 / 2026-11-29
+## 현재 인수·증거 진입점 — PM-026 / 2026-11-29
 
-- **Stage 1/2/3 DONE / DI-03 제품 수용 / DEV-027 DONE / S3-12·S3-11 OWNER_ACCEPTED**. [Stage 3 종료 기록](PM-024_STAGE3_CLOSEOUT.md), [Owner 최종 결정](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796). 전체 MVP 최종 인수는 별도다.
-- [W09 최종 증거·잔여표](W09_FINAL_EVIDENCE_MATRIX.md): PR #205 이름 적용·#208 빌드/성능·DEV/Design/Planning 결과를 R01~10과 고정 증거에 연결한다. [최초 계획과 현재 상태](PM-024_W09_EXECUTION_PLAN.md).
-- [사용성 이월·지원 범위 권고](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md): 사람2명 검토는 Owner 결정으로 현재 MVP 비차단 이월/NOT_RUN. 지원 환경·현행 폰트 유지 권고는 최종 채택 전이며 MVP 인수는 별도다.
-- [W09 부서별 요청서](requests/PM-024_W09_DEPARTMENT_REQUESTS.md): DEV·Design·Planning·Convention·INF·HQ/Owner의 다음 입력/산출물·선행·권한 경계. 실제 세션 전달/수신은 문서 게시와 별도다.
-- [Stage 3 최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md), [Stage 3 인수표](PM-020_STAGE3_EXECUTION_PLAN.md), [S3-12 상세 범위](STAGE3_S3_12_ACCEPTANCE_SCOPE.md). 기존 M01~19/N/C/E 판정·시험 SHA·자동/GUI 구분과 과거 한계를 보존한다.
-- [#186](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796) 최종 인수, [#104](https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7250723250) 현재 공급 협의, [#139](https://github.com/wisberry2022/MetroManager/issues/139#issuecomment-7250731327) 현 단계 보관/범위 정리는 CLOSED다. #139 백업·복구 미실행 의무는 G05/W09-R10에 유지한다.
-- [#92 최신 결정·취합](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267)은 OPEN. F03 제품 적용·한정 수용은 승인된 Stage3 이후~MVP 인수 전 창에서 완료됐다. F01 최종 지원 규격/폰트 처분은 W09 준비~MVP 인수 전의 남은 결정이다.
-- 현 Design 후속 창구 AGT-DSG-0005, 전 Track B 원판정·저자와 전문 역할의 권한 경계를 보존한다. 담당/새 권한은 실제 승인 원문을 확인한다.
-- [PM-025 작업·권한](tasks/PM-025_W09_REVIEW_CLOSEOUT.md) / [검증 결과](tasks/PM-025_RESULT.md). 이번 문서 Commit·Push·PR·main 병합과 #92 반영은 Owner 승인 범위다. 지원 규격·DEV-028 전체 DONE·MVP 인수를 자동 확정하지 않는다. [PM-024 결과](tasks/PM-024_RESULT.md)의 병합 대기는 PR #201 이전 작성 이력이다.
-- POST-MVP 회사 설계·플레이어 역명 등록은 W09/MVP 신규 필수 구현으로 편입하지 않는다.
+- **MVP_OWNER_FINAL_ACCEPTED / SUPPORT_SPEC_OWNER_ADOPTED / OWNER_PLAY_PACKAGE_DELIVERED**. [MVP 최종 인수·패키지·이슈 종료 기록](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md). Owner가 REC-PM025-01·02를 전부 채택하고 MVP를 최종 인수했다.
+- [W09 최종 증거표](W09_FINAL_EVIDENCE_MATRIX.md): 이름 적용·자동/성능·Design/Planning·E08 패키지·R09 인수를 연결한다. [채택된 지원 권고와 과거 이력](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md), [W09 계획](PM-024_W09_EXECUTION_PLAN.md), [부서별 현재 범위](requests/PM-024_W09_DEPARTMENT_REQUESTS.md).
+- [#92](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7255242215)는 승인된 MVP F08-01~04 범위에서 CLOSED(completed)다. 병합 SHA·CI는 마지막 HQ 댓글에서 확인한다. 지원 규격/MVP 승인 대기는 해소됐다. 현재 POST-MVP 기획을 MVP 필수로 편입하지 않는다.
+- 지정 Windows PC·내부 Owner 플레이/OS200%·관측 창 모드·현행 폰트/표현 유지. 패키지는 제한 로컬 전달이며 공개 Release가 아니다. 저장/불러오기 미지원, Owner 실제 플레이는 NOT_VERIFIED다.
+- 사용성은 **OWNER_DEFERRED / NOT_RUN / NON_BLOCKING_FOR_CURRENT_MVP**. MVP 후 실제 프로토타입 준비 시 Design/HQ 재계획→Owner. [#139 보관·복구 이월](https://github.com/wisberry2022/MetroManager/issues/139#issuecomment-7250731327)도 유지한다. [후속 담당·재개조건](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md)에 별도 보존한다.
+- **Stage1~3 DONE / DI-03 제품 수용 / DEV-027 DONE / S3-12·S3-11 OWNER_ACCEPTED** 유지. [Stage3 종료](PM-024_STAGE3_CLOSEOUT.md), [최종 증거표](STAGE3_FINAL_EVIDENCE_MATRIX.md), [인수표](PM-020_STAGE3_EXECUTION_PLAN.md), [S3-12 상세](STAGE3_S3_12_ACCEPTANCE_SCOPE.md). 원 판정/저자·시험SHA·C01~05/NOT_VERIFIED 등 한계를 보존한다.
+- [#186](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796), [#104](https://github.com/wisberry2022/MetroManager/issues/104#issuecomment-7250723250), #139는 기존 CLOSED 유지. 본문 역사 표기를 신규 작업 지시로 재사용하지 않는다.
+- [PM-026 작업·승인](tasks/PM-026_MVP_FINAL_CLOSEOUT.md) / [검증 결과](tasks/PM-026_RESULT.md). 이번 Commit·Push·PR·main 병합과 #92 반영·종료는 Owner 승인 범위다. 제품·타 부서 원본·등록부는 수정하지 않는다.
 
 ## 기존 부서 요청·승인 이력
 

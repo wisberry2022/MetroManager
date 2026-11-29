@@ -1,23 +1,23 @@
 # W09 — MVP 최종 인수 증거·잔여표
 
-- PM-025 / HQ·AGT-PM-0002 / 2026-11-29 KST.
-- 기록 기준 main: 1f48c3bc287efe9ac50c7b56ca3e417f7a9d9aa5.
-- 상태: DEPARTMENT_EVIDENCE_COLLECTED / OWNER_USABILITY_DEFERRED / SUPPORT_DECISION_PENDING / MVP_FINAL_ACCEPTANCE_PENDING.
-- [결정·권고안](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md), [Owner 결정·#92](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267), [Stage 3 최종 증거](STAGE3_FINAL_EVIDENCE_MATRIX.md). 제목의 '최종'은 MVP 인수에 사용할 표이며 최종 승인 완료를 뜻하지 않는다.
+- PM-025 증거 / PM-026 최종 반영 / HQ·AGT-PM-0002 / 2026-11-29 KST.
+- 증거 작성 기준 main: 1f48c3bc287efe9ac50c7b56ca3e417f7a9d9aa5. 최종 반영 기준: 841aa2473536d32e3b3b3dabd8a9c51394cb3aab. 원 시험 SHA는 보존한다.
+- 상태: **SUPPORT_SPEC_OWNER_ADOPTED / MVP_OWNER_FINAL_ACCEPTED / OWNER_PLAY_PACKAGE_DELIVERED**. 사용성/보관 승인 이월 유지.
+- [결정·권고안](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md), [Owner 최종 결정·#92](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7255242215), [Stage 3 최종 증거](STAGE3_FINAL_EVIDENCE_MATRIX.md). 이후 Owner가 지원 권고 전부와 MVP 최종 인수를 승인했다. [PM-026 최종 결정·패키지·이월](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md)을 현재 정본으로 사용한다.
 
 ## 1. 현재 R01~10
 
 | 행 | 현재 상태 | 근거/남은 범위·담당 |
 | --- | --- | --- |
-| R01 실행·권한 | EXECUTED_IN_AUTHORIZED_SCOPE | DEV-028 티켓, PR #205·#208과 개별 승인 기록. 이번 HQ Git 권한은 PM-025 티켓. 타 부서 포괄 Git 권한 없음 |
+| R01 실행·권한 | EXECUTED_IN_AUTHORIZED_SCOPE | DEV-028 티켓, PR #205·#208과 개별 승인 기록. 이번 HQ Git 권한은 PM-026 티켓. 타 부서 포괄 Git 권한 없음 |
 | R02 이름 제품 | PRODUCT_APPLIED / DESIGN_LIMITED_ACCEPTED | E01. 승인12행·자동·F03 한정 GUI 유지. 콘텐츠 재승인/재구현 불필요 |
-| R03 지원 규격 | OBSERVED_ENVIRONMENT_RECORDED / OWNER_SPEC_DECISION_PENDING | E03·E04·E05, REC-PM025-01·02. 실제 접근 한정 수용과 최종 지원 규격은 별도. DEV·Design→HQ/Owner |
+| R03 지원 규격 | SUPPORT_SPEC_OWNER_ADOPTED | E03·E04·E05, REC-PM025-01·02 전부 채택. 지정 PC/내부 목적/OS200%/관측 창 모드·현행 폰트와 표현 범위. 원 관측 한계 유지 |
 | R04 아트·구조 | CURRENT_REUSE / CHANGE_CONDITIONAL | 새 필수 이미지0. PR #208 관측 경량화의 실제 구조 영향은 E02~05로 연결. 추가 교체/반응형 채택 시 그 영향만 검증 |
-| R05 Windows 후보 | DEV_EXPORT_AND_EXECUTION_PASS / DESIGN_LIMITED_ACCEPTED | E02~05. 고정 후보87제품파일·EXE/PCK·로드/export·실제 종료. 내부 검토용, 외부 배포 별도 |
+| R05 Windows 후보 | OWNER_PLAY_PACKAGE_DELIVERED / DEV_EXECUTION_PASS | E02~05·E08. 같은 검증 EXE/PCK를 재포장해 Owner에게 전달. DEV 추출 사본4회 exit0, HQ 해시 대조. 새 export NOT_RUN, Owner 실제 플레이 NOT_VERIFIED |
 | R06 성능 | DEV_MEASUREMENT_PASS / ACCESS_LIMITED_ACCEPTED | E03·E04·E05. 합의3부하 각3/3. Design 신규 성능 계측 NOT_RUN, 원 DEV 표본 재사용 |
 | R07 사용성 | OWNER_DEFERRED / NOT_RUN / NON_BLOCKING_FOR_CURRENT_MVP | OD-PM025-01. 사람2명 모집·일정/관찰 및 과제 준비는 MVP 개발 후 실제 프로토타입 준비 시 Design/HQ 재계획→Owner. PASS 아님 |
-| R08 변경 영향 | DEV_REGRESSION_PASS / PLANNING_STATIC_COMPLETE / DESIGN_LIMITED_ACCEPTED | E02·E04·E05·E06. 실제4파일→AC-01/04/08/09·F03·P06/P07. 기존 Stage/VP/MUST 원 증거 유지. HQ가 최종 MVP 전체 매핑·처분 취합 |
-| R09 MVP 인수 | OWNER_FINAL_ACCEPTANCE_PENDING | HQ가 지원 결정·R01~08·기존 MUST11/AC10/VP2의 증거/잔여를 묶어 제출. DEV-028 전체 DONE·#92 종료도 별도 판단 |
+| R08 변경 영향 | DEV_REGRESSION_PASS / PLANNING_STATIC_COMPLETE / DESIGN_LIMITED_ACCEPTED | E02·E04·E05·E06. 실제4파일→AC-01/04/08/09·F03·P06/P07. 기존 Stage/VP/MUST 원 증거 유지. HQ가 기존 Stage/AC/VP/MUST 증거와 W09를 취합하여 Owner 인수 결정에 연결 |
+| R09 MVP 인수 | MVP_OWNER_FINAL_ACCEPTED | Owner가 지원 권고 전부 채택과 MVP 최종 인수를 직접 결정. #92의 현재 MVP 범위 종료, E08 빌드 전달 완료. 과거 부서 티켓·한계와 승인 이월을 일괄 PASS로 바꾸지 않음 |
 | R10 보관·복구 | APPROVED_OPERATIONAL_DEFERRAL | #139 F12-03, NO_BACKUP_REPORTED / RESTORE_NOT_RUN / NOT_SCHEDULED 유지. Owner 지정 시 보관 담당/INF 지원. 현재 새 공통 차단 아님 |
 
 ## 2. 고정 소스·실행물
@@ -29,6 +29,7 @@
 | 이후 기준 main | c719843d6075fdc294abdf8682e6210cbee921b4 및 1f48c3bc287efe9ac50c7b56ca3e417f7a9d9aa5는 후속 POST-MVP 기획 문서 변경. 최신 SHA에서 제품 실행을 새로 했다는 뜻이 아님 |
 | EXE SHA256 | d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562 |
 | #208 PCK SHA256 | edad8b0077ba41b246ba2fdc347dc4c2bbdb2d7c10111a9f8b08544fa7912dcc |
+| Owner 전달 ZIP | E08 / bd768d84765efcbb929342966890f411d54727ed5ac61e17b2a58cf5720b35dc / 38353605 bytes. 제품 인수 기준 d5415489c4ece4824254e83aa52855ece4b00f57 |
 | 이전 #205 PCK | 8fb168a3df89431d2c5ffc161cc748b87cd9b8b36ad42d457104d07d90c23e38. EXE가 같아도 같은 후보로 혼합하지 않음 |
 
 [PR #205](https://github.com/wisberry2022/MetroManager/pull/205), [PR #208](https://github.com/wisberry2022/MetroManager/pull/208), #208 [policy](https://github.com/wisberry2022/MetroManager/actions/runs/46251904492/job/141311789888)·[department-policy](https://github.com/wisberry2022/MetroManager/actions/runs/46251904521/job/141311792735) SUCCESS. 현재 HQ 문서 PR의 CI는 별도로 확인한다.
@@ -44,6 +45,7 @@
 | E05 Design AGT-DSG-0005 | #208 design-pr208-193029, PID35584, 19:30:29~19:43:16 KST·exit0 | 독립 GUI1회 한정 수용. S01/P02 갱신·P06 정지/재개·P07 보고와 실제 키보드 조회→P01→같은 보고/포커스/하단 스크롤 복귀. 로그 미생성으로 원시 QUERY NOT_VERIFIED; 내부 효과는 자동 근거 |
 | E06 Planning AGT-PLN-0003 | 실제4파일 diff·고정 후보·회귀·실행별 마감 보고 | R08_STATIC_REVIEW_COMPLETE / RULE_DIFFERENCE_NONE. 새 정책/명세 변경 필요 NONE. 정적 검토이며 새 게임·GUI·성능 실행 NOT_RUN |
 | E07 DEV·Design 준비 | R07 정상 재준비·진행/관찰 표 | 준비물 보존. 사람2명 관찰 NOT_RUN, OD-PM025-01에 따라 현재 실행/모집 생략 |
+| E08 DEV 포장·실행 / HQ 대조·전달 | PM-025 delivery, EXE/PCK·제품87파일 동일. ZIP 추출 사본 초기 S01/계획/공고·슬롯·종료/재실행 | DEV 4회 exit0·timeout0. 긴 임시 프로필 캐시 ERROR6줄, 짧은 프로필 ERROR0 보존. HQ는 해시/구성 정적 확인·Owner 링크 전달. 새로운 독립 GUI/전체 회귀·export 아님 |
 
 DEV의 구후보 영업2.49~2.73FPS/p95 400.11~433.56ms 미달, timeout·UAC 취소·정지 혼합 제외 표본을 보존한다. 새 표본의 표시 방식 차이와 개통/시각 차이는 기존 결과서에 남아 있다. 전후 동일 입력의 모델 비교로 모든 실행 수치를 동일하다고 주장하지 않는다.
 
@@ -72,5 +74,11 @@ DEV의 구후보 영업2.49~2.73FPS/p95 400.11~433.56ms 미달, timeout·UAC 취
 | E05 | DEV-028_W09_R06_DESIGN_GUI_RESULT.md | 8660c65fbfe7b2f67a652e2eeef2ad179ba142d86cd35ffbbfc68fcc780de50b |
 | E06 | PLN-024_W09_R07_R08_EXPECTATIONS.md | 65ba8e461efbc9362416d3394755964c80dcd1e9c1dae52f2ddd8b28ae32ad4d |
 | E07 | PM-024_W09_R07_INTERNAL_USABILITY_PACKET.md | 78ae230defc6def1a1ba79ae7e98bd8ed02976cd33df1d81c446249cc5690fbf |
+| E08 | package-verification.json | 7780a10e8212a27d41a82640cc023d203b9e68f8e6ae2064a825d7eebde378c3 |
+| E08 | 빌드 인계서.md | 255f209095f9a889d0d78d552c239651a252d4d48b6cac4e7b5c8d99b85ed38b |
 
 과거 자료의 공급 대기·GUI 미실행은 작성 시점의 이력이다. 현재 상태는 후속 E05/E06과 Owner 결정에 연결한다.
+
+## 5. 종료와 후속
+
+#92의 F08-01~04는 승인된 MVP 범위에서 종료한다. 사람 대상 사용성 R07과 보관/복구 R10은 완료 실행으로 바꾸지 않고 [PM-026 CARRY-01~03/LIMIT-01~02](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md)에 담당·재개조건을 보존한다. 실제 Owner 플레이·저장 기능·공개 배포를 전달 완료의 의미에 포함하지 않는다.
