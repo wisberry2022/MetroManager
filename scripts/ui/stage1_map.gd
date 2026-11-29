@@ -4,6 +4,7 @@ extends Control
 signal station_requested(station_id: String)
 
 const Operations = preload("res://scripts/ui/operations_view.gd")
+const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 
 var markers: Dictionary = {}
 var flow_markers: Array[Dictionary] = []
@@ -36,7 +37,7 @@ func _ready() -> void:
 	resized.connect(_layout_markers)
 
 
-func present(state: Dictionary, focused_id: String = "") -> void:
+func present(state: Dictionary, focused_id: String = "", names: Dictionary = {}) -> void:
 	_stations = state.stations
 	_edges = state.edges
 	_stops = state.plan.station_ids
@@ -57,12 +58,161 @@ func present(state: Dictionary, focused_id: String = "") -> void:
 			markers[id] = button
 		var number: int = _stops.find(id)
 		markers[id].text = "%d. %s" % [number + 1, id] if number >= 0 else id
-		markers[id].tooltip_text = "%s / %s · 목록에서도 선택 가능" % [id, station.neighborhood_id]
+		markers[id].tooltip_text = (
+			"%s / %s · 목록에서도 선택 가능" % [Contract.station_title(id, names), station.neighborhood_id]
+		)
 		markers[id].disabled = not _enabled and id not in _stops
 		markers[id].button_pressed = id == focused_id
 	_present_flow(state)
 	_layout_markers()
 	queue_redraw()
+
+
+func sync_candidate_buttons(grid: GridContainer, buttons: Dictionary, stations: Array) -> void:
+	var ids := stations.map(func(row: Dictionary) -> String: return row.id)
+	for id: String in buttons.keys():
+		if id not in ids:
+			var old: Button = buttons[id]
+			old.disabled = true
+			grid.remove_child(old)
+			old.queue_free()
+			buttons.erase(id)
+	for index: int in ids.size():
+		var id: String = ids[index]
+		if not buttons.has(id):
+			var button := Button.new()
+			button.name = "List_" + id
+			button.toggle_mode = true
+			button.pressed.connect(func() -> void: station_requested.emit(id))
+			grid.add_child(button)
+			buttons[id] = button
+		if buttons[id].get_index() != index:
+			grid.move_child(buttons[id], index)
+
+
+class StationNameReader:
+	extends VBoxContainer
+
+	var picker := OptionButton.new()
+	var detail := Label.new()
+	var context_valid: Callable
+	var selected_id: String = ""
+	var status: String = "UNAVAILABLE"
+	var _scope: String = ""
+	var _ids: Array = []
+	var _stations: Dictionary = {}
+	var _names: Dictionary = {}
+	var _accepted: Dictionary = {}
+	var _popup_current: bool = false
+
+	func _ready() -> void:
+		name = "StationNameReader"
+		var title := Label.new()
+		title.text = "후보역 이름 읽기"
+		add_child(title)
+		picker.name = "ReadStationName"
+		picker.fit_to_longest_item = false
+		picker.clip_text = true
+		picker.get_popup().about_to_popup.connect(_begin_selection)
+		picker.item_selected.connect(_select_item)
+		add_child(picker)
+		detail.name = "StationNameDetail"
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(detail)
+		visibility_changed.connect(_visibility)
+
+	func clear() -> void:
+		_cancel_selection()
+		_ids.clear()
+		_stations.clear()
+		_names.clear()
+		status = "UNAVAILABLE"
+		picker.clear()
+		picker.disabled = true
+		detail.text = ""
+		hide()
+
+	func present(state: Dictionary, map_valid: bool) -> Dictionary:
+		if not map_valid:
+			clear()
+			return {}
+		if _scope != state.run_scope:
+			_cancel_selection()
+			_scope = state.run_scope
+			selected_id = ""
+			_accepted.clear()
+		var reading := Contract.station_names_region(state, _accepted)
+		if reading.status == "READY":
+			_accepted[reading.identity] = reading.by_id.duplicate()
+		var ids: Array = state.stations.map(func(row: Dictionary) -> String: return row.id)
+		if ids != _ids or reading.by_id != _names or reading.status != status:
+			_cancel_selection()
+			status = reading.status
+			_names = reading.by_id.duplicate()
+			_sync_items(ids)
+		_stations.clear()
+		for row: Dictionary in state.stations:
+			_stations[row.id] = row.neighborhood_id
+		picker.disabled = _ids.is_empty()
+		show()
+		_update_detail()
+		return _names
+
+	func _sync_items(ids: Array) -> void:
+		if ids != _ids:
+			picker.clear()
+			for id: String in ids:
+				picker.add_item(Contract.station_title(id, _names))
+				picker.set_item_metadata(picker.item_count - 1, id)
+			_ids = ids
+		else:
+			for index: int in _ids.size():
+				picker.set_item_text(index, Contract.station_title(_ids[index], _names))
+		if selected_id not in _ids:
+			selected_id = _ids[0] if not _ids.is_empty() else ""
+
+	func _update_detail() -> void:
+		var index := _ids.find(selected_id)
+		if picker.selected != index:
+			picker.select(index)
+		if index < 0:
+			detail.text = ""
+			return
+		detail.text = (
+			"%s / %s" % [Contract.station_title(selected_id, _names), _stations[selected_id]]
+		)
+		if status != "READY":
+			detail.text += "\n역 이름을 확인하지 못했습니다"
+
+	func _begin_selection() -> void:
+		_popup_current = _reading_allowed()
+
+	func _select_item(index: int) -> void:
+		if not _popup_current or not _reading_allowed() or index < 0 or index >= picker.item_count:
+			_update_detail()
+			return
+		_popup_current = false
+		var id: String = picker.get_item_metadata(index)
+		if _stations.has(id):
+			selected_id = id
+		_update_detail()
+
+	func _reading_allowed() -> bool:
+		return (
+			is_visible_in_tree()
+			and not picker.disabled
+			and context_valid.is_valid()
+			and context_valid.call()
+		)
+
+	func _cancel_selection() -> void:
+		_popup_current = false
+		if picker.get_popup().visible:
+			picker.get_popup().hide()
+
+	func _visibility() -> void:
+		if not is_visible_in_tree():
+			_cancel_selection()
 
 
 func _point(id: String) -> Vector2:

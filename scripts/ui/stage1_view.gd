@@ -16,6 +16,7 @@ var session: Session
 var map_view: MapView
 var controls: Dictionary = {}
 var candidate_buttons: Dictionary = {}
+var station_reader: MapView.StationNameReader
 var plan_list: ItemList
 var shown: Dictionary = {}
 var tender_view: VBoxContainer
@@ -141,6 +142,9 @@ func _ready() -> void:
 	_candidates = GridContainer.new()
 	_candidates.columns = 4
 	right.add_child(_candidates)
+	station_reader = MapView.StationNameReader.new()
+	station_reader.context_valid = _binding_valid
+	right.add_child(station_reader)
 	_label(right, "selection", "선택한 역 없음")
 	plan_list = ItemList.new()
 	plan_list.name = "PlanList"
@@ -281,6 +285,7 @@ func present(state: Variant) -> bool:
 		_render_plan(shown)
 	else:
 		map_view.clear_observation()
+		station_reader.clear()
 		_list_stops = []
 		plan_list.clear()
 		_labels.validation.text = "계획 자료를 확인하지 못했습니다"
@@ -314,23 +319,27 @@ func _render_plan(state: Dictionary) -> void:
 		"edit": Contract.action_allowed(state, _observation.regions, "select"),
 		"undo": Contract.action_allowed(state, _observation.regions, "undo")
 	}
-	_build_candidates()
+	var names := station_reader.present(state, _observation.regions.map)
 	if _observation.regions.map:
+		map_view.sync_candidate_buttons(_candidates, candidate_buttons, state.stations)
 		if not _selected_id.is_empty() and not candidate_buttons.has(_selected_id):
 			_selected_id = ""
 		var map_state := state.duplicate(true)
 		map_state.plan = route
-		map_view.present(map_state, _selected_id)
+		map_view.present(map_state, _selected_id, names)
 	else:
 		map_view.clear_observation()
 	if _list_stops != route.station_ids:
 		_list_stops = route.station_ids.duplicate()
 		plan_list.clear()
-		for index: int in route.station_ids.size():
-			var id: String = route.station_ids[index]
-			plan_list.add_item("%d. %s" % [index + 1, id])
+		for id: String in route.station_ids:
+			plan_list.add_item(id)
 	for index: int in route.station_ids.size():
-		if route.station_ids[index] == _selected_id:
+		var id: String = route.station_ids[index]
+		var title := "%d. %s" % [index + 1, Contract.station_title(id, names)]
+		if plan_list.get_item_text(index) != title:
+			plan_list.set_item_text(index, title)
+		if id == _selected_id and not plan_list.is_selected(index):
 			plan_list.select(index)
 	var selected: int = route.station_ids.find(_selected_id)
 	controls.up.disabled = not route.allowed_actions.edit or selected <= 0
@@ -348,6 +357,7 @@ func _render_plan(state: Dictionary) -> void:
 		candidate_buttons[id].button_pressed = id == _selected_id
 		var number: int = route.station_ids.find(id)
 		candidate_buttons[id].text = "%d.%s" % [number + 1, id] if number >= 0 else id
+		candidate_buttons[id].tooltip_text = Contract.station_title(id, names)
 	var reasons: Array[String] = []
 	for code: String in route.validation.reason_codes:
 		reasons.append(Operations.reason_text(code))
@@ -463,31 +473,6 @@ func reset_observation() -> void:
 	_focus_feedback = ""
 	_last_usec = Time.get_ticks_usec()
 	present(session.snapshot() if _binding_valid() else null)
-
-
-func _build_candidates() -> void:
-	if not _observation.regions.map:
-		for button: Button in candidate_buttons.values():
-			button.disabled = true
-		return
-	var ids: Array = shown.stations.map(func(row: Dictionary) -> String: return row.id)
-	for id: String in candidate_buttons.keys():
-		if id not in ids:
-			var old: Button = candidate_buttons[id]
-			old.disabled = true
-			_candidates.remove_child(old)
-			old.queue_free()
-			candidate_buttons.erase(id)
-	for id: String in ids:
-		if candidate_buttons.has(id):
-			continue
-		var button := Button.new()
-		button.text = id
-		button.name = "List_" + id
-		button.toggle_mode = true
-		button.pressed.connect(_select_station.bind(id))
-		_candidates.add_child(button)
-		candidate_buttons[id] = button
 
 
 func _open_tenders() -> void:
@@ -957,6 +942,7 @@ func _disable_plan() -> void:
 		controls[id].disabled = true
 	for button: Button in candidate_buttons.values():
 		button.disabled = true
+		button.tooltip_text = ""
 
 
 func _render_result(valid: bool) -> void:

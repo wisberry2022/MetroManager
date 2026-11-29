@@ -7,6 +7,7 @@ const Plan = preload("res://scripts/model/route_plan.gd")
 const Prediction = preload("res://scripts/model/prediction_state.gd")
 const Tender = preload("res://scripts/model/public_tender.gd")
 const Predictor = preload("res://scripts/simulation/demand_predictor.gd")
+const StationNames = preload("res://scripts/data/station_display_name_loader.gd")
 const OPERATIONS_UI_REVISION := "DEV023-UI-1"
 const PROPOSAL_UI_REVISION := "DEV027-W04B-UI-1"
 const OBSERVATION_REVISION := "DEV026-S01-EX-v0.1"
@@ -36,10 +37,12 @@ var _finance_day: int = -1
 var _proposal_enabled: bool = false
 var _proposal_error: String = ""
 var _proposal_requests: Dictionary = {}
+var _station_names: Dictionary
 
 
 func _init(data: Dictionary, initial: Dictionary, parameters: Dictionary = {}) -> void:
 	_data = data.duplicate(true)
+	_station_names = StationNames.load_names(_data.stations)
 	_parameters = (
 		Predictor.load_parameters() if parameters.is_empty() else parameters.duplicate(true)
 	)
@@ -98,6 +101,10 @@ func snapshot() -> Dictionary:
 		"plan": plan.snapshot(),
 		"prediction": prediction.snapshot(),
 		"stations": _data.stations.duplicate(true),
+		"station_names_ui":
+		_station_names.duplicate(true).merged(
+			{"run_scope": _report_scope, "view_revision": revision}
+		),
 		"administration": network.parents(),
 		"edges": _data.edges.duplicate(true),
 		"allowed_actions":

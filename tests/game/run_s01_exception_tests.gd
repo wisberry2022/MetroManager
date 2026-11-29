@@ -24,6 +24,7 @@ func _run() -> void:
 		await _reports_and_children()
 		await _lifecycle_and_focus()
 		await _selection_and_fallback()
+		await _station_name_observations()
 		await _query()
 	var output := "res://.local/validation/DEV-026/auto-%d.json" % Time.get_ticks_usec()
 	for arg: String in OS.get_cmdline_user_args():
@@ -360,6 +361,101 @@ func _selection_and_fallback() -> void:
 	_expect("selection_and_fallback_no_effect", FX.effects(value), before)
 	_view.present(null)
 	_expect("no_data_focus_title", root.gui_get_focus_owner(), _view._labels.title)
+
+
+func _station_name_observations() -> void:
+	var value := FX.session()
+	await _mount(value)
+	var base := value.snapshot()
+	var before := FX.effects(value)
+	var reader: Control = _view.station_reader
+	var picker: OptionButton = reader.picker
+	picker.get_popup().about_to_popup.emit()
+	picker.item_selected.emit(7)
+	_expect("F03/selected_s08", reader.selected_id, "S08")
+	_expect("F03/before_change", reader.detail.text.contains("푸른뜰역"), true)
+	var changed := base.duplicate(true)
+	changed.view_revision += 1
+	changed.station_names_ui.view_revision = changed.view_revision
+	changed.stations.reverse()
+	changed.station_names_ui.content_version = "TEST_ONLY"
+	changed.station_names_ui.by_id.S08 = "동명 확인역"
+	changed.station_names_ui.by_id.S12 = "동명 확인역"
+	changed.station_names_ui.by_id.S01 = "아주 길게 표시하는 전체 역 이름 예시역"
+	picker.get_popup().about_to_popup.emit()
+	_expect("F03/new_observation", _view.present(changed), true)
+	picker.item_selected.emit(0)
+	_expect("F03/stale_popup_ignored", reader.selected_id, "S08")
+	_expect("F03/new_order", picker.get_item_metadata(0), "S12")
+	_expect("F03/candidate_order", _view.candidate_buttons.S12.get_index(), 0)
+	_expect("F03/plan_actual_order", _view.plan_list.get_item_text(0).ends_with(" · S01"), true)
+	_expect("F03/different_ids_same_name", picker.get_item_text(0), "동명 확인역 · S12")
+	_expect("F03/selected_name_updated", reader.detail.text.contains("동명 확인역 · S08"), true)
+	picker.get_popup().about_to_popup.emit()
+	picker.item_selected.emit(11)
+	_expect(
+		"F03/long_detail", reader.detail.text.contains(changed.station_names_ui.by_id.S01), true
+	)
+	_expect("F03/stale_root_discard", _view.present(base), false)
+	_expect("F03/keep_current_after_stale", reader.detail.text.contains("아주 길게"), true)
+	var unavailable := changed.duplicate(true)
+	unavailable.erase("station_names_ui")
+	_expect("F03/missing_keeps_root", _view.present(unavailable), true)
+	_expect("F03/unavailable_status", reader.status, "UNAVAILABLE")
+	_expect("F03/missing_uses_id_detail", reader.detail.text.begins_with("S01 / D01"), true)
+	_expect("F03/missing_uses_id_plan", _view.plan_list.get_item_text(0), "1. S01")
+	_expect(
+		"F03/no_old_name_on_map", _view.map_view.markers.S01.tooltip_text.contains("아주 길게"), false
+	)
+	_expect("F03/keep_independent_funds", _view._observation.regions.funds, true)
+	var conflict := changed.duplicate(true)
+	conflict.station_names_ui.by_id.S01 = "TEST_ONLY 상충역"
+	_view.present(conflict)
+	_expect("F03/same_version_conflict", reader.status, "FAILED")
+	_expect("F03/no_old_name_on_candidate", _view.candidate_buttons.S01.tooltip_text, "S01")
+	var old_names := changed.duplicate(true)
+	old_names.station_names_ui.view_revision -= 1
+	_view.present(old_names)
+	_expect("F03/old_name_revision_failed", reader.status, "FAILED")
+	old_names = changed.duplicate(true)
+	old_names.station_names_ui.run_scope = "TEST_ONLY_FOREIGN"
+	_view.present(old_names)
+	_expect("F03/foreign_names_failed", reader.status, "FAILED")
+	_view.present(changed)
+	_expect("F03/recovery_same_id", reader.selected_id, "S01")
+	_expect(
+		"F03/recovery_full_name",
+		reader.detail.text.contains(changed.station_names_ui.by_id.S01),
+		true
+	)
+	picker.get_popup().about_to_popup.emit()
+	_view._open_tenders()
+	picker.item_selected.emit(0)
+	_view._close_tenders()
+	_expect("F03/hidden_input_discarded", reader.selected_id, "S01")
+	_expect("F03/retained_s01_reading", reader.detail.text.contains("아주 길게"), true)
+	_view._scroll.follow_focus = false
+	picker.grab_focus()
+	await process_frame
+	_view._scroll.scroll_vertical = 80
+	var reading_scroll: int = _view._scroll.scroll_vertical
+	_view._open_reading("finance")
+	_view._return_reading()
+	await process_frame
+	await process_frame
+	await process_frame
+	_expect("F03/reading_roundtrip_focus", root.gui_get_focus_owner(), picker)
+	_expect("F03/reading_roundtrip_scroll", _view._scroll.scroll_vertical, reading_scroll)
+	_expect("F03/reading_roundtrip_keeps_name", reader.detail.text.contains("아주 길게"), true)
+	picker.get_popup().about_to_popup.emit()
+	picker.item_selected.emit(0)
+	_expect("F03/read_second_id_before_new_session", reader.selected_id, "S12")
+	_expect("F03/affected_observations_no_model_changes", FX.effects(value), before)
+	await _mount(FX.session())
+	_expect("F03/new_session_starts_default_id", _view.station_reader.selected_id, "S01")
+	_expect(
+		"F03/new_session_drops_old_plate", _view.station_reader.detail.text.contains("온빛역"), true
+	)
 
 
 func _lifecycle_and_focus() -> void:
