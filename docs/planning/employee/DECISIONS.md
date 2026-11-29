@@ -74,3 +74,47 @@ EMP-00의 정본은 [EMP-00_FOUNDATION.md](EMP-00_FOUNDATION.md) §4·8이다. E
 | EMP-01-E-Q08 | EMP-DEC-0055 | 공개된 정보만 비교·추천에 활용하고 우회 공개 방지 | OWNER_APPROVED / B | [E](EMP-01-E_PERSONAL_TRAIT_OBSERVATION_AND_DISCLOSURE.md) |
 
 누적 55개 게임 정책 승인(EMP-00 16개 + EMP-01 39개). 운영 원칙 6개는 별도다. 신규 구현과 기존 시나리오 변경은 승인되지 않았다.
+
+## EMP-02 승인 결정 (PLN-038)
+
+원래 질문별 B안 채택. 기존 55개 결정은 보존한다. [EMP-02 결정 색인](EMP-02_DECISION_INDEX.md) 및 세부 승인본이 정본이다.
+
+| 질문 ID | 결정 ID | 주제 | 상태 |
+| --- | --- | --- | --- |
+| EMP-02-A-Q01 | EMP-DEC-0056 | 조직 계층 | OWNER_APPROVED / B |
+| EMP-02-A-Q02 | EMP-DEC-0057 | 부서 구성 | OWNER_APPROVED / B |
+| EMP-02-A-Q03 | EMP-DEC-0058 | 최초 조직 | OWNER_APPROVED / B |
+| EMP-02-A-Q04 | EMP-DEC-0059 | 팀 및 공동업무 | OWNER_APPROVED / B |
+| EMP-02-A-Q05 | EMP-DEC-0060 | 복수 부서 | OWNER_APPROVED / B |
+| EMP-02-A-Q06 | EMP-DEC-0061 | 조직과 수행 | OWNER_APPROVED / B |
+| EMP-02-A-Q07 | EMP-DEC-0062 | 조직 변경 및 폐지 | OWNER_APPROVED / B |
+| EMP-02-B-Q01 | EMP-DEC-0063 | 직급 체계 | OWNER_APPROVED / B |
+| EMP-02-B-Q02 | EMP-DEC-0064 | 직위 | OWNER_APPROVED / B |
+| EMP-02-B-Q03 | EMP-DEC-0065 | 관리직책 | OWNER_APPROVED / B |
+| EMP-02-B-Q04 | EMP-DEC-0066 | 권한 범위 | OWNER_APPROVED / B |
+| EMP-02-B-Q05 | EMP-DEC-0067 | 보고 및 충돌 | OWNER_APPROVED / B |
+| EMP-02-B-Q06 | EMP-DEC-0068 | 업무 위임 | OWNER_APPROVED / B |
+| EMP-02-B-Q07 | EMP-DEC-0069 | 공석과 대행 | OWNER_APPROVED / B |
+| EMP-02-B-Q08 | EMP-DEC-0070 | 독립 검토 | OWNER_APPROVED / B |
+| EMP-02-B-Q09 | EMP-DEC-0071 | 정보 및 평가 권한 | OWNER_APPROVED / B |
+| EMP-02-C-Q01 | EMP-DEC-0072 | 공통 직무 사전 | OWNER_APPROVED / B |
+| EMP-02-C-Q02 | EMP-DEC-0073 | 표준 직무 | OWNER_APPROVED / B |
+| EMP-02-C-Q03 | EMP-DEC-0074 | 요구조건 | OWNER_APPROVED / B |
+| EMP-02-C-Q04 | EMP-DEC-0075 | 자격 | OWNER_APPROVED / B |
+| EMP-02-C-Q05 | EMP-DEC-0076 | 관련 능력치 | OWNER_APPROVED / B |
+| EMP-02-C-Q06 | EMP-DEC-0077 | 전공·지식·학력 | OWNER_APPROVED / B |
+| EMP-02-C-Q07 | EMP-DEC-0078 | 업무 배정 | OWNER_APPROVED / B |
+| EMP-02-C-Q08 | EMP-DEC-0079 | 복수 직무 | OWNER_APPROVED / B |
+| EMP-02-C-Q09 | EMP-DEC-0080 | 검색/추천 | OWNER_APPROVED / B |
+| EMP-02-C-Q10 | EMP-DEC-0081 | 경력 | OWNER_APPROVED / B |
+| EMP-02-D-Q01 | EMP-DEC-0082 | 효력 시점 | OWNER_APPROVED / B |
+| EMP-02-D-Q02 | EMP-DEC-0083 | 부서 이동 | OWNER_APPROVED / B |
+| EMP-02-D-Q03 | EMP-DEC-0084 | 겸임 | OWNER_APPROVED / B |
+| EMP-02-D-Q04 | EMP-DEC-0085 | 조직개편 | OWNER_APPROVED / B |
+| EMP-02-D-Q05 | EMP-DEC-0086 | 인수인계 | OWNER_APPROVED / B |
+| EMP-02-D-Q06 | EMP-DEC-0087 | 직책과 권한 효력 | OWNER_APPROVED / B |
+| EMP-02-D-Q07 | EMP-DEC-0088 | 실제 활동 상태 | OWNER_APPROVED / B |
+| EMP-02-D-Q08 | EMP-DEC-0089 | 동시 변동 | OWNER_APPROVED / B |
+| EMP-02-D-Q09 | EMP-DEC-0090 | 접근·평가·이력 | OWNER_APPROVED / B |
+| EMP-02-E-Q01 | EMP-DEC-0091 | 표준 부서 유형 | OWNER_APPROVED / B |
+| EMP-02-E-Q02 | EMP-DEC-0092 | 부서별 책임 | OWNER_APPROVED / B |
