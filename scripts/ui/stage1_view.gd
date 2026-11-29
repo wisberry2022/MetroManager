@@ -92,7 +92,7 @@ func _ready() -> void:
 	proposal_view.refresh_requested.connect(
 		func() -> void:
 			if _binding_valid():
-				present(session.snapshot())
+				present(_session_observation())
 	)
 	proposal_view.focus_region_requested.connect(_ensure_focus_region)
 	tender_view = TenderPanel.instantiate()
@@ -183,7 +183,12 @@ func _ready() -> void:
 	session.enable_tender_ui()
 	session.enable_construction_ui()
 	_last_usec = Time.get_ticks_usec()
-	present(session.snapshot())
+	present(_session_observation())
+
+
+func _session_observation() -> Dictionary:
+	# 별도 Session이 제공하는 기존 관측은 snapshot() 재정의를 따른다.
+	return session.view_snapshot() if session.get_script() == Session else session.snapshot()
 
 
 func _process(_delta: float) -> void:
@@ -196,7 +201,7 @@ func _process(_delta: float) -> void:
 	_last_usec = now
 	if _refresh_usec >= 200000:
 		_refresh_usec = 0
-		present(session.snapshot())
+		present(_session_observation())
 
 
 func _button(
@@ -259,7 +264,7 @@ func _act(action: String, payload: Dictionary = {}) -> void:
 		command.to = command.from + command.direction
 	var result := session.dispatch(command)
 	print("W07_COMMAND ", JSON.stringify(result))
-	present(session.snapshot())
+	present(_session_observation())
 
 
 func present(state: Variant) -> bool:
@@ -472,7 +477,7 @@ func reset_observation() -> void:
 	# 같은 Session의 표시만 갱신한다. 관측 하한/자식 이력을 되감지 않는다.
 	_focus_feedback = ""
 	_last_usec = Time.get_ticks_usec()
-	present(session.snapshot() if _binding_valid() else null)
+	present(_session_observation() if _binding_valid() else null)
 
 
 func _open_tenders() -> void:
@@ -519,7 +524,7 @@ func _proposal_requested(command: Dictionary) -> void:
 	if not _binding_valid() or not proposal_view.visible or not proposal_view.available:
 		return
 	var result := session.request_proposal(command)
-	present(session.snapshot())
+	present(_session_observation())
 	proposal_view.show_result(result)
 
 
@@ -527,14 +532,14 @@ func _bid_requested(id: String, tender_id: String, confirmed: Dictionary) -> voi
 	if not _binding_valid() or not tender_view.visible or not _observation.regions.tender_ui:
 		return
 	session.request_bid(id, tender_id, confirmed)
-	present(session.snapshot())
+	present(_session_observation())
 
 
 func _refresh_tenders() -> void:
 	if not _binding_valid() or not tender_view.visible or not _observation.regions.tender_ui:
 		return
 	session.refresh_tenders()
-	present(session.snapshot())
+	present(_session_observation())
 
 
 func _open_construction(project_id: String) -> void:
@@ -565,7 +570,7 @@ func _construction_requested(id: String, action: String, confirmed: Dictionary) 
 	if not _binding_valid() or not panel.visible or not _observation.regions.construction_ui:
 		return
 	session.request_construction(id, action, confirmed)
-	present(session.snapshot())
+	present(_session_observation())
 
 
 func _refresh_construction() -> void:
@@ -574,7 +579,7 @@ func _refresh_construction() -> void:
 		return
 	_scroll.follow_focus = true
 	session.refresh_construction()
-	present(session.snapshot())
+	present(_session_observation())
 	var region: Control = construction_view.focus_region()
 	if region != null:
 		_ensure_focus_region(region)
@@ -732,7 +737,7 @@ func _show_reading(screen: String) -> void:
 	)
 	controls.open_tenders.visible = screen == "plan"
 	_scroll.follow_focus = true
-	present(session.snapshot())
+	present(_session_observation())
 
 
 func _open_reading(screen: String) -> void:
@@ -795,7 +800,7 @@ func _select_report(day: int) -> void:
 	if not _binding_valid() or not finance_view.visible or not _observation.regions.finance_ui:
 		return
 	var result := session.select_finance_report(day)
-	present(session.snapshot())
+	present(_session_observation())
 	finance_view.show_result(result)
 	_log_reading("REPORT", result)
 
@@ -803,7 +808,7 @@ func _select_report(day: int) -> void:
 func _refresh_finance() -> void:
 	if not _binding_valid() or not finance_view.visible or not _observation.regions.finance_ui:
 		return
-	present(session.snapshot())
+	present(_session_observation())
 	finance_view.show_result({"accepted": true})
 	_log_reading("REFRESH", {})
 
@@ -815,7 +820,7 @@ func _query_business(confirmed: Dictionary) -> void:
 		finance_view.labels.feedback.text = "표시한 보고와 현재 허용 행동을 다시 확인해 주세요"
 		return
 	var result := session.query_next_business(confirmed)
-	present(session.snapshot())
+	present(_session_observation())
 	finance_view.show_result(result)
 	_log_reading("QUERY", result)
 	if result.get("accepted", false):

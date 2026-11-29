@@ -464,8 +464,9 @@ func _lifecycle_and_focus() -> void:
 	var state := value.snapshot()
 	var older := state.duplicate(true)
 	older.view_revision -= 1
+	var previous_observation: Dictionary = _view.shown.duplicate(true)
 	_expect("stale_same_scope", _view.present(older), false)
-	_expect("stale_keeps_current", _view.shown, state)
+	_expect("stale_keeps_current", _view.shown, previous_observation)
 	var same := state.duplicate(true)
 	same.clock.remainder += 1
 	_expect("same_revision_remainder", _view.present(same), true)
@@ -547,6 +548,50 @@ func _query() -> void:
 	_expect("missing_query_clears_confirmation", _view.finance_view._confirmed.is_empty(), true)
 	_view._query_business(correct)
 	_expect("missing_query_callback_no_effect", FX.effects(value), before)
+	await _view_snapshot_without_trace(value)
+
+
+func _view_snapshot_without_trace(value: FX.Session) -> void:
+	await _mount(value)
+
+	var complete := value.snapshot()
+	var trace: Array = complete.current.trace.duplicate(true)
+	_expect("R06/full_trace_present", not trace.is_empty(), true)
+	complete.current.trace[0].phase = "ALTERED_COPY"
+	_expect("R06/full_trace_does_not_alias", value.pipeline.snapshot().trace == trace, true)
+	complete.current.erase("trace")
+	_expect("R06/view_differs_only_in_trace", value.view_snapshot() == complete, true)
+	_expect("R06/initial_view_uses_light_observation", _view.shown == complete, true)
+
+	var effects := FX.effects(value)
+	_view._refresh_usec = 200000
+	_view._process(0.0)
+	_expect("R06/paused_refresh_uses_light_observation", _view.shown == complete, true)
+	_expect("R06/paused_refresh_no_effect", FX.effects(value), effects)
+
+	_view._act("speed", {"value": 2})
+	_expect("R06/command_observation_no_trace", _view.shown.current.has("trace"), false)
+	_expect("R06/command_observation_updated", _view.shown.clock.speed, 2)
+	_expect("R06/command_result_preserved", _view.shown.command_result.accepted, true)
+
+	var reading_effects := FX.effects(value)
+	_view._open_reading("operations")
+	_view._open_reading("finance")
+	_expect("R06/first_report_visible", _view.finance_view.shown.finance_ui.report.day_id, 4)
+	_view._return_reading()
+	await process_frame
+	await process_frame
+	_expect("R06/return_to_operations", _view.operations_view.visible, true)
+	_expect("R06/return_observation_no_trace", _view.shown.current.has("trace"), false)
+	_expect("R06/reading_and_return_no_effect", FX.effects(value), reading_effects)
+	_expect("R06/trace_preserved_after_view", value.snapshot().current.trace == trace, true)
+
+	var supplied := value.pipeline.snapshot()
+	supplied.erase("operations")
+	var consumer := FX.Ops.consumer(supplied, {}, value.pipeline.reports)
+	_expect(
+		"R06/custom_pipeline_observation_preserved", consumer.view_snapshot(), consumer.snapshot()
+	)
 	_view.retire()
 	_view.free()
 

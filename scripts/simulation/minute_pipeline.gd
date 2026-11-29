@@ -144,6 +144,15 @@ func advance_usec(elapsed: int) -> void:
 
 
 func snapshot() -> Dictionary:
+	return _snapshot(true)
+
+
+## 화면 관측은 검증용 전체 실행 추적을 복사하지 않는다.
+func view_snapshot() -> Dictionary:
+	return _snapshot(false)
+
+
+func _snapshot(include_trace: bool) -> Dictionary:
 	var value := {
 		"data_version": "1.3",
 		"simulation_minute": clock.minute,
@@ -151,9 +160,10 @@ func snapshot() -> Dictionary:
 		"snapshot_revision": _revision,
 		"observation_phase": "T_COMPLETE",
 		"funds": ledger.snapshot(),
-		"boarding": _boarding.duplicate(true),
-		"trace": _trace.duplicate(true)
+		"boarding": _boarding.duplicate(true)
 	}
+	if include_trace:
+		value["trace"] = _trace.duplicate(true)
 	if _proposals != null:
 		value["proposals"] = proposal_snapshot()
 	if _tenders != null:
