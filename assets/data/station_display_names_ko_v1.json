@@ -1,0 +1,68 @@
+{
+  "schema_version": "PM023-F03-NAMES-DRAFT-1",
+  "content_version": "2026.11.29-approved.1",
+  "locale": "ko-KR",
+  "source_ref": {
+    "document": "https://github.com/wisberry2022/MetroManager/blob/4ba23f58e99073b8fa3f07ce93f01fef457ca3f4/docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md",
+    "commit": "4ba23f58e99073b8fa3f07ce93f01fef457ca3f4",
+    "w01_blob": "d5b446430a51ce0bca80c2918eb3a2e651e5fac4",
+    "data_spec_blob": "c87261ad68eedb39dcfa95de2d4d840a31ebdc04"
+  },
+  "author_ref": "AGT-PLN-0003",
+  "approval_ref": {
+    "status": "OWNER_CONTENT_APPROVED",
+    "date": "2026-11-29",
+    "record": "https://github.com/wisberry2022/MetroManager/blob/4ba23f58e99073b8fa3f07ce93f01fef457ca3f4/docs/planning/tasks/PLN-024_STATION_NAME_CONTENT.md#L14",
+    "handoff": "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7250256914"
+  },
+  "stations": [
+    {
+      "id": "S01",
+      "display_name": "온빛역"
+    },
+    {
+      "id": "S02",
+      "display_name": "솔마루역"
+    },
+    {
+      "id": "S03",
+      "display_name": "해오름역"
+    },
+    {
+      "id": "S04",
+      "display_name": "별하역"
+    },
+    {
+      "id": "S05",
+      "display_name": "다온역"
+    },
+    {
+      "id": "S06",
+      "display_name": "새봄역"
+    },
+    {
+      "id": "S07",
+      "display_name": "여울역"
+    },
+    {
+      "id": "S08",
+      "display_name": "푸른뜰역"
+    },
+    {
+      "id": "S09",
+      "display_name": "다온마루역"
+    },
+    {
+      "id": "S10",
+      "display_name": "새봄마루역"
+    },
+    {
+      "id": "S11",
+      "display_name": "여울누리역"
+    },
+    {
+      "id": "S12",
+      "display_name": "푸른뜰어울림역"
+    }
+  ]
+}

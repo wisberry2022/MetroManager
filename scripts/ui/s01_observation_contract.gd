@@ -3,6 +3,7 @@ extends RefCounted
 
 const REVISION := "DEV026-S01-EX-v0.1"
 const Profile = preload("res://scripts/simulation/proposal_demand_profile.gd")
+const StationNames = preload("res://scripts/data/station_display_name_loader.gd")
 const FUNDS := ["cash", "restricted", "free_cash", "reserved", "available_cash", "unpaid"]
 const DAILY := ["operating_cost", "payment", "debt_payment", "cash_payment"]
 
@@ -94,6 +95,42 @@ static func inspect(state: Variant, scope: String, floor_revision: int) -> Dicti
 		"regions": regions,
 		"diagnostic": "STALE_OR_FOREIGN" if discard else ("READY" if valid else "ROOT_UNCONFIRMED")
 	}
+
+
+static func station_names_region(state: Dictionary, accepted: Dictionary) -> Dictionary:
+	if not state.has("station_names_ui"):
+		return StationNames.empty_names("UNAVAILABLE", "STATION_NAMES_MISSING")
+	var packet := dictionary(state.station_names_ui)
+	var failed := StationNames.empty_names("FAILED", "STATION_NAMES_INVALID")
+	if (
+		not root_valid(state)
+		or not text_equal(packet.get("run_scope"), state.run_scope)
+		or not integers(packet, ["view_revision"])
+		or packet.view_revision != state.view_revision
+		or not packet.get("by_id") is Dictionary
+		or not packet.get("status") is String
+		or not packet.get("reason_code") is String
+	):
+		return failed
+	var status: String = packet.status
+	if status == "UNAVAILABLE" and packet.by_id.is_empty() and not packet.reason_code.is_empty():
+		return StationNames.empty_names("UNAVAILABLE", packet.reason_code)
+	if (
+		status != "READY"
+		or not packet.reason_code.is_empty()
+		or not StationNames.has_identity(packet)
+		or not state.get("stations") is Array
+		or not StationNames.valid_mapping(packet.by_id, state.stations)
+	):
+		return failed
+	var identity := JSON.stringify([packet.schema_version, packet.content_version, packet.locale])
+	if accepted.has(identity) and accepted[identity] != packet.by_id:
+		return failed
+	return {"status": "READY", "reason_code": "", "by_id": packet.by_id, "identity": identity}
+
+
+static func station_title(id: String, names: Dictionary) -> String:
+	return "%s · %s" % [names[id], id] if names.has(id) else id
 
 
 static func clock_valid(value: Dictionary) -> bool:

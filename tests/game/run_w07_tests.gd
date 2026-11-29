@@ -2,6 +2,7 @@ extends SceneTree
 
 const Fixtures = preload("res://tests/game/w07_ui_fixtures.gd")
 const Stage1 = preload("res://scenes/stage1.tscn")
+const StationNames = preload("res://scripts/data/station_display_name_loader.gd")
 
 var _checks: int = 0
 var _failures: int = 0
@@ -24,6 +25,7 @@ func _run() -> void:
 		await _test_views()
 		await _test_review_fixes()
 		await _test_residual_views()
+		await _test_station_names()
 	print("W07_TEST_RESULT checks=", _checks, " failures=", _failures)
 	quit(0 if _failures == 0 else 1)
 
@@ -370,7 +372,7 @@ func _test_views() -> void:
 			view.map_view.markers.S01.pressed.emit()
 			view.candidate_buttons.S02.pressed.emit()
 			_expect("map_then_list_once", view.shown.plan.station_ids, ["S01", "S02"])
-			_expect("map_list_same_order", view.plan_list.get_item_text(1), "2. S02")
+			_expect("map_list_same_order", view.plan_list.get_item_text(1), "2. 솔마루역 · S02")
 			_expect("stale_view_rejected", view.present(old), false)
 			_expect("stale_keeps_buttons", view.shown.plan.station_ids, ["S01", "S02"])
 			view.controls.undo.pressed.emit()
@@ -411,6 +413,65 @@ func _test_views() -> void:
 			)
 		view.queue_free()
 		await process_frame
+
+
+func _test_station_names() -> void:
+	var view := Stage1.instantiate()
+	view.session = Fixtures.create("QA-M03")
+	root.add_child(view)
+	view.set_process(false)
+	await process_frame
+	var state: Dictionary = view.session.snapshot()
+	var supplied: Dictionary = state.station_names_ui
+	_expect("F03/status", supplied.status, "READY")
+	_expect("F03/source_identity", supplied.content_version, "2026.11.29-approved.1")
+	_expect("F03/locale", supplied.locale, "ko-KR")
+	_expect("F03/scope", supplied.run_scope, state.run_scope)
+	_expect("F03/revision", supplied.view_revision, state.view_revision)
+	_expect("F03/all_names", supplied.by_id.size(), 12)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(StationNames.DATA_PATH))
+	for row: Dictionary in data.stations:
+		_expect("F03/exact_name:" + row.id, supplied.by_id[row.id], row.display_name)
+	_expect(
+		"F03/missing_file",
+		StationNames.load_names(state.stations, "res://assets/data/TEST_ONLY_ABSENT.json").status,
+		"UNAVAILABLE"
+	)
+	for problem: String in ["missing", "duplicate", "external", "blank", "type", "locale"]:
+		var invalid := data.duplicate(true)
+		match problem:
+			"missing":
+				invalid.stations.pop_back()
+			"duplicate":
+				invalid.stations[0].id = "S02"
+			"external":
+				invalid.stations[0].id = "TEST_ONLY_EXTERNAL"
+			"blank":
+				invalid.stations[0].display_name = " "
+			"type":
+				invalid.stations[0].display_name = 1
+			"locale":
+				invalid.locale = "TEST_ONLY"
+		var rejected := StationNames.validate(invalid, state.stations)
+		_expect("F03/reject:" + problem, rejected.status, "FAILED")
+		_expect("F03/reject_all:" + problem, rejected.by_id, {})
+	var reader: Control = view.station_reader
+	_expect("F03/initial_full_detail", reader.detail.text.contains("온빛역 · S01"), true)
+	_expect("F03/locked_plan", state.plan.locked, true)
+	_expect("F03/locked_picker_enabled", reader.picker.disabled, false)
+	_expect("F03/locked_edit_stays_disabled", view.candidate_buttons.S05.disabled, true)
+	_expect("F03/picker_order", reader.picker.get_item_metadata(11), "S12")
+	reader.picker.get_popup().about_to_popup.emit()
+	reader.picker.item_selected.emit(4)
+	_expect("F03/locked_unlisted_name_readable", reader.detail.text.contains("다온역 · S05"), true)
+	reader.picker.get_popup().about_to_popup.emit()
+	reader.picker.item_selected.emit(11)
+	_expect("F03/read_full_name", reader.detail.text.contains("푸른뜰어울림역 · S12"), true)
+	_expect("F03/read_does_not_edit_selection", view._selected_id, "")
+	_expect("F03/map_supplement", view.map_view.markers.S12.tooltip_text.contains("푸른뜰어울림역"), true)
+	_expect("F03/locked_read_no_model_changes", view.session.snapshot(), state)
+	view.queue_free()
+	await process_frame
 
 
 func _test_review_fixes() -> void:
