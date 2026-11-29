@@ -1,6 +1,6 @@
 # Agent Succession Handoff — 간이 인계 양식
 
-- 양식 v1.2 / INF-009 / 2026-11-14. [정책](AGENT_HEALTH_POLICY.md)·[전환 규정](agents/REGISTRY_TRANSITION_RULES.md) 적용
+- 양식 v1.3 / INF-009, INF-016 / 2026-11-29. [정책](AGENT_HEALTH_POLICY.md)·[전환 규정](agents/REGISTRY_TRANSITION_RULES.md) 적용
 - 공개 등급: OWNER_RESTRICTED 기본. 공개용은 비공개 링크·대화·세션 정보를 제거한 별도 요약
 - Handoff ID: HOF-YYYYMMDD-ROLE-OLD-NEW / 역할·담당 범위:
 - 현직 작성자·작성 시각: / 후임 인수 확인 시각:
@@ -9,6 +9,8 @@
 - ACHC: NOT_ASSESSED / T1~T10: NOT_RUN(통상 인계 정책상 생략)
 
 통상 인계는 아래 본문만 작성한다. INF·HQ·Owner의 별도 승인란이나 시험 답안은 필요하지 않다. Owner의 최초 지시가 준비만 허용했는지 실제 업무 전환까지 승인했는지는 반드시 구분한다. 빈칸을 승인으로 간주하지 않는다.
+
+**선택된 기획 에이전트의 신규 주제 배정:** Owner가 INF-016 방식으로 ID와 담당 주제·범위를 지정했다면 이 인계서·전임·Handoff ID를 새로 만들지 않는다. 업무 지시만으로 즉시 착수하고 [기획 배정 양식](PLANNING_TOPIC_ASSIGNMENT_TEMPLATE.md)은 필요한 기록 지원에만 사용한다. INF가 후속 일괄 등록하며 등록 완료·별도 인수 회신 승인을 기다리지 않는다. 기존 담당을 실제로 교체하는 경우에는 아래 인계 절차를 유지한다.
 
 ## 1. Owner 전환 지시와 식별
 

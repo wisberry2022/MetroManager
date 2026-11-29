@@ -1,8 +1,22 @@
-# Planning Agent — 예방적 인계 실행 가이드
+# Planning Agent — 주제 배정 및 예방적 인계 실행 가이드
 
-- ID: INF-001-PLN-RUNBOOK / v1.2 / 2026-11-14 / 개정 INF-009
-- 상태: GUIDANCE. 기본 간소화는 PR #115로 main 반영; Owner 직접 등록 보완은 PR_REVIEW / MAIN_MERGE_PENDING
+- ID: INF-001-PLN-RUNBOOK / v1.3 / 2026-11-29 / 개정 INF-009, INF-016
+- 상태: GUIDANCE / INF-016 Owner 정책 승인. 이번 개정의 main 적용은 해당 PR의 실제 병합 기록을 따른다.
 - 실제 인사 전환은 이 가이드만으로 실행되지 않는다. [공통 정책](AGENT_HEALTH_POLICY.md)·[전환 규정](agents/REGISTRY_TRANSITION_RULES.md)을 따른다.
+
+## 0. 신규 주제 배정인지 기존 담당 교체인지 확인
+
+| Owner 지시 | 사용할 절차 |
+| --- | --- |
+| 일부 신규 기획 에이전트에게 ID·담당 주제를 지정하고 즉시 착수 방식 적용 | 아래 신규 주제 절차 및 [간이 배정 양식](PLANNING_TOPIC_ASSIGNMENT_TEMPLATE.md) |
+| 기존 담당의 업무를 후임에게 승계·전환 | §1~5의 통상 인계 |
+| 후보 준비만 요청하거나 즉시 착수 대상이 아닌 경우 | 해당 Owner 지시와 기존 등록 규정. 이 가이드로 활성화·권한을 추정하지 않음 |
+
+신규 주제 담당은 배정 즉시 AGENTS.md, DEPARTMENT_WORKFLOW.md, 기획 README와 해당 주제의 승인 원본·관련 티켓을 읽고 조사·초안을 시작한다. 전체 인계서·전임·T1~T10·INF/HQ 승인·동일 Owner 배정 재승인을 추가하지 않는다. 기존 업무 지시가 ID와 범위를 명확히 담으면 별도 등록 신청서를 요구하지 않는다.
+
+자신의 새 ID로 작업을 기록하고 미반영 기간은 REGISTRY_RECORD_PENDING으로 표시한다. INF가 Owner 배정 목록을 근거로 후속 일괄 등록한다. 신규 독립 역할은 generation=1 / predecessor=null이며 ID 끝 번호를 세대로 쓰지 않는다. 현재 기획 담당의 역할·상태·소유권을 자동 변경하지 않는다. 같은 주제·파일에 중복 책임이 있으면 영향 범위를 확인하고 관련 기획 담당·HQ가 조정한다.
+
+효력·실제 시각, ID 순서·충돌, 배치 반영과 Git/CI 경계는 [전환 규정 §7](agents/REGISTRY_TRANSITION_RULES.md#planning-topic-start)이 정본이다. 최초 업무 지시에 유효한 Git 허용 동작·범위가 있으면 재사용하며 ID 배정 자체를 포괄 Git 승인이나 기획안 승인으로 해석하지 않는다.
 
 ## 1. Owner 지시
 

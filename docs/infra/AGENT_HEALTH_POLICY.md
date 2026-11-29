@@ -1,7 +1,7 @@
 # Agent Context Health & Succession Policy
 
-- ID: INF-001-POL / v1.2 / 2026-11-14 / 소유: INF / 개정: INF-009
-- 상태: 기본 간소화는 PR #115로 main 반영. Owner 직접 등록 보완은 OWNER_DIRECTION_CONFIRMED / PR_REVIEW / MAIN_MERGE_PENDING — [Owner 결정·범위 §6](tasks/INF-009_LIGHTWEIGHT_SUCCESSION.md#6-owner-직접-후속-등록-보완). 과거 인계 결과는 보존한다.
+- ID: INF-001-POL / v1.3 / 2026-11-29 / 소유: INF / 개정: INF-009, INF-016
+- 상태: INF-009 유지 + [INF-016 Owner 정책 승인](tasks/INF-016_PLANNING_TOPIC_START.md). 이번 개정의 main 적용은 해당 PR의 실제 병합 기록을 따른다. 과거 인계 결과는 보존한다.
 - 대상: PM, Planning, Design, Development, Convention, INF의 **각 세션**. Owner는 대상에서 제외
 - 기준: `AGENTS.md`, `docs/engineering/DEPARTMENT_WORKFLOW.md`, `docs/hq/PM-008.md`, `docs/planning/PLN-001_GATE2_FINAL_APPROVAL.md` (실행 시 최신 승인 상태 재확인)
 
@@ -78,7 +78,18 @@ Owner가 상세 검증을 요청하거나 권한 충돌·중대한 인계 누락
 
 ID 중복·불명확한 전환 시각·승인 없는 쓰기·자료 파괴 위험은 영향을 받는 전환 또는 작업을 보류하고 근거를 확인한다. 독립적인 승인 업무까지 일괄 중단하지 않는다. 종료된 전임 권한을 자동 복원하지 않고 승인 Git 원본으로 복구하며, 전임 복귀가 필요하면 그 결정은 Owner에게 맡긴다.
 
+## 6A. 선택된 기획 에이전트의 신규 주제 착수
+
+Owner가 즉시 착수 방식으로 지정한 일부 기획 에이전트에만 적용한다. 고유 Agent-ID와 담당 주제·범위가 있는 Owner의 업무 지시 자체를 배정 근거로 사용한다. 신규 독립 주제의 배정에는 전임·전체 인계서·Handoff ID를 만들지 않는다. 기존 담당의 업무를 실제로 넘기는 경우에는 §6의 통상 인계를 적용한다.
+
+배정받은 에이전트는 즉시 공통 지침·기획 README·해당 주제의 최신 승인 원본을 확인하고 조사·초안 작성을 진행한다. 별도 인수 회신에 대한 승인, ACHC, T1~T10, INF/HQ 착수 승인, Owner의 동일 배정 재승인 또는 등록부 PR 병합을 기다리지 않는다. 최초 작업 기록에 자신의 ID·주제·배정 근거·확인한 기준선을 연결하면 되며 별도 등록 신청서를 중복 작성하지 않는다.
+
+INF가 Owner의 미반영 배정 목록을 대조하고 후속 등록을 일괄 수행한다. Owner 배정 순서와 중복 방지, 업무상 효력과 실제 시작·기록·병합 시각의 구분, Git 실행 권한 및 기존 CI는 유지한다. 자세한 규칙은 [등록부 전환 규정 §7](agents/REGISTRY_TRANSITION_RULES.md#planning-topic-start), 작성 지원은 [기획 배정 양식](PLANNING_TOPIC_ASSIGNMENT_TEMPLATE.md)을 따른다. 이는 모든 기획 에이전트나 다른 부서의 등록 면제가 아니다.
+
+기획안의 승인·공통 규칙 조정과 실제 제품 구현은 별도다. 주제 간 용어·계약 충돌은 관련 기획 담당·HQ가 기존 책임에 따라 조정하고, 다른 독립 초안 작성까지 일괄 중단하지 않는다. Agent-ID 배정만으로 Git 권한·게임 명세 승인·Stage 완료를 만들지 않는다.
+
 ## 7. 비상 복구와 보안
+
 현직에 접근 불가하면 Git의 최신 **승인된** 원본·PR·티켓을 사용한다. 로컬 미커밋 변경·채팅 전용 결정은 `UNKNOWN`/`NOT_VERIFIED`로 표시. 개발 환경(worktree·로컬 변경) 점검은 개발 소관. 인계 문서에 비밀값·내부 추론·개인 대화 전문을 수록하지 않는다.
 
 **공개 Git:** 운영 규정·빈 양식·식별 가능한 공개 업무 근거만. **Owner 제한 자료:** 개별 진단 점수·오류·비공개 세션 식별자·개별 인계의 비공개 상세. 공개 필요성이 생기면 별도 Owner 검토 후 최소화한다.
