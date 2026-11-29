@@ -1,5 +1,24 @@
 # PM-024 — W09 실행 계획 및 MVP 최종 인수 준비
 
+## 현재 상태 — PM-025 / 2026-11-29 후속
+
+**현재 실행 상태는 [W09 최종 증거·잔여표](W09_FINAL_EVIDENCE_MATRIX.md)의 R01~10을 정본으로 사용한다.** 아래 최초 계획·미실행/권한 대기는 PM-024 작성 시점의 이력이다. PR #201 병합 이후 결과와 Owner 결정을 연결하며 초기 상태로 되돌리지 않는다.
+
+| 행 | 현재 처리 |
+| --- | --- |
+| R01·02 | DEV-028 승인과 PR #205·#208 반영. 승인 역명12행 PRODUCT_APPLIED / DESIGN_LIMITED_ACCEPTED |
+| R03 | 실제 Windows·DPI/client·접근 관측 확보. 최종 지원 규격/폰트는 [REC-PM025-01·02](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md) 권고, Owner 선택 대기 |
+| R04 | 현행 아트/Control 유지. #208 관측 경량화의 직접 영향은 R08, 추가 교체 채택 시만 후속 검증 |
+| R05·06 | Windows 빌드/실제 실행과 DEV 성능3부하 각3/3 PASS. Design 직접 영향 GUI 한정 수용, 성능 재측정 NOT_RUN |
+| R07 | **OWNER_DEFERRED / NOT_RUN / NON_BLOCKING_FOR_CURRENT_MVP**. 사람2명 섭외·일정·관찰과 사용성 과제 준비를 현재 필수에서 제외. MVP 개발 후 실제 프로토타입 준비 시 Design/HQ 재계획→Owner. 외부 수행/비용 미승인 |
+| R08 | DEV 자동7종2,550개·Planning 의미 차이 NONE·Design #208 독립 GUI 한정 수용. 원시 QUERY NOT_VERIFIED와 기존 한계 유지 |
+| R09 | HQ 전체 증거/처분 취합·지원 규격 채택·Owner MVP 인수 대기 |
+| R10 | #139 승인 이월, NO_BACKUP_REPORTED / RESTORE_NOT_RUN / NOT_SCHEDULED 유지 |
+
+[OD-PM025-01·#92](https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267), [결정·지원 권고](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md), [PM-025 승인](tasks/PM-025_W09_REVIEW_CLOSEOUT.md). 사용성 이월은 게임 MUST/실제 결함 면제가 아니다. 기존 Stage1~3·DI-03·DEV-027·S3-11/12 수용을 유지한다. PM-025 Commit·Push·PR·main 병합은 이번 Owner 승인 범위이며 지원안 채택/MVP 승인과 구분한다.
+
+## PM-024 최초 계획 — 실행 경과는 위 현재 상태에 연결
+
 - 담당: HQ / AGT-PM-0002 / 2026-11-29 KST. 기준 main `6f23cb80b05fa10118d9644e1e58e0bf1d6ed144`.
 - 상태: **STAGE3_DONE / W09_EXECUTION_PLAN_REVIEW / MVP_FINAL_ACCEPTANCE_PENDING**.
 - Owner 승인: Stage 3 결과의 HQ 반영, W09 계획·부서 요청 작성 및 본 HQ 작업의 Commit·Push·PR. 이 문서의 새 제품 실행·목표 수치·타 부서 Git·병합·배포 권한은 각각 기존 유효 승인 또는 후속 결정으로 확인한다.

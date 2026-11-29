@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "task_id": "PM-025",
+  "primary_agent_id": "AGT-PM-0002",
+  "base_sha": "4102152e4a3b4052acd8c3a7bd73cc1efdf0bba2",
+  "artifacts": [
+    {
+      "path": "docs/hq/PM-024_W09_EXECUTION_PLAN.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "44947dabd07ecb9a1e7141aa4623ea86dc325f76",
+      "old_blob_sha": "8df085f51457ff4caa170183c39dac27c7fa8a3f"
+    },
+    {
+      "path": "docs/hq/requests/PM-024_W09_DEPARTMENT_REQUESTS.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "bced710f55ff5b5a7ab430df69f6a16cd23181e7",
+      "old_blob_sha": "520920f5f7cb775e55754814b7058bf53f81622b"
+    },
+    {
+      "path": "docs/hq/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "21c3e2da4c2c36ff1db744f8de8f5570fa94debb",
+      "old_blob_sha": "7b0f5305073c06817a4f4d5f9606d9da2e61edf2"
+    },
+    {
+      "path": "docs/hq/STAGE3_FINAL_EVIDENCE_MATRIX.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "2542547365df205afc7c3fc0aa600cd91ef482bf",
+      "old_blob_sha": "13f78adb7534231e9c6d184d4e1f687a94cc90e7"
+    },
+    {
+      "path": "docs/hq/PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "2fd0a6bfc3db1b4ded3180602a95b6fbfa28afb3"
+    },
+    {
+      "path": "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "0fa305daed194bed139dc326fc32012f5320716a"
+    },
+    {
+      "path": "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "d63461e7e8a3ea9219cda55a1db80663fc602ded"
+    },
+    {
+      "path": "docs/hq/tasks/PM-025_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/92#issuecomment-7254800267",
+        "https://github.com/wisberry2022/MetroManager/pull/208",
+        "docs/hq/tasks/PM-025_W09_REVIEW_CLOSEOUT.md"
+      ],
+      "blob_sha": "2a2d3926d23417b0d6100e1f65f8eb6e8b7059ae"
+    }
+  ],
+  "notes": "REPORT_ONLY. Owner authorized HQ documents, Issue #92 update, commit/push/PR and squash merge. Support recommendations and MVP final acceptance remain separate. Original evidence and approved deferrals preserved. Manifest excludes itself."
+}
