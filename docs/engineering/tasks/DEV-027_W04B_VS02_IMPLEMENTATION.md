@@ -422,3 +422,14 @@ Owner의 확정 L2 후속 진행 지시에 따라 PR #189 병합본 `0c5dc393526
 Godot 4.7.2 `--headless --editor --quit`, `--headless --script tests/game/run_proposal_view_tests.gd`, 기존 Session 계약 회귀 `run_proposal_ui_tests.gd`, `policy.py doctor/check`, `git diff --check`로 확인한다. 제품 연결의 범위는 승인된 UI11/12 기능이다. Session/Pipeline·Host 복귀·소속 guard의 기존 동작을 사용한다. RP/EX 세부 Design 판정과 실제 제품 수용, 독립 GUI 및 S3-12/Stage 최종 인수는 대기다. 원격 제출 권한은 별도로 확인한다.
 
 **로컬 검토 결과.** 재접수 대기 중 중복 발행 차단과 실제 사실·현재 사유 표시를 반영했다. 6개 경로에서 Session/Control 243개, View 회귀 888개, 프로젝트 로드 통과를 확인했다. [화면/명령 표본과 원본 해시](../evidence/DEV-027_DI03_EVIDENCE.md#5-ui1112-기능-l2-반영과-국소-화면-확인--2026-11-28)를 검토 요청한다.
+
+
+## 25. D01-06 하단 요청 결과 표시 보완 — 2026-11-29
+
+기준은 PR #190 병합본 `a80ed537491ac88108c566fb17794965f6765e87`이다. [독립 GUI 한정 수용 및 표시 수정 요청](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7247861183)에 따라 `codex/DEV-027-di03-request-feedback`의 로컬 범위에서 진행한다. 네 기능 행의 기존 한정 수용과 독립 실행의 미관측을 보존한다.
+
+선택 경로는 `scripts/ui/proposal_view.gd`, `tests/game/run_proposal_ui_tests.gd`, 본 티켓과 `docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md`다. 표시가 대기 중인 명령 ID를 채택된 동일 슬롯의 요청 결과에 연결한다. 새 명령 없이 효력이 반영된 뒤 성공은 실제 접수, 실패는 해당 접수 실패 이유를 하단에 표시한다. 심사 판정 및 현재 행동 사유는 기존 공급과 표시를 사용한다.
+
+Godot 4.7.2 프로젝트 로드와 기존 Session/Control runner에서 최초 정부 요청 및 DI-03 재접수의 대기·성공·실패를 실제 Host와 자동 시간 입력으로 대조한다. 실패의 S11 추가를 접수 전 준비 입력으로 기록한다. `policy.py doctor/check`와 `git diff --check`를 적용한다. 재설계·제품 명세 변경·독립 GUI·자연 VS-02 재완주·제품 최종 수용·원격 변경은 이 로컬 검토 범위 밖이다.
+
+**로컬 검토 결과.** 최초 정부 요청의 실제 접수와 이후 심사 판정, 재접수 성공, 준비 입력 뒤 재접수 실패를 동일 슬롯에서 확인했다. 기준본의 하단 표시 실패 4건을 수정본에서 해소했다. 국소 자동 검사 44개, 기존 View 회귀 888개 및 프로젝트 로드가 통과했다. [국소 확인 결과와 실행 소스 해시](../evidence/DEV-027_DI03_EVIDENCE.md#6-d01-06-하단-요청-결과-표시-보완--2026-11-29)를 검토 요청한다.

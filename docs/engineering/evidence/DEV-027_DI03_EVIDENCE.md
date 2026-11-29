@@ -75,3 +75,30 @@ Godot 4.7.2의 `--headless --script tests/game/run_proposal_view_tests.gd` 전�
 | `tests/game/run_proposal_view_tests.gd` | `6a7d4ec2ad70f838ffd75ea716cd8bb5054da94eba4dabe3e6f4f25c0b73b4b6` |
 
 RP/EX 세부 판정, 제품 화면 수용 및 최종 인수는 대기다. DEV 자체 OS 입력, 독립 GUI, 자연 VS-02 재완주, 빌드/export, 원격 제출은 이번 로컬 변경에서 NOT_RUN이다. 게임 명세 변경 필요 없음.
+
+
+## 6. D01-06 하단 요청 결과 표시 보완 — 2026-11-29
+
+[PR #190 독립 GUI 판정](https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7247861183)은 예정→발생, 대기 중 중복 차단, 성공 소비, 실패 미소비를 관측 범위에서 한정 수용했다. 최초 정부 요청을 실제 접수하고 심사 판정까지 완료한 후에도 하단에 이전 “접수 대기”가 남는 표시 차이가 있었다. 성공 재접수 때 슬롯 이동 없는 하단 상태는 그 독립 실행에서 NOT_VERIFIED다. 원 판정과 증거는 보존한다.
+
+기준은 `a80ed537491ac88108c566fb17794965f6765e87`이다. 하단 피드백이 접수 대기를 표시한 명령 ID를 기억하고, 다음 채택 봉투에서 같은 슬롯·같은 명령의 결과를 읽는다. 성공은 실제 접수 시각, 실패는 접수 실패 사유로 갱신한다. 준비용 편집의 즉시 응답 뒤에도 기다리던 요청의 효력 결과를 확인한다. 본문 심사 판정과 버튼 옆 현재 행동 사유는 각각의 기존 값을 표시한다.
+
+| 국소 검수 행 | 입력과 확인 범위 |
+| --- | --- |
+| 최초 정부 요청 | seed 1. P-A에서 T539에 등록한다. 추가 명령 없이 정상 게임 시간을 진행해 T540 실제 접수와 T600 정부 거부 판정을 확인한다. 하단 접수 결과와 본문 판정을 각각 대조한다. |
+| 재접수 성공 | seed 4. P-A에서 T2099 등록 후 동일 슬롯과 요청 ID를 유지한다. T2100에 별도 명령 없이 하단 실제 접수, 본문의 1회 소비 시각, 이전 대기 문구의 해소를 확인한다. |
+| 재접수 실패 | seed 1. P-A의 T2071 등록 화면을 먼저 기록한다. 접수 전 S11 추가는 실패를 만드는 준비 입력이다. T2072 처리 이후 새 명령을 보내기 전 하단과 본문의 당시 실패, 현재 예측 필요, 사실 미사용을 대조한다. |
+
+실제 Stage1 Host·Control을 사용하는 기존 runner의 자동 입력이다. `godot --headless --path . --script tests/game/run_proposal_ui_tests.gd -- --di03-controls-only`를 기준본과 수정본에 같은 방식으로 실행한다. 기준본에서는 새 단언 44개 중 하단 실제 접수 3개, 실패 표시 1개가 실패해 exit 1이었다. 실패 준비 입력은 실제 계획 편집을 거친다. 원 실행과 새 결과는 `.local/validation/di03-feedback/`에 구분해 보관한다.
+
+수정본에서 국소 자동 검사 44개와 `--headless --script tests/game/run_proposal_view_tests.gd`의 기존 View 회귀 888개가 모두 통과했다. `--headless --editor --quit` 프로젝트 로드는 exit 0이며 엔진 오류가 없었다. 수정본의 실행 소스와 로컬 증거를 다음 SHA256으로 식별한다.
+
+| 파일 | SHA256 |
+| --- | --- |
+| `scripts/ui/proposal_view.gd` | `d43d4712b2933b647af23d01d69ea280c61d54701ea9abf8d6836a3ec08c6d1e` |
+| `tests/game/run_proposal_ui_tests.gd` | `e798ed469594b9e83e9c7af0ed9c2131a402064402b18231defd014ee636d897` |
+| `baseline.json` | `132b7dcc52341e57ce1eba3a2a12be545beb0cb0439ff8a462486b7903a41ed3` |
+| `target/results.json` | `a3663246c195bb30530ed767e5ccb6b8759587e8df8a847124df0281816034d7` |
+| `view/results.json` | `0176526ea067b5534732293160e6686e95cac1f756b289d41df6843fb6731001` |
+
+자체 OS GUI 입력, 수정본의 독립 GUI, 자연 VS-02 전체 재실행, 빌드/export와 원격 제출은 NOT_RUN이다. RP/EX 세부 판정, 제품 화면 수용과 S3-12/Stage 최종 인수는 대기다. 게임 명세 변경 필요 없음.

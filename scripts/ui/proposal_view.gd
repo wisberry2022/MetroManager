@@ -34,6 +34,7 @@ var _station_box: HFlowContainer
 var _listed: Array = []
 var _name_dirty: bool = false
 var _applying_name: bool = false
+var _pending_feedback_id: String = ""
 
 
 func bind_session(value: RefCounted) -> void:
@@ -154,6 +155,8 @@ func _selected_row() -> Dictionary:
 func _select_slot(slot: String) -> void:
 	if not available or not is_visible_in_tree() or slot not in ["P-A", "P-B"]:
 		return
+	if slot != selected_slot:
+		_pending_feedback_id = ""
 	selected_slot = slot
 	selected_station = ""
 	row = _selected_row()
@@ -207,6 +210,7 @@ func _render() -> void:
 	_render_map()
 	if not row.is_empty():
 		_render_actions()
+	_refresh_pending_feedback()
 
 
 func _render_actions() -> void:
@@ -375,14 +379,39 @@ func show_result(result: Dictionary) -> void:
 		_name_dirty = false
 		name_input.text = row.get("name", "")
 	_applying_name = false
-	labels.feedback.text = (
-		"당시 요청: "
-		+ (
-			"접수 대기 (성공 보장 아님)"
-			if result.get("pending", false)
-			else ("처리됨" if result.get("accepted", false) else Text.reason(result.get("reason", "")))
-		)
-	)
+	if result.get("pending", false):
+		_pending_feedback_id = result.get("command_id", "")
+	labels.feedback.text = _request_feedback_text(result)
+
+
+func _refresh_pending_feedback() -> void:
+	if _pending_feedback_id.is_empty():
+		return
+	if row.is_empty():
+		labels.feedback.text = ""
+		return
+	for record: Dictionary in shown.snapshot.commands:
+		if record.command_id != _pending_feedback_id or record.command.slot_id != selected_slot:
+			continue
+		labels.feedback.text = _request_feedback_text(record)
+		if not record.pending:
+			_pending_feedback_id = ""
+		return
+	_pending_feedback_id = ""
+	labels.feedback.text = ""
+
+
+func _request_feedback_text(result: Dictionary) -> String:
+	if result.get("pending", false):
+		return "당시 요청: 접수 대기 (성공 보장 아님)"
+	var prefix := "당시 요청: "
+	if result.get("accepted", false):
+		if result.get("admitted_at") is int:
+			return prefix + "실제 접수 " + Text.time_text(result.admitted_at)
+		return prefix + "처리됨"
+	if result.get("effective_at") is int:
+		prefix += "접수 실패 · "
+	return prefix + Text.reason(result.get("reason", ""))
 
 
 func _construction() -> void:

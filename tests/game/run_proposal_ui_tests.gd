@@ -432,6 +432,7 @@ func _record_di03_control(id: String, host: Control) -> void:
 		"state": host.session.snapshot().proposal_ui,
 		"facts_text": view.labels.facts.text,
 		"requests_text": view.labels.requests.text,
+		"feedback_text": view.labels.feedback.text,
 		"government_reason": view.labels.submit_government_review.text,
 		"government_button": view.controls.submit_government_review.text,
 		"government_disabled": view.controls.submit_government_review.disabled,
@@ -456,6 +457,7 @@ func _di03_ready_control(host: Control) -> void:
 
 
 func _test_di03_controls() -> void:
+	await _test_initial_government_feedback()
 	var value := _di03_first_failure(4)
 	FX.advance(value, 2039)
 	var host := await _di03_control_host(value)
@@ -499,6 +501,7 @@ func _test_di03_controls() -> void:
 		Text.reason("RETRY_ADMISSION_PENDING")
 	)
 	_expect("DI03/view_pending_unused", view.shown.snapshot.fact_supply.facts[0].used, false)
+	_expect("DI03/feedback_retry_queued", view.labels.feedback.text.contains("접수 대기"), true)
 	var before := value.snapshot()
 	var emitted: Array[Dictionary] = []
 	var capture := func(command: Dictionary) -> void: emitted.append(command.duplicate(true))
@@ -512,6 +515,11 @@ func _test_di03_controls() -> void:
 	host.present(value.snapshot())
 	var accepted := value.proposal_result(pending.command_id)
 	_expect("DI03/view_admitted_consumed", accepted.get("fact_consumed_at"), 2100)
+	_expect(
+		"DI03/feedback_retry_admitted",
+		view.labels.feedback.text,
+		"당시 요청: 실제 접수 " + Text.time_text(2100)
+	)
 	_expect("DI03/view_pending_cleared", view.labels.requests.text.contains("접수 대기"), false)
 	_expect(
 		"DI03/view_receipt_consumption_time",
@@ -538,6 +546,40 @@ func _test_di03_controls() -> void:
 	await _test_di03_control_failed_admission()
 
 
+func _test_initial_government_feedback() -> void:
+	var value := FX.session(1, 508)
+	FX.session_prepare(value)
+	var host := await _di03_control_host(value)
+	var view: Control = host.proposal_view
+	view.controls.submit_city_review.pressed.emit()
+	FX.advance(value, 539)
+	host.present(value.snapshot())
+	view.controls.submit_government_review.pressed.emit()
+	_expect("DI03/feedback_first_queued", view.labels.feedback.text.contains("접수 대기"), true)
+	_record_di03_control("DI03_VIEW_FIRST_QUEUED_T539", host)
+	FX.advance(value, 540)
+	host.present(value.snapshot())
+	var admitted := "당시 요청: 실제 접수 " + Text.time_text(540)
+	_expect("DI03/feedback_first_admitted", view.labels.feedback.text, admitted)
+	_expect(
+		"DI03/feedback_first_history",
+		view.labels.requests.text.contains(admitted.trim_prefix("당시 요청: ")),
+		true
+	)
+	_record_di03_control("DI03_VIEW_FIRST_ADMITTED_T540", host)
+	FX.advance(value, 600)
+	host.present(value.snapshot())
+	_expect("DI03/feedback_first_after_decision", view.labels.feedback.text, admitted)
+	_expect(
+		"DI03/feedback_first_decision_separate",
+		view.labels.decisions.text.contains("정부 판정: 거부"),
+		true
+	)
+	_record_di03_control("DI03_VIEW_FIRST_DECIDED_T600", host)
+	host.queue_free()
+	await process_frame
+
+
 func _test_di03_control_failed_admission() -> void:
 	var value := _di03_first_failure(1)
 	var host := await _di03_control_host(value)
@@ -545,13 +587,21 @@ func _test_di03_control_failed_admission() -> void:
 	var view: Control = host.proposal_view
 	view.controls.submit_government_review.pressed.emit()
 	var id: String = view.shown.snapshot.commands.back().command_id
-	var edit := FX.session_command(value, "di03-ui-change-plan", "edit_proposal")
-	edit.station_ids = FX.ROUTE_B.duplicate()
-	_expect("DI03/view_changed_plan_accepted", value.request_proposal(edit).accepted, true)
+	_expect("DI03/feedback_failed_case_queued", view.labels.feedback.text.contains("접수 대기"), true)
+	_record_di03_control("DI03_VIEW_REJECTION_QUEUED_T2071", host)
+	view.station_buttons.S11.pressed.emit()
+	view.controls.add.pressed.emit()
+	_expect("DI03/view_changed_plan_accepted", "S11" in view.row.draft.plan.station_ids, true)
+	_expect("DI03/view_still_pending_after_preparation", value.proposal_result(id).pending, true)
 	FX.advance(value, 2072)
 	host.present(value.snapshot())
 	var failed := value.proposal_result(id)
 	_expect("DI03/view_failed_effective_reason", failed.get("reason"), "STALE_PLAN_OR_PREDICTION")
+	_expect(
+		"DI03/feedback_rejected_after_preparation",
+		view.labels.feedback.text,
+		"당시 요청: 접수 실패 · " + Text.reason("STALE_PLAN_OR_PREDICTION")
+	)
 	_expect("DI03/view_failed_no_consume_time", failed.has("fact_consumed_at"), false)
 	_expect("DI03/view_failed_fact_unused", view.labels.facts.text.contains("미사용"), true)
 	_expect(
