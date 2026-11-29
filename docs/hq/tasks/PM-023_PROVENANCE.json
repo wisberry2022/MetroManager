@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "task_id": "PM-023",
+  "primary_agent_id": "AGT-PM-0002",
+  "base_sha": "7ca1f3c5beb40cddcd43b0e9b9596667737d7a20",
+  "artifacts": [
+    {
+      "path": "docs/hq/PM-020_STAGE3_EXECUTION_PLAN.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "605678380845b679b01721665cdfbec00fa42ba6",
+      "old_blob_sha": "e4f94ecceb691f48c8e1cce866fb915171b9c95d"
+    },
+    {
+      "path": "docs/hq/STAGE3_S3_12_ACCEPTANCE_SCOPE.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "081325a13a67d550d110c26b764d70b62ccbb763",
+      "old_blob_sha": "d9001f0d6e8f41421843aa44997a12ff5407446c"
+    },
+    {
+      "path": "docs/hq/STAGE3_FINAL_EVIDENCE_MATRIX.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "58baaef2b377e04ef033ca5b2bbf5d5ba0dce089"
+    },
+    {
+      "path": "docs/hq/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "5fac8ce44a72090a89324bf16fa95ad2e421bd99",
+      "old_blob_sha": "d1767d3aad91333d08e5c2acf780c2ffdc00eff9"
+    },
+    {
+      "path": "docs/hq/requests/PM-022_DI03_DEPARTMENT_REQUESTS.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "51b9cd54b3b40e472986a3228ec54fc62f754f31",
+      "old_blob_sha": "58a06a9e5a60002fc9518b4cb01f623ea529585e"
+    },
+    {
+      "path": "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "074a60b697d76a1edf15d51f0085d7c41bd57b64"
+    },
+    {
+      "path": "docs/hq/tasks/PM-023_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0002",
+      "modified_by": "AGT-PM-0002",
+      "created_by": "AGT-PM-0002",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/185#issuecomment-7248753844",
+        "https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7248776940",
+        "docs/hq/tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md"
+      ],
+      "blob_sha": "fd6a8fddec7922758ca19a23487777bbb9ceef82"
+    }
+  ],
+  "notes": "REPORT_ONLY; Owner-approved PM-023 commit/push/PR submission. Not identity, authority or test authentication. Original department authorship retained; manifest excludes itself."
+}
