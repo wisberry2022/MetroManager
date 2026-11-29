@@ -1,11 +1,11 @@
 # PM-023 / PM-024 — Stage 3 최종 증거·인수 대응표
 
-> **PM-025 후속 / 2026-11-29:** Stage3 기존 최종 인수와 아래 고정 증거·한계를 유지한다. 이후 PR #205/#208의 W09 이름 제품·성능·부서 검수와 Owner 사용성 이월은 [W09 최종 증거·잔여표](W09_FINAL_EVIDENCE_MATRIX.md), [결정·지원 권고](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md)에 연결한다. MVP 최종 인수는 별도이며 아래 Stage3 당시 미실행/제품 미적용 표기를 현재 W09 상태로 재사용하지 않는다.
+> **PM-026 최종 반영 / 2026-11-29:** Stage3 기존 인수·고정 증거·한계를 유지한다. 이후 W09 수용·지원 규격 전부 채택·MVP 최종 인수·Owner 플레이 빌드 전달은 [MVP 최종 기록](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md)과 [W09 최종 증거표](W09_FINAL_EVIDENCE_MATRIX.md)에 연결한다. 아래 Stage3 당시 미실행/제품 미적용 표기는 당시 이력이며 현재 대기로 재사용하지 않는다.
 
 - 작성: HQ / AGT-PM-0002 / 2026-11-29 KST.
 - 확인 main: `9e1eafd4ff430b7076d26da87af58635f8ba9daa`. PR #192 최초 대응 이후 [#186 최신 취합][HQ]·OD-PM023-01~03을 동기화한다. 제품 시험 SHA는 각 M행에 고정한다.
 - 제품 결정: **DI03_PRODUCT_OWNER_ACCEPTED / DEV027_DONE / S3_12_OWNER_ACCEPTED**. [Owner 결정·#185 종료][OD]를 반영한다.
-- 현재 결정: **S3_11_OWNER_ACCEPTED / STAGE3_DONE**. [Owner 최종 인수](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796)와 [PM-024 종료 기록](PM-024_STAGE3_CLOSEOUT.md)을 반영한다. 전체 MVP 최종 인수는 별도다. PM-024 확인 main `6f23cb80b05fa10118d9644e1e58e0bf1d6ed144`이며 위 PM-023 기준·M행의 시험 SHA는 보존한다.
+- 현재 결정: **S3_11_OWNER_ACCEPTED / STAGE3_DONE**. [Owner 최종 인수](https://github.com/wisberry2022/MetroManager/issues/186#issuecomment-7250711796)와 [PM-024 종료 기록](PM-024_STAGE3_CLOSEOUT.md)을 반영한다. 전체 MVP도 이후 Owner가 최종 인수했으며 PM-026에 연결한다. PM-024 확인 main `6f23cb80b05fa10118d9644e1e58e0bf1d6ed144`이며 위 PM-023 기준·M행의 시험 SHA는 보존한다.
 - [실행 계획](PM-020_STAGE3_EXECUTION_PLAN.md), [S3-12 상세 범위](STAGE3_S3_12_ACCEPTANCE_SCOPE.md), [작업 범위](tasks/PM-023_STAGE3_EVIDENCE_UPDATE.md), [검증 결과](tasks/PM-023_RESULT.md), [공식 후속 #186][HQ].
 
 ## 1. 판정 기준과 읽는 순서
