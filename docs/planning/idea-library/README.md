@@ -1,5 +1,5 @@
 # MetroManager — Idea Library 운영 및 목록
-- 버전: v0.6-draft / 2026-11-22 / Planning
+- 버전: v0.7-draft / 2026-11-29 / Planning
 - 상태: **BACKLOG** (MVP 범위 및 승인된 명세 외)
 - 예정 운영 위치: `docs/planning/idea-library/`, HQ의 ID/이관 절차 검토 대기.
 
@@ -14,8 +14,11 @@
 | [PLN-IDEA-007](PLN-IDEA-007.md) | 배당·재투자·자금 조달·자본배분 | 기존 원장·제한자금·예약금·재정 승인 유지. 새 거래 없음 |
 | [PLN-IDEA-008](PLN-IDEA-008.md) | 내부통제·감사·이해상충 대응 | 위반/감사 콘텐츠와 제재를 이번 등록으로 만들지 않음 |
 | [PLN-IDEA-009](PLN-IDEA-009.md) | 신뢰 변화에 따른 직원·주주 행동 | 신뢰 점수의 역방향 효과·노사/의결/투자 행동 자동 적용 없음 |
+| [PLN-IDEA-010](PLN-IDEA-010.md) | 사업 착수 시 공사구간별 플레이어 역명 등록 | 승인 역명 12개는 MVP용 콘텐츠. 플레이어 작명 기능은 후속 후보 |
 
 모든 항목은 MVP 이후 상세 정책·개발/디자인 검토·HQ 일정·Owner 기능 승인을 요구한다. BACKLOG 등록만으로 구현이나 정책 승인 아님. [Owner 결정 기록](../sources/PLN-001_GATE2_OWNER_DECISIONS.md) 참조.
+
+2026-11-29 Owner가 [MVP 역명 12개](../PLN-024_MVP_STATION_NAMES_APPROVED.md)를 승인하고 미래 플레이어 작명을 아이디어로 보존하도록 지시했다. [PLN-024 승인 기록](../tasks/PLN-024_STATION_NAME_CONTENT.md)에 따라 PLN-IDEA-010을 로컬 등록했으며, 후속 직접 지시로 이 기획 산출물의 PR 생성과 main 병합도 승인됐다. 실제 게시·병합은 해당 PR 기록을 따르며 현재 MVP 이름 승인과 미래 기능 후보를 구별한다. 작명 UI·제품 데이터는 변경하지 않는다.
 
 ## 경영진 신뢰도 관련 추가 기록
 
