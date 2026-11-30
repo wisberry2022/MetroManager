@@ -28,3 +28,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## EMP-02 게시 갱신 (PLN-038)
 
 [EMP-02 조직 및 직무 체계](EMP-02_ORGANIZATION.md) v1.0: A~E 37개 정책 및 66개 기대 검증 사례. [결정 색인](EMP-02_DECISION_INDEX.md). 누적 92개 정책, 176개 기대 검증 사례(운영 원칙 6개 별도). Owner 정책·게시·PR 병합 승인 완료. EMP-01 PR #213 병합 확인. 상단의 이전 진행/게시 상태는 작성 당시 이력이며 최신 EMP-02 게시 상태는 [작업 티켓](../tasks/PLN-038_EMPLOYEE_ORGANIZATION.md)·[결과](../tasks/PLN-038_RESULT.md) 및 실제 PR을 확인한다. EMP-03은 EMP-01/02를 선행 기준으로 하며 다음 착수 대상이다. 기존 승인 이력과 MVP/C01 적용 경계를 유지한다.
+
+## EMP-03 게시 갱신 (PLN-040)
+
+[EMP-03 업무 수행 및 생산성](EMP-03_PRODUCTIVITY.md) v1.0: A~E 47개 정책, 131개 기대 사례. [결정 색인](EMP-03_DECISION_INDEX.md). 누적 139개 게임 정책, 307개 기대 사례(운영 원칙 6개 별도). Owner 정책 승인 및 공식 게시·조건부 PR squash 병합 승인 완료. EMP-00~02 PR #207/#213/#219 병합 확인. 실제 신규 PR·병합 여부는 [티켓](../tasks/PLN-040_EMPLOYEE_PRODUCTIVITY.md)·[결과](../tasks/PLN-040_RESULT.md)와 원격 이력을 확인한다. 위 과거 진행 상태는 작성 당시 이력이며 최신 상태는 본 갱신을 우선한다. EMP-04 개인 만족도 및 직원 관계는 차기 대상이며 EMP-03 게시 및 세션 지속가능성 점검 후 진행한다. 신규 제품 적용은 별도 승인.
