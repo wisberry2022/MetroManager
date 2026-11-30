@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MetroManager · PM-027 디자인 비교</title>
+  <link rel="stylesheet" href="prototype.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <header class="compare">
+    <div class="compare-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><strong>MetroManager</strong><small>PM-027 디자인 비교</small></div>
+    </div>
+    <nav aria-label="디자인 방향" class="concept-options">
+      <button type="button" data-concept="atlas" aria-pressed="true"><b>A</b> 노선 설계판</button>
+      <button type="button" data-concept="control" aria-pressed="false"><b>B</b> 운영 관제</button>
+      <button type="button" data-concept="desk" aria-pressed="false"><b>C</b> 업무 데스크</button>
+    </nav>
+    <a href="../../../tasks/DSG-012_RESULT.md">비교 근거</a>
+  </header>
+  <section class="review-tools" aria-label="목업 비교 조건">
+    <div class="screen-options" role="group" aria-label="화면">
+      <button type="button" data-screen="plan" aria-pressed="true">S01 노선 계획</button>
+      <button type="button" data-screen="finance" aria-pressed="false">P07 재무·보고</button>
+    </div>
+    <div class="test-tools">
+      <span>비교 장면 · 게임과 연결되지 않음</span>
+      <label for="scenario">상태 예시</label>
+      <select id="scenario">
+        <option value="normal">기본</option>
+        <option value="locked">편집 잠금 · TEST_ONLY</option>
+        <option value="empty">자료 없음 · TEST_ONLY</option>
+        <option value="error">자료 오류 · TEST_ONLY</option>
+        <option value="long">긴 금액 · TEST_ONLY</option>
+      </select>
+      <button type="button" id="reset">장면 초기화</button>
+    </div>
+  </section>
+  <main id="preview" class="preview atlas"></main>
+  <p id="announce" class="sr-only" role="status" aria-live="polite"></p>
+</body>
+</html>

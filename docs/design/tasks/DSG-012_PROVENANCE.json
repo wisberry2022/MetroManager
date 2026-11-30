@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "task_id": "DSG-012",
+  "primary_agent_id": "AGT-DSG-0005",
+  "base_sha": "23cc8136a34bcd1a985eaf91e28f5f99db9bfc7b",
+  "artifacts": [
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-a-map.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "e62b1618d60d601a04c61b3996c2cef39cba8cc6"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-a-p07.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "c37a03fe4faa984e257fb6517ef585a5b8eba175"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-a-s01.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "432aa0b8c92bd6972bd049911100b3f0938b6f51"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-b-p07.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "338eff2c3b4bef9d7e195947aa18994974ddfbaf"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-b-s01.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "507dda6c4f2d7ff19d74bbfddd571786289db7e3"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-c-p07.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "aef823df893e97e8561cf7294bf35ac790f5d59d"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_012/preview-c-s01.png",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "6886c769857c4490f3a275d6551004cd22d4d071"
+    },
+    {
+      "path": "docs/design/assets/source/dsg_012/index.html",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "1d1366c1b0750e792e7ef93305fff2422b02f5de"
+    },
+    {
+      "path": "docs/design/assets/source/dsg_012/prototype.css",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "89ee7bc8304e7af316fdc86cb00d7b2a98c786b9"
+    },
+    {
+      "path": "docs/design/assets/source/dsg_012/prototype.js",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "dca55ba7f0adc01ab9490986d1a496db69b3f0c0"
+    },
+    {
+      "path": "docs/design/assets/source/dsg_012/review-check.json",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "fbb0202a8163d18c15cd9aab010094da96fca12b"
+    },
+    {
+      "path": "docs/design/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "d4b0a66ee447faec638ee0d361fb38c7b5dace3d",
+      "old_blob_sha": "c6863b395ce608d6994cfc889d1f80de2a02d7df"
+    },
+    {
+      "path": "docs/design/tasks/DSG-012_MAP_FIRST_DESIGN_CONCEPTS.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "83ca47ccf91c0458810e37de010848c6dabca29b"
+    },
+    {
+      "path": "docs/design/tasks/DSG-012_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
+        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md"
+      ],
+      "blob_sha": "a30c5316149fd1d5e30a3c68b9e2a66f6df3158e"
+    }
+  ],
+  "notes": "REPORT_ONLY. Owner authorized submission and squash main merge of the current three concepts. Public design files and prototype checks only. Historical design and product decisions are preserved. Manifest excludes itself."
+}
