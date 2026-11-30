@@ -1,0 +1,59 @@
+{
+  "chrome": "158.0.8127.38",
+  "reports": [
+    {
+      "concept": "A",
+      "layout": "atlas",
+      "preview": "1440x900",
+      "small": "1280x720",
+      "gameOnly": "1152x663",
+      "checks": [
+        "12 map stations / 12 list stations",
+        "keyboard read without mutation",
+        "edit / add / disconnected reason",
+        "lock keeps reading",
+        "company popup / Escape focus",
+        "report gating / actual mock query / back with same key, focus, disclosure and scroll",
+        "valid zero / report empty / error / long amount",
+        "three viewport sizes",
+        "no page errors"
+      ]
+    },
+    {
+      "concept": "B",
+      "layout": "control",
+      "preview": "1440x900",
+      "small": "1280x720",
+      "gameOnly": "1152x663",
+      "checks": [
+        "12 map stations / 12 list stations",
+        "keyboard read without mutation",
+        "edit / add / disconnected reason",
+        "lock keeps reading",
+        "company popup / Escape focus",
+        "report gating / actual mock query / back with same key, focus, disclosure and scroll",
+        "valid zero / report empty / error / long amount",
+        "three viewport sizes",
+        "no page errors"
+      ]
+    },
+    {
+      "concept": "C",
+      "layout": "desk",
+      "preview": "1440x900",
+      "small": "1280x720",
+      "gameOnly": "1152x663",
+      "checks": [
+        "12 map stations / 12 list stations",
+        "keyboard read without mutation",
+        "edit / add / disconnected reason",
+        "lock keeps reading",
+        "company popup / Escape focus",
+        "report gating / actual mock query / back with same key, focus, disclosure and scroll",
+        "valid zero / report empty / error / long amount",
+        "three viewport sizes",
+        "no page errors"
+      ]
+    }
+  ]
+}
