@@ -2,11 +2,11 @@
   "schema_version": 1,
   "task_id": "PM-027",
   "primary_agent_id": "AGT-PM-0002",
-  "base_sha": "28a7c84f05233b153a12dc344e34e9a4126de063",
+  "base_sha": "23cc8136a34bcd1a985eaf91e28f5f99db9bfc7b",
   "artifacts": [
     {
       "path": "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-      "change_type": "add",
+      "change_type": "modify",
       "agent_id": "AGT-PM-0002",
       "modified_by": "AGT-PM-0002",
       "created_by": "AGT-PM-0002",
@@ -14,9 +14,10 @@
       "source_refs": [
         "docs/hq/tasks/PM-027_POST_MVP_DESIGN_RESET.md",
         "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-        "https://github.com/wisberry2022/MetroManager/pull/216"
+        "https://github.com/wisberry2022/MetroManager/pull/217"
       ],
-      "blob_sha": "cdd6800b7b7753e3d251cf48ee13b63b5aca3049"
+      "blob_sha": "983decdb9cef8d072a4c58dbcb28b367ed4ff349",
+      "old_blob_sha": "cdd6800b7b7753e3d251cf48ee13b63b5aca3049"
     },
     {
       "path": "docs/hq/README.md",
@@ -28,14 +29,14 @@
       "source_refs": [
         "docs/hq/tasks/PM-027_POST_MVP_DESIGN_RESET.md",
         "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-        "https://github.com/wisberry2022/MetroManager/pull/216"
+        "https://github.com/wisberry2022/MetroManager/pull/217"
       ],
-      "blob_sha": "fcba49662012ddd00db4485c89437923fd9f14e2",
-      "old_blob_sha": "4af62d2b31c266be1a84232b8df524f050855307"
+      "blob_sha": "919890c67a7ff7227a7d816c45d113b3846b8449",
+      "old_blob_sha": "fcba49662012ddd00db4485c89437923fd9f14e2"
     },
     {
       "path": "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-      "change_type": "add",
+      "change_type": "modify",
       "agent_id": "AGT-PM-0002",
       "modified_by": "AGT-PM-0002",
       "created_by": "AGT-PM-0002",
@@ -43,13 +44,14 @@
       "source_refs": [
         "docs/hq/tasks/PM-027_POST_MVP_DESIGN_RESET.md",
         "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-        "https://github.com/wisberry2022/MetroManager/pull/216"
+        "https://github.com/wisberry2022/MetroManager/pull/217"
       ],
-      "blob_sha": "e9c326b5a16a8d4dee8d8e40376bf8fa0aea50a0"
+      "blob_sha": "99cfd3715880d00224802000e56dccbff5e2cb37",
+      "old_blob_sha": "e9c326b5a16a8d4dee8d8e40376bf8fa0aea50a0"
     },
     {
       "path": "docs/hq/tasks/PM-027_POST_MVP_DESIGN_RESET.md",
-      "change_type": "add",
+      "change_type": "modify",
       "agent_id": "AGT-PM-0002",
       "modified_by": "AGT-PM-0002",
       "created_by": "AGT-PM-0002",
@@ -57,13 +59,14 @@
       "source_refs": [
         "docs/hq/tasks/PM-027_POST_MVP_DESIGN_RESET.md",
         "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-        "https://github.com/wisberry2022/MetroManager/pull/216"
+        "https://github.com/wisberry2022/MetroManager/pull/217"
       ],
-      "blob_sha": "ffd75ae936ca20f500fbacb7d18cd6a253c1aa7b"
+      "blob_sha": "5de3763ae8e0267ceadaf31ca03ef4e81e4317a2",
+      "old_blob_sha": "ffd75ae936ca20f500fbacb7d18cd6a253c1aa7b"
     },
     {
       "path": "docs/hq/tasks/PM-027_RESULT.md",
-      "change_type": "add",
+      "change_type": "modify",
       "agent_id": "AGT-PM-0002",
       "modified_by": "AGT-PM-0002",
       "created_by": "AGT-PM-0002",
@@ -71,10 +74,11 @@
       "source_refs": [
         "docs/hq/tasks/PM-027_POST_MVP_DESIGN_RESET.md",
         "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-        "https://github.com/wisberry2022/MetroManager/pull/216"
+        "https://github.com/wisberry2022/MetroManager/pull/217"
       ],
-      "blob_sha": "7f0f07c120d723069c471ed6d1b18a17d911b1e2"
+      "blob_sha": "cc79f0a9297d5e507e6162b956a851701e2ebb88",
+      "old_blob_sha": "7f0f07c120d723069c471ed6d1b18a17d911b1e2"
     }
   ],
-  "notes": "REPORT_ONLY. Owner retired the diorama direction and authorized HQ commit/push/PR/main merge and post-merge requests to existing Design/DEV/Planning chats. New concept selection and product implementation acceptance are separate. Historical MVP acceptance and evidence are preserved. Manifest excludes itself."
+  "notes": "REPORT_ONLY. Owner authorized the five-stage PM-027 revision, HQ commit/push/PR/main merge, and updated requests to existing Design/DEV/Planning chats after merge. Concept choice, department-specific Git rights and implementation acceptance remain separate. PR #217 preserves the prior manifest. This manifest excludes itself."
 }
