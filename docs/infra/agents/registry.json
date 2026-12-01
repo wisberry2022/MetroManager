@@ -474,24 +474,25 @@
       "agent_id": "AGT-PLN-0006",
       "department": "PLN",
       "generation": 3,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Employee and HR planning",
       "session_scope": "PLANNING-EMPLOYEE-HR",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0005",
       "activated_at": "2026-11-30T20:32:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-01T20:16:00+09:00",
       "role_observed_on": "2026-11-30",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-01",
       "owner_approval_ref": "docs/infra/tasks/INF-017_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-017_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-017_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
       "role_evidence_refs": [
         "docs/infra/tasks/INF-017_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
-        "docs/infra/tasks/INF-017_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record"
+        "docs/infra/tasks/INF-017_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer"
       ],
-      "record_version": 1,
-      "notes": "INF-017 records an already assigned employee/HR planning role; chat version labels are not registry generations. Owner-approved effective times are distinct from actual acknowledgement, work start, recording and merge times. Actual acknowledgement/work-start timestamps are NOT_RECORDED. Existing authorship and approvals are preserved. session_kind remains UNCONFIRMED; ACTIVE is lifecycle status, not technical identity authentication or blanket Git authority. The existing MVP/company-state Planning role is separate. Third employee-planning generation, succeeding AGT-PLN-0005. Owner finally assigned AGT-PLN-0006 after rejecting reuse of the predecessor ID. Scope: preserve EMP-00 through EMP-02 approved baselines and plan EMP-03 through EMP-09. Closed tickets do not convey new Git permissions."
+      "record_version": 2,
+      "notes": "INF-017 records an already assigned employee/HR planning role; chat version labels are not registry generations. Owner-approved effective times are distinct from actual acknowledgement, work start, recording and merge times. Actual acknowledgement/work-start timestamps are NOT_RECORDED. Existing authorship and approvals are preserved. session_kind remains UNCONFIRMED; ACTIVE is lifecycle status, not technical identity authentication or blanket Git authority. The existing MVP/company-state Planning role is separate. Third employee-planning generation, succeeding AGT-PLN-0005. Owner finally assigned AGT-PLN-0006 after rejecting reuse of the predecessor ID. Scope: preserve EMP-00 through EMP-02 approved baselines and plan EMP-03 through EMP-09. Closed tickets do not convey new Git permissions. INF-020 records Owner-directed retirement effective 2026-12-01T20:16:00+09:00. Original activation, lineage, authorship and approval history are preserved; successor AGT-PLN-0008 continues the employee/HR scope."
     },
     {
       "agent_id": "AGT-PM-0003",
@@ -518,6 +519,31 @@
       ],
       "record_version": 1,
       "notes": "Owner-designated third-generation HQ/PM successor to AGT-PM-0002 under INF-009. Handoff HOF-20261130-PM-AGT-PM-0002-AGT-PM-0003 and the INF recording assignment were relayed by HQ at Owner direction. Effective start is 2026-11-30T21:10:00+09:00. Actual successor acknowledgement and work-start timestamps are NOT_RECORDED; neither is inferred or backdated. SUCCESSOR_ACKNOWLEDGEMENT_PENDING remains separate from the Owner appointment and registry update. session_kind is UNCONFIRMED; inherited session_scope identifies the logical HQ role, not a physical session. Scope includes PM-027 coordination, existing issues 222-227, department-result integration and existing HQ duties under their valid conditions. Completed PR 221 Git permissions are not reusable for new work. ACTIVE is lifecycle authority, not verified identity, acceptance-test PASS or blanket Git authorization."
+    },
+    {
+      "agent_id": "AGT-PLN-0008",
+      "department": "PLN",
+      "generation": 4,
+      "status": "ACTIVE",
+      "role": "Game Designer / Employee and HR planning",
+      "session_scope": "PLANNING-EMPLOYEE-HR",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0006",
+      "activated_at": "2026-12-01T20:16:00+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-01",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
+      "handoff_ref": "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
+        "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/planning/tasks/PLN-040_EMPLOYEE_PRODUCTIVITY.md",
+        "https://github.com/wisberry2022/MetroManager/pull/231"
+      ],
+      "record_version": 1,
+      "notes": "INF-020: fourth employee/HR planning generation, succeeding AGT-PLN-0006. Owner assigned AGT-PLN-0008 after confirming AGT-PLN-0007 was already assigned to a separate company-state successor under INF-019. The absent 0007 registry row does not make that ID available; its unresolved historical lineage remains a separate follow-up. Preserve EMP-00 through EMP-03 approved baselines and plan EMP-04 through EMP-09. Owner reported the successor had read the handoff; actual acknowledgement and work-start timestamps are NOT_RECORDED and must not be backdated to the designated effective time. session_kind is UNCONFIRMED. Closed ticket Git permissions do not transfer to new work. ACTIVE is lifecycle status, not identity or approval authentication."
     }
   ],
   "unresolved_identity_checks": [
