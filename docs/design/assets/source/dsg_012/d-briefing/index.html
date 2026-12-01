@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MetroManager · D안 경영 브리핑</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="briefing.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <header class="compare">
+    <div class="compare-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><strong>MetroManager</strong><small>PM-027 디자인 비교</small></div>
+    </div>
+    <strong class="concept-title"><span>D</span> 경영 브리핑</strong>
+    <nav aria-label="비교 자료"><a href="../index.html">A/B/C 비교 목업</a>
+      <a href="../../../../tasks/DSG-012_D_BRIEFING.md">D안 비교 근거</a></nav>
+  </header>
+  <section class="review-tools" aria-label="업무 및 목업 비교 조건">
+    <nav id="work-tools" class="work-tools" aria-label="업무 창"></nav>
+    <div class="test-tools">
+      <span>비교 장면 · 게임과 연결되지 않음</span>
+      <label for="scenario">상태 예시</label>
+      <select id="scenario">
+        <option value="normal">기본</option>
+        <option value="operations">영업 보고 예시 · P07</option>
+        <option value="locked">편집 잠금 · TEST_ONLY</option>
+        <option value="empty">자료 없음 · TEST_ONLY</option>
+        <option value="error">자료 오류 · TEST_ONLY</option>
+        <option value="long">긴 금액 · TEST_ONLY</option>
+      </select>
+      <button type="button" id="reset">장면 초기화</button>
+    </div>
+  </section>
+  <main id="preview" class="preview briefing"></main>
+  <p id="announce" class="sr-only" role="status" aria-live="polite"></p>
+</body>
+</html>

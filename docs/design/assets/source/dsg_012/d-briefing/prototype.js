@@ -1,0 +1,847 @@
+"use strict";
+
+const stations = [
+  ["S01", "온빛역", "G01", "D01", 0, 0], ["S02", "솔마루역", "G01", "D02", 1, 0],
+  ["S03", "해오름역", "G02", "D03", 2, 0], ["S04", "별하역", "G02", "D04", 3, 0],
+  ["S05", "다온역", "G03", "D05", 0, 1], ["S06", "새봄역", "G03", "D06", 1, 1],
+  ["S07", "여울역", "G04", "D07", 2, 1], ["S08", "푸른뜰역", "G04", "D08", 3, 1],
+  ["S09", "다온마루역", "G03", "D05", 0, 2], ["S10", "새봄마루역", "G03", "D06", 1, 2],
+  ["S11", "여울누리역", "G04", "D07", 2, 2], ["S12", "푸른뜰어울림역", "G04", "D08", 3, 2],
+].map(([id, name, district, ward, x, y]) => ({ id, name, district, ward, x, y }));
+const stationById = new Map(stations.map(station => [station.id, station]));
+const links = [
+  ["S01", "S02"], ["S01", "S05"], ["S02", "S03"], ["S02", "S06"], ["S03", "S04"],
+  ["S03", "S07"], ["S04", "S08"], ["S05", "S06"], ["S05", "S09"], ["S06", "S07"],
+  ["S06", "S10"], ["S07", "S08"], ["S07", "S11"], ["S08", "S12"], ["S09", "S10"],
+  ["S10", "S11"], ["S11", "S12"],
+];
+const initialRoute = ["S01", "S02", "S03", "S04", "S08", "S07"];
+const operatingRoute = ["S01", "S02", "S03", "S04", "S08", "S12"];
+const scenes = {
+  planning: { day: 1, minute: 411, cash: 1000000, available: 1000000, sampleAssets: 1500000 },
+  operations: { day: 5, minute: 5844, cash: 1271900, available: 1071900, sampleAssets: 1800000 },
+};
+const gameMinutesPerDay = 1440;
+const gameMinutesPerMs = gameMinutesPerDay / 600000;
+const mapPalette = {
+  background: "#edf0ed", route: "#254d7e", connection: "#687887", labels: "#495b68", grid: "#d7ddd8",
+  description: "행정 구획과 노선 연결",
+};
+const popupTitles = {
+  plan: ["S01 · 노선 계획", "계획 브리핑"],
+  jobs: ["P01 · 후보 조회", "사업 관리"],
+  company: ["회사 현황", "회사 정보"],
+  assets: ["총 자산 상세", "회사 재정 상태"],
+  finance: ["P07 · 재무·보고", "영업 브리핑"],
+};
+const popupPlacements = new Map();
+const popupTransparency = new Map();
+const popupSlots = [
+  { side: "right", top: 18 }, { side: "left", top: 44 }, { side: "center", top: 96 },
+  { side: "right", top: 145 }, { side: "left", top: 184 },
+];
+const maxTransparency = 45;
+const popupInset = 12;
+const minPopupWidth = 320;
+const minPopupHeight = 260;
+let popupGesture = null;
+const scenarios = ["normal", "locked", "empty", "error", "long"];
+const taskItems = [
+  ["plan", "route", "노선 계획"], ["jobs", "jobs", "사업 관리"],
+  ["company", "firm", "회사 정보"], ["finance", "book", "재무·보고"],
+];
+const query = new URLSearchParams(location.search);
+const requestedPopup = query.get("screen");
+const initialPopup = Object.hasOwn(popupTitles, requestedPopup) ? requestedPopup : null;
+const initialScenario = query.get("state");
+const popupLauncher = id => id === "assets" ? "hud-assets" : `task-${id}`;
+const openPanels = initialPopup ? new Map([[initialPopup, { slot: 0, opener: popupLauncher(initialPopup) }]]) : new Map();
+if (query.get("capture") === "game") document.body.classList.add("game-capture");
+const state = {
+  scenario: scenarios.includes(initialScenario) ? initialScenario : "normal", scene: initialPopup === "finance" ? "operations" : "planning",
+  station: "S12", route: [...initialRoute], revision: 6, editing: false, planNotice: "", financeNotice: "",
+  reportVisible: initialPopup === "finance",
+};
+const playback = { minute: scenes[state.scene].minute, rate: 1, running: false, sampledAt: performance.now() };
+const preview = document.querySelector("#preview");
+const workTools = document.querySelector("#work-tools");
+const scenarioControl = document.querySelector("#scenario");
+const live = document.querySelector("#announce");
+const number = new Intl.NumberFormat("ko-KR");
+const format = value => number.format(value);
+const icon = name => `<span class="marker ${name}" aria-hidden="true"></span>`;
+const focusKey = key => `data-focus="${key}"`;
+const panelFocus = (popup, key = "popup-title") => ({ popup, key });
+
+function clockValue() {
+  const minute = Math.floor(playback.minute);
+  const dayMinute = minute % gameMinutesPerDay;
+  const pad = value => String(value).padStart(2, "0");
+  return {
+    day: Math.floor(minute / gameMinutesPerDay) + 1,
+    time: `${pad(Math.floor(dayMinute / 60))}:${pad(dayMinute % 60)}`,
+  };
+}
+
+function advanceClock(now = performance.now()) {
+  if (playback.running) playback.minute += (now - playback.sampledAt) * gameMinutesPerMs * playback.rate;
+  playback.sampledAt = now;
+}
+
+function resetClock() {
+  Object.assign(playback, { minute: scenes[state.scene].minute, rate: 1, running: false, sampledAt: performance.now() });
+}
+
+function refreshClockReadout() {
+  const display = preview.querySelector("[data-clock-value]");
+  if (!display) return;
+  const { day, time } = clockValue();
+  const value = `게임일 ${day} · ${time}`;
+  if (display.textContent !== value) display.textContent = value;
+}
+
+function hud() {
+  const scene = scenes[state.scene];
+  const { day, time } = clockValue();
+  const timeAction = playback.running ? "정지" : "재개";
+  const assetsOpen = openPanels.has("assets");
+  return `<header class="hud">
+    <div class="hud-title"><span class="emblem">${icon("route")}</span><div><strong>시철 회사</strong>
+      <small>MetroManager · 도시 C01</small></div></div>
+    <section class="time-panel" aria-label="게임 시간과 배속">
+      <div class="time-readout"><strong data-clock-value>게임일 ${day} · ${time}</strong>
+        <small id="time-mode">${playback.running ? "진행 중" : "일시정지"} · 시간 조작 예시</small></div>
+      <div class="time-actions" role="group" aria-label="시간 조작">
+        <button type="button" class="time-toggle" data-time-toggle ${focusKey("time-toggle")} aria-label="게임 시간 ${timeAction}">${timeAction}</button>
+        <div class="time-speeds" role="group" aria-label="게임 배속">${[1, 2, 4].map(rate =>
+          `<button type="button" data-rate="${rate}" ${focusKey(`time-rate-${rate}`)} aria-pressed="${playback.rate === rate}">${rate}×</button>`).join("")}</div>
+      </div>
+    </section>
+    <section class="asset-summary" aria-label="회사 총 자산">
+      <div><span>총 자산</span><strong>${format(scene.sampleAssets)}</strong><small>예시</small></div>
+      <button type="button" class="asset-help" data-action="asset-details" ${focusKey("hud-assets")}
+        aria-label="회사 재정 상태 ${assetsOpen ? "닫기" : "열기"}" aria-expanded="${assetsOpen}"${assetsOpen ? ' aria-controls="popup-assets"' : ""}>?</button>
+    </section>
+  </header>`;
+}
+
+function showingOperations() {
+  return state.scene === "operations";
+}
+
+function visibleRoute() {
+  return showingOperations() ? operatingRoute : state.route;
+}
+
+function mapMarkup() {
+  const route = visibleRoute();
+  const routeLabel = showingOperations() ? "P-A 운영 노선" : "계획 노선";
+  const nodes = stations.map(station => {
+    const order = route.indexOf(station.id) + 1;
+    const selected = state.station === station.id;
+    const label = `${station.name} · ${station.id} · ${station.ward}${order ? ` · ${routeLabel} 순서 ${order}` : ""}`;
+    return `<button type="button" class="map-node" data-station="${station.id}" data-in-route="${Boolean(order)}"
+      data-map-node="${station.id}" ${focusKey(`map-${station.id}`)} aria-pressed="${selected}" aria-label="${label}">
+      <span class="node-dot" aria-hidden="true">${order || station.id.slice(1)}</span>
+      <span class="station-label">${station.name}</span></button>`;
+  }).join("");
+  return `<div class="map-stage" aria-label="C01 노선 지도">
+    <canvas id="map-art" aria-hidden="true"></canvas>
+    <div class="map-label" tabindex="-1" ${focusKey("map")}><strong>C01 도시 지도</strong><small>${mapPalette.description} · 후보역 12개</small></div>
+    <div class="map-stations" role="group" aria-label="지도에서 역 정보 읽기">${nodes}</div>
+    <div class="map-key" aria-hidden="true"><span><i></i>${routeLabel}</span><span><i class="candidate-key"></i>연결 후보</span><span><i class="selected-key"></i>선택 역</span></div>
+  </div>`;
+}
+
+function syncWorkTools() {
+  workTools.querySelectorAll("button").forEach(button => {
+    const id = button.dataset.task;
+    const open = openPanels.has(id);
+    button.setAttribute("aria-expanded", String(open));
+    if (open) button.setAttribute("aria-controls", `popup-${id}`);
+    else button.removeAttribute("aria-controls");
+  });
+}
+
+function connected(a, b) {
+  return links.some(([start, end]) => (start === a && end === b) || (start === b && end === a));
+}
+
+function routeIssue(route) {
+  if (route.length < 6 || route.length > 8) return "계획에는 서로 다른 역이 6~8개 필요합니다.";
+  if (new Set(route).size !== route.length) return "같은 역은 한 번만 포함할 수 있습니다.";
+  if (route.some((id, i) => i > 0 && !connected(route[i - 1], id))) return "연결된 후보역을 이웃 순서에 두세요.";
+  return "";
+}
+
+function routeOperation(operation) {
+  const route = [...state.route];
+  const index = route.indexOf(state.station);
+  const end = route.at(-1);
+  if (operation === "add" && index === -1 && route.length < 8 && connected(end, state.station)) {
+    route.push(state.station);
+  } else if (operation === "remove" && index >= 0) {
+    route.splice(index, 1);
+  } else if (operation === "up" && index > 0) {
+    [route[index - 1], route[index]] = [route[index], route[index - 1]];
+  } else if (operation === "down" && index >= 0 && index < route.length - 1) {
+    [route[index], route[index + 1]] = [route[index + 1], route[index]];
+  } else {
+    return false;
+  }
+  state.route = route;
+  state.revision += 1;
+  state.planNotice = `계획판 ${state.revision}에 반영했습니다.`;
+  return true;
+}
+
+function action(id, label, options = {}) {
+  const { primary = false, disabled = false, description } = options;
+  return `<button type="button" class="action${primary ? " primary" : ""}" data-action="${id}" ${focusKey(id)}
+    ${disabled ? "disabled" : ""}${description ? ` aria-describedby="${description}"` : ""}>${label}</button>`;
+}
+
+function summary(status, context, title, description) {
+  return `<section class="brief-summary">
+    <div class="brief-meta"><span class="pill">${status}</span><small>${context}</small></div>
+    <h2>${title}</h2><p>${description}</p>
+  </section>`;
+}
+
+function disclosure(id, label, content) {
+  return `<details class="brief-disclosure" data-detail="${id}"><summary ${focusKey(`detail-${id}`)}>${label}</summary><div>${content}</div></details>`;
+}
+
+function renderPlan() {
+  const station = stationById.get(state.station);
+  const index = state.route.indexOf(station.id);
+  const locked = state.scenario === "locked";
+  const error = routeIssue(state.route);
+  const noAdd = index !== -1 ? "이미 계획에 포함된 역입니다."
+    : state.route.length >= 8 ? "한 계획에는 최대 8역을 넣을 수 있습니다."
+    : !connected(state.route.at(-1), station.id) ? "선택한 역은 현재 종점과 바로 연결되지 않습니다." : "";
+  const list = stations.map(item => `<li><button type="button" data-station="${item.id}"
+    ${focusKey(`list-${item.id}`)} aria-pressed="${station.id === item.id}"><code>${item.id}</code><b>${item.name}</b></button></li>`).join("");
+  const plan = state.route.map((id, i) => `<li><span>${i + 1}</span><span>${stationById.get(id).name}</span></li>`).join("");
+  const title = locked ? "계획 편집이 잠겼습니다" : error ? "다음 업무 전에 계획을 보완하세요" : "노선 계획 조건을 충족했습니다";
+  const reason = locked ? "심사 접수 상태 예시입니다. 지도와 목록의 역 정보는 열람할 수 있습니다."
+    : error || "다음 업무에서 공고와 회사 제안 후보를 확인할 수 있습니다.";
+  const next = error ? "계획 검증 조건을 충족하면 다음 업무로 이동할 수 있습니다."
+    : "후보 조회로 응찰·심사 요청이 발생하지 않습니다.";
+  const editingActions = state.editing ? `<div class="edit-actions" aria-label="선택한 역의 편집 동작">
+    ${action("add", "종점에 추가", { primary: true, disabled: Boolean(noAdd), description: "edit-reason" })}
+    ${action("up", "앞으로", { disabled: index <= 0 })}
+    ${action("down", "뒤로 순서 이동", { disabled: index < 0 || index >= state.route.length - 1 })}
+    ${action("remove", "계획에서 제거", { disabled: index < 0 })}
+  </div><p id="edit-reason" class="reason">${noAdd || "선택한 역을 종점 다음에 추가할 수 있습니다."}</p>` : "";
+  return {
+    body: `${summary(locked ? "편집 잠금" : error ? "조건 미충족" : "계획 유효", `도시 C01 · ${state.route.length}역 · 계획판 ${state.revision}`, title, reason)}
+      <section class="brief-proof"><h2>판단 근거</h2>
+        <p id="plan-reason" class="sub">${locked ? "계획 편집만 제한됩니다." : error || "서로 다른 6~8역과 연결 순서를 확인했습니다."} 노선 예측은 아직 계산하지 않았습니다.</p>
+        <ol class="route-list" aria-label="계획 순서">${plan}</ol></section>
+      <section class="current-station"><div><p class="sub">${state.editing ? "편집할 역" : "읽는 역"}</p><h2>${station.name}</h2>
+        <p class="sub">${station.id} · ${station.district} 구 · ${station.ward} 동</p></div>
+        <span class="pill">${index >= 0 ? `계획 ${index + 1}번째` : "후보역"}</span></section>
+      ${editingActions}
+      ${disclosure("stations", "후보역 전체 이름 · 12개", `<ul class="station-list" aria-label="후보역 12개">${list}</ul>`)}
+      ${state.planNotice ? `<p class="sub">${state.planNotice}</p>` : ""}`,
+    footer: `<p class="next-context"><b>다음 업무</b> ${next}</p>
+      ${action("edit", state.editing ? "읽기 모드" : "계획 편집", { disabled: locked, description: "plan-reason" })}
+      ${action("next-plan", "다음 업무 보기", { primary: true, disabled: Boolean(error), description: "plan-reason" })}`,
+  };
+}
+
+function renderJobs() {
+  const from = openPanels.get("jobs").returnTo?.popup;
+  const isPlanning = state.scene === "planning";
+  const tenders = isPlanning ? `<div class="query-item"><div><h2>B01-R1 · P-A</h2><p class="sub">C01 시청 · 마감 T1800</p></div><span class="pill">접수 중</span></div>
+      <div class="query-item"><div><h2>B02-R1 · P-B</h2><p class="sub">정부 공고 · 마감 T1800</p></div><span class="pill">접수 중</span></div>`
+    : `<div class="query-item"><div><h2>B01-R1 · P-A</h2><p class="sub">C01 시청 · 마감 T1800 · 86 대 80</p></div><span class="pill">낙찰</span></div>
+      <div class="query-item"><div><h2>B02-R1 · P-B</h2><p class="sub">정부 공고 · 마감 T1800 · 신규 응찰 불가</p></div><span class="pill">접수 종료</span></div>`;
+  return {
+    body: `${summary("후보 조회", from === "finance" ? "P-A · 확정 마감일 4에서 조회" : "도시 C01 · 공고 및 회사 제안",
+      "다음 사업 후보", "후보별 현재 상태를 확인합니다. 응찰 자격과 계약 조건은 별도입니다.")}
+      ${tenders}
+      <div class="query-item"><div><h2>회사 제안</h2><p class="sub">별도 사업 후보를 확인할 수 있습니다.</p></div><span class="pill">조회</span></div>
+      <p class="sub">이 장면에서 조회는 응찰·심사 요청·계약·지급 효과를 만들지 않습니다.</p>`,
+    footer: from ? action("back", from === "finance" ? "재무·보고로 돌아가기" : "노선 계획으로 돌아가기", { primary: true })
+      : action("close", "지도에서 계속", { primary: true }),
+  };
+}
+
+const reportRows = [
+  ["운영비 발생", 20600], ["운영비 즉시 지급", 20600], ["미지급 운영비 후정산", 0],
+  ["운영비 지급 합계", 20600], ["도착 운임", 91900], ["정부금", 0],
+  ["공사비 발생", 155417], ["공사 기성 지급", 155625],
+];
+const currentRows = [
+  ["운영비 발생", 0], ["운영비 즉시 지급", 0], ["미지급 운영비 후정산", 0],
+  ["운영비 지급 합계", 0], ["도착 운임", 600], ["정부금", 0], ["공사비 발생", 0], ["공사 기성 지급", 0],
+];
+const closingFunds = [["제한현금", 200000], ["자유현금", 1071300], ["예약금", 0], ["신규약정 가용금", 1071300], ["미지급금", 0]];
+const operations = [["서비스 게임분", 206], ["요청 통행", 925], ["탑승 통행", 925], ["완료 통행", 919],
+  ["미탑승 통행", 0], ["늦은 완료 통행", 0], ["기초 이동 중", 0], ["마감 시 이동 중", 6], ["만족도", "50점 → 55점"]];
+
+function currentFunds() {
+  const scene = scenes[state.scene];
+  return [["제한현금", scene.cash - scene.available], ["자유현금", scene.available], ["예약금", 0],
+    ["신규약정 가용금", scene.available], ["미지급금", 0]];
+}
+
+function ledgerRows(rows) {
+  return `<dl>${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${typeof value === "number" ? format(value) : value}</dd></div>`).join("")}</dl>`;
+}
+
+function renderCompany(id) {
+  const scene = scenes[state.scene];
+  const fromAssets = id === "assets";
+  return {
+    body: `${fromAssets ? '<p class="asset-note">상단 총 자산은 시안용 예시입니다. 아래 자금은 비교 장면의 관측값입니다.</p>' : ""}
+      <section class="ledger current"><h2>현재 자금 · 관측 게임일 ${scene.day}, T${scene.minute}</h2>
+      <div class="metric">${format(scene.cash)}</div><div class="metric-caption">총현금 · 게임 통화</div>
+      ${ledgerRows(currentFunds())}<p class="sub">${state.scene === "operations" ? "사업별 제한현금 · P-A 200,000 · 예약금 0"
+        : "사업별 제한현금·예약금 없음"}</p></section>${longAmount()}`,
+    footer: fromAssets ? action("close", "돌아가기", { primary: true }) : action("company-finance", "재무·보고 열기", { primary: true }),
+  };
+}
+
+function longAmount() {
+  if (state.scenario !== "long") return "";
+  return '<section class="ledger breakdown"><h2>TEST_ONLY · 12자리 금액 표기</h2><div class="metric">123,456,789,012</div><div class="metric-caption">표기 예시 · 게임 통화</div></section>';
+}
+
+function renderFinance() {
+  const scene = scenes[state.scene];
+  const error = state.scenario === "error";
+  const empty = state.scenario === "empty" || state.scene !== "operations";
+  const report = state.reportVisible && !error && !empty;
+  const reason = error ? "보고 자료 오류 · 이번 장면에서 공고 조회를 할 수 없습니다."
+    : empty ? "유효한 마감 보고 없음 · 첫 실적 보고 후 공고 조회가 가능합니다."
+    : report ? "첫 실적 보고 근거로 후보를 조회할 수 있습니다."
+    : "첫 실적 보고를 먼저 열어 주세요.";
+  const title = report ? "첫 영업 실적이 마감됐습니다"
+    : error ? "보고 자료를 확인할 수 없습니다" : empty ? "유효한 마감 보고가 없습니다" : "첫 영업 보고를 선택하세요";
+  const fixed = `<section class="ledger fixed"><h2>게임일 4 · 확정 보고</h2>${ledgerRows([...reportRows, ...closingFunds, ...operations])}
+    <p class="sub">P-A 제한현금 200,000 · 예약금 0</p><div class="report-key">P-A · r06-completion-game · run--9223371983654222431/day-4</div></section>`;
+  const todayFares = state.scene === "operations" ? currentRows.find(([label]) => label === "도착 운임")[1] : 0;
+  const current = `<section class="ledger current"><h2>게임일 ${scene.day} · 현재 미마감</h2>
+    <div class="metric">${format(scene.cash)}</div><div class="metric-caption">현재 총현금 · 게임 통화</div>
+    ${ledgerRows(state.scene === "operations" ? currentRows : currentRows.map(([label]) => [label, 0]))}
+    ${ledgerRows(currentFunds())}${state.scene === "operations" ? "<p class='sub'>P-A 제한현금 200,000 · 예약금 0</p>" : ""}</section>`;
+  const atClose = report ? `<dl class="metrics" aria-label="마감일 4의 주요 금액, 게임 통화">
+    <div><dt>도착 운임</dt><dd data-amount>91,900</dd></div>
+    <div><dt>운영비</dt><dd class="cost-values"><span>발생 <strong data-amount>20,600</strong></span>
+      <span>지급 <strong data-amount>20,600</strong></span></dd></div>
+    <div><dt>마감 총현금</dt><dd data-amount>1,271,300</dd></div></dl>` : "";
+  const proof = report ? "서비스 206게임분, 완료 919통행의 첫 실적 보고입니다. 도착 운임과 마감 자금을 구분해 읽습니다." : reason;
+  return {
+    body: `${summary(report ? "마감일 4 · 확정" : error ? "자료 오류" : "보고 대기",
+        state.scene === "operations" ? "사업 P-A · 공공입찰 B01-R1" : "도시 C01 · 영업 전", title,
+        report ? "마감일 4의 실적과 게임일 5 현재 누계를 따로 확인합니다. 단위는 게임 통화입니다." : reason)}
+      ${atClose}
+      <div class="report-heading">
+      <label class="sr-only" for="report-day">마감 보고일</label><select id="report-day" ${focusKey("report-day")} ${error || empty ? "disabled" : ""}>
+      <option value="" ${report ? "" : "selected"}>보고일 선택</option><option value="4" ${report ? "selected" : ""}>마감일 4</option></select>
+      ${action("first-report", "첫 실적 보고 보기", {
+      disabled: error || empty, description: "query-reason",
+      })}</div><section class="brief-proof"><h2>판단 근거</h2><p class="sub">${proof}</p>
+      <div class="report-periods${report ? " has-closed-report" : ""}">
+        ${report ? disclosure("fixed", "마감 보고 원값 · 자금·운영·식별자", fixed) : ""}
+        ${disclosure("current", `현재 미마감 · 게임일 ${scene.day} 운임 ${format(todayFares)} · 총현금 ${format(scene.cash)}`, current)}
+      </div></section>
+      ${longAmount()}
+      ${state.financeNotice ? `<p class="sub">${state.financeNotice}</p>` : ""}`,
+    footer: `<p class="next-context" id="query-reason"><b>다음 업무</b> ${report
+      ? "첫 실적 보고로 공고를 조회할 수 있습니다. 조회는 응찰·계약을 생성하지 않습니다." : reason}</p>
+      ${action("query", "공고 조회", { primary: true, disabled: !report, description: "query-reason" })}
+      ${action("refresh", "자료 다시 확인")}`,
+  };
+}
+
+function detailsState(parent) {
+  return Object.fromEntries([...parent.querySelectorAll("details[data-detail]")].map(box => [box.dataset.detail, box.open]));
+}
+
+function restoreDetails(parent, saved) {
+  parent.querySelectorAll("details[data-detail]").forEach(box => {
+    if (Object.hasOwn(saved, box.dataset.detail)) box.open = saved[box.dataset.detail];
+  });
+}
+
+const popupContent = { plan: renderPlan, jobs: renderJobs, company: renderCompany, assets: renderCompany, finance: renderFinance };
+
+function renderPopup(id) {
+  const [label, title] = popupTitles[id];
+  const content = popupContent[id](id);
+  const transparency = popupTransparency.get(id) ?? 0;
+  return `<section class="popup" id="popup-${id}" data-popup="${id}" aria-labelledby="popup-title-${id}"
+    data-translucent="${transparency > 0}" style="--popup-surface-opacity: ${100 - transparency}%">
+    <div class="popup-title" data-popup-gesture="move" title="제목 표시줄을 끌어 창 이동">
+      <div><label class="popup-transparency" for="popup-transparency-${id}">
+        <span>투명도</span><input id="popup-transparency-${id}" type="range" min="0" max="${maxTransparency}" step="5"
+          value="${transparency}" title="창 배경 투명도 조절" aria-valuetext="${transparency}% 투명" ${focusKey("popup-transparency")}>
+        <span aria-hidden="true" data-transparency-value>${transparency}%</span></label>
+        <small>${label}</small><h1 id="popup-title-${id}" tabindex="-1" ${focusKey("popup-title")}>${title}</h1></div>
+      <div class="popup-title-actions">
+        <select class="popup-layout-control" aria-label="창 배치와 크기" ${focusKey("popup-layout")}>
+          <option value="" selected>창 배치</option><option value="left">왼쪽 배치</option><option value="right">오른쪽 배치</option>
+          <option value="compact">좁게 보기</option><option value="wide">넓게 보기</option><option value="reset">기본 배치</option>
+        </select>
+        <button type="button" data-action="close" ${focusKey("popup-close")} aria-label="팝업 닫기">×</button>
+      </div></div>
+    <div class="popup-body">${content.body}</div>
+    <div class="popup-footer">${content.footer}</div>
+    <span class="popup-grip" data-popup-gesture="resize-left" title="왼쪽 모서리를 끌어 창 크기 조절" aria-hidden="true"></span>
+    <span class="popup-grip" data-popup-gesture="resize-right" title="오른쪽 모서리를 끌어 창 크기 조절" aria-hidden="true"></span>
+    </section>`;
+}
+
+function popupBounds(panel) {
+  const scene = panel.closest(".scene");
+  const origin = scene.getBoundingClientRect();
+  return {
+    x: popupInset, y: popupInset,
+    right: origin.width - popupInset,
+    bottom: origin.height - popupInset,
+    origin,
+  };
+}
+
+function fitPopup(panel, placement = popupPlacements.get(panel.dataset.popup) ?? {}) {
+  const { x, y, right, bottom, origin } = popupBounds(panel);
+  const slot = openPanels.get(panel.dataset.popup).slot;
+  const defaults = popupSlots[slot];
+  panel.style.maxWidth = `${right - x}px`;
+  panel.style.maxHeight = `${bottom - y}px`;
+  panel.style.width = placement.width == null ? "" : `${placement.width}px`;
+  panel.style.height = placement.height == null ? "" : `${placement.height}px`;
+  const { width, height } = panel.getBoundingClientRect();
+  const anchor = slot === 0 && panel.dataset.popup === "assets" ? preview.querySelector(".asset-help").getBoundingClientRect() : null;
+  let left = placement.left ?? (anchor ? anchor.right - origin.left - width : right - width);
+  const side = placement.side ?? (placement.left == null && !anchor ? defaults.side : "");
+  if (side === "left") left = x;
+  if (side === "right") left = right - width;
+  if (side === "center") left = (x + right - width) / 2;
+  left = Math.max(x, Math.min(left, right - width));
+  const top = Math.max(y, Math.min(placement.top ?? defaults.top, bottom - height));
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+}
+
+function updateMapTabStops() {
+  const panels = [...preview.querySelectorAll(".popup")];
+  preview.querySelectorAll("[data-map-node]").forEach(node => {
+    const stationX = parseFloat(node.style.left);
+    const stationY = parseFloat(node.style.top);
+    const covered = panels.some(panel => stationX >= panel.offsetLeft && stationX <= panel.offsetLeft + panel.offsetWidth
+      && stationY >= panel.offsetTop && stationY <= panel.offsetTop + panel.offsetHeight);
+    node.tabIndex = covered ? -1 : 0;
+  });
+}
+
+function updatePopupLayers() {
+  [...openPanels.keys()].forEach((id, index) => {
+    const panel = document.getElementById(`popup-${id}`);
+    if (panel) panel.style.zIndex = index + 2;
+  });
+}
+
+function raisePopup(id) {
+  if ([...openPanels.keys()].at(-1) === id) return;
+  const panel = openPanels.get(id);
+  openPanels.delete(id);
+  openPanels.set(id, panel);
+  updatePopupLayers();
+}
+
+function updatePopupPreset(panel, preset) {
+  const id = panel.dataset.popup;
+  const placement = { ...popupPlacements.get(id) };
+  if (preset === "reset") {
+    popupPlacements.delete(id);
+  } else {
+    if (preset === "left" || preset === "right") {
+      delete placement.left;
+      placement.side = preset;
+    } else {
+      placement.width = preset === "compact" ? 354 : 720;
+    }
+    popupPlacements.set(id, placement);
+  }
+  fitPopup(panel);
+  updateMapTabStops();
+}
+
+preview.addEventListener("pointerdown", event => {
+  const panel = event.target.closest(".popup");
+  if (!panel || !event.isPrimary || event.button !== 0) return;
+  raisePopup(panel.dataset.popup);
+  const handle = event.target.closest("[data-popup-gesture]");
+  if (!handle || popupGesture || event.target.closest("button, select, label")) return;
+  const { origin } = popupBounds(panel);
+  const { left, top, width, height } = panel.getBoundingClientRect();
+  popupGesture = {
+    handle, panel, pointerId: event.pointerId, mode: handle.dataset.popupGesture,
+    startX: event.clientX, startY: event.clientY, left: left - origin.left, top: top - origin.top,
+    width, height, placement: { ...popupPlacements.get(panel.dataset.popup) }, next: null,
+  };
+  handle.setPointerCapture(event.pointerId);
+  panel.dataset.interacting = handle.dataset.popupGesture;
+  event.preventDefault();
+});
+
+preview.addEventListener("pointermove", event => {
+  if (event.pointerId !== popupGesture?.pointerId) return;
+  const { panel, startX, startY, left, top, width, height, mode, placement } = popupGesture;
+  const dx = event.clientX - startX;
+  const dy = event.clientY - startY;
+  const { right, bottom } = popupBounds(panel);
+  const next = { ...placement, left, top };
+  delete next.side;
+  if (mode === "move") {
+    next.left = Math.max(popupInset, Math.min(left + dx, right - width));
+    next.top = Math.max(popupInset, Math.min(top + dy, bottom - height));
+  } else {
+    const leftHandle = mode === "resize-left";
+    const maxWidth = leftHandle ? left + width - popupInset : right - left;
+    const maxHeight = bottom - top;
+    next.width = Math.max(Math.min(minPopupWidth, maxWidth), Math.min(width + (leftHandle ? -dx : dx), maxWidth));
+    if (leftHandle) next.left = left + width - next.width;
+    next.height = Math.max(Math.min(minPopupHeight, maxHeight), Math.min(height + dy, maxHeight));
+  }
+  popupGesture.next = next;
+  fitPopup(panel, next);
+  updateMapTabStops();
+});
+
+function finishPopupGesture(event) {
+  if (event.pointerId !== popupGesture?.pointerId) return;
+  const { handle, panel, next } = popupGesture;
+  popupGesture = null;
+  if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+  if (event.type === "pointerup" && next) popupPlacements.set(panel.dataset.popup, next);
+  delete panel.dataset.interacting;
+  fitPopup(panel);
+  updateMapTabStops();
+}
+
+["pointerup", "pointercancel", "lostpointercapture"].forEach(type => preview.addEventListener(type, finishPopupGesture));
+
+function placeFocus(focus) {
+  if (!focus) return;
+  const [scope, key] = typeof focus === "string"
+    ? [focus.startsWith("task-") ? workTools : preview, focus]
+    : [document.getElementById(`popup-${focus.popup}`), focus.key];
+  const target = scope?.querySelector(`[data-focus="${key}"]`);
+  const fallback = scope?.querySelector('[data-focus="popup-title"]') ?? preview.querySelector('[data-focus="map"]');
+  (target && !target.disabled && !target.matches('[data-map-node][tabindex="-1"]') ? target : fallback)?.focus({ preventScroll: true });
+}
+
+function render({ keep = true, focus } = {}) {
+  popupGesture = null;
+  const active = document.activeElement;
+  const activePanel = active?.closest(".popup");
+  const key = keep && preview.contains(active) ? active.dataset.focus : null;
+  const previousFocus = focus ?? (key && activePanel ? panelFocus(activePanel.dataset.popup, key) : key);
+  const previous = new Map();
+  if (keep) preview.querySelectorAll(".popup").forEach(panel => {
+    const body = panel.querySelector(".popup-body");
+    previous.set(panel.dataset.popup, { scroll: body.scrollTop, details: detailsState(body) });
+  });
+  const popups = [...openPanels.keys()].map(renderPopup).join("");
+  preview.innerHTML = `${hud()}<div class="scene">${mapMarkup()}${popups}</div>`;
+  syncWorkTools();
+  scenarioControl.value = state.scene === "operations" && state.scenario === "normal" ? "operations" : state.scenario;
+  paintMap();
+  preview.querySelectorAll(".popup").forEach(panel => {
+    const saved = previous.get(panel.dataset.popup);
+    const body = panel.querySelector(".popup-body");
+    if (saved) restoreDetails(body, saved.details);
+    fitPopup(panel);
+    if (saved) body.scrollTop = saved.scroll;
+  });
+  updatePopupLayers();
+  updateMapTabStops();
+  placeFocus(previousFocus);
+}
+
+function registerPopup(id, opener) {
+  const used = new Set([...openPanels.values()].map(panel => panel.slot));
+  const slot = popupSlots.findIndex((_, index) => !used.has(index));
+  openPanels.set(id, { slot, opener });
+}
+
+function openPopup(id, opener = popupLauncher(id)) {
+  if (openPanels.has(id)) {
+    raisePopup(id);
+    placeFocus(panelFocus(id));
+    return;
+  }
+  registerPopup(id, opener);
+  render({ focus: panelFocus(id) });
+}
+
+function closePopup(id, focus = openPanels.get(id).opener) {
+  openPanels.delete(id);
+  openPanels.forEach(panel => {
+    if (panel.returnTo?.popup === id) delete panel.returnTo;
+  });
+  render({ focus });
+}
+
+function followToJobs(from) {
+  const alreadyOpen = openPanels.has("jobs");
+  if (!alreadyOpen) registerPopup("jobs", from);
+  const jobs = openPanels.get("jobs");
+  jobs.returnTo = { ...from, closeOnBack: jobs.returnTo?.closeOnBack ?? !alreadyOpen };
+  raisePopup("jobs");
+  render({ focus: panelFocus("jobs") });
+}
+
+function returnFromJobs() {
+  const jobs = openPanels.get("jobs");
+  const source = jobs.returnTo;
+  if (!source || source.closeOnBack) {
+    closePopup("jobs", source ?? jobs.opener);
+    return;
+  }
+  delete jobs.returnTo;
+  render({ focus: source });
+}
+
+function stationSelect(id, key) {
+  if (!stationById.has(id)) return;
+  state.station = id;
+  state.planNotice = "";
+  if (!openPanels.has("plan")) registerPopup("plan", key);
+  raisePopup("plan");
+  render({ focus: panelFocus("plan", key.startsWith("list-") ? key : "popup-title") });
+  const station = stationById.get(id);
+  live.textContent = `${station.name}, ${station.id}, ${station.ward} 동. 계획 변경 없음.`;
+}
+
+preview.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.hasAttribute("data-time-toggle") || button.dataset.rate) {
+    advanceClock();
+    if (button.dataset.rate) playback.rate = Number(button.dataset.rate);
+    else playback.running = !playback.running;
+    render({ focus: button.dataset.focus });
+    return;
+  }
+  if (button.dataset.station) {
+    stationSelect(button.dataset.station, button.dataset.focus);
+    return;
+  }
+  const selected = button.dataset.action;
+  const popup = button.closest(".popup")?.dataset.popup;
+  switch (selected) {
+    case "asset-details":
+      if (openPanels.has("assets")) closePopup("assets");
+      else openPopup("assets");
+      break;
+    case "close": closePopup(popup); break;
+    case "back": returnFromJobs(); break;
+    case "edit":
+      state.editing = !state.editing;
+      render();
+      if (state.editing) preview.querySelector('[data-detail="stations"]').open = true;
+      break;
+    case "add": case "remove": case "up": case "down":
+      if (state.editing && state.scenario !== "locked" && routeOperation(selected)) render();
+      break;
+    case "next-plan": if (!routeIssue(state.route)) followToJobs(panelFocus("plan", selected)); break;
+    case "query": if (state.reportVisible && !["empty", "error"].includes(state.scenario)) followToJobs(panelFocus("finance", selected)); break;
+    case "first-report":
+      state.reportVisible = true;
+      state.financeNotice = "마감일 4 첫 실적 보고를 표시했습니다.";
+      render();
+      break;
+    case "refresh":
+      state.financeNotice = state.scenario === "error" ? "예시 상태에서는 보고 자료 오류가 유지됩니다."
+        : "표시 자료를 다시 확인했습니다.";
+      render();
+      break;
+    case "company-finance": openPopup("finance", panelFocus("company", selected)); break;
+  }
+});
+
+preview.addEventListener("focusin", event => {
+  const panel = event.target.closest(".popup");
+  if (panel) raisePopup(panel.dataset.popup);
+});
+
+preview.addEventListener("input", event => {
+  const slider = event.target;
+  if (slider.type !== "range") return;
+  const panel = slider.closest(".popup");
+  const value = Number(slider.value);
+  popupTransparency.set(panel.dataset.popup, value);
+  panel.style.setProperty("--popup-surface-opacity", `${100 - value}%`);
+  panel.dataset.translucent = String(value > 0);
+  slider.setAttribute("aria-valuetext", `${value}% 투명`);
+  panel.querySelector("[data-transparency-value]").textContent = `${value}%`;
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && openPanels.size && !event.defaultPrevented && event.target.tagName !== "SELECT") {
+    event.preventDefault();
+    closePopup([...openPanels.keys()].at(-1));
+  }
+});
+workTools.innerHTML = taskItems.map(([id, symbol, label]) => `<button type="button" data-task="${id}"
+  ${focusKey(`task-${id}`)} aria-label="${label}">${icon(symbol)}<span class="work-tooltip" aria-hidden="true">${label}</span></button>`).join("");
+workTools.addEventListener("click", event => {
+  const button = event.target.closest("button[data-task]");
+  if (!button) return;
+  const id = button.dataset.task;
+  if (openPanels.has(id)) closePopup(id, button.dataset.focus);
+  else openPopup(id);
+});
+preview.addEventListener("change", event => {
+  if (event.target.matches(".popup-layout-control")) {
+    const { value } = event.target;
+    updatePopupPreset(event.target.closest(".popup"), value);
+    live.textContent = `${event.target.selectedOptions[0].textContent} 적용`;
+    event.target.value = "";
+  }
+  if (event.target.id === "report-day") {
+    state.reportVisible = event.target.value === "4";
+    render();
+  }
+});
+scenarioControl.addEventListener("change", () => {
+  const selected = scenarioControl.value;
+  if (selected === "normal" || selected === "operations") {
+    state.scene = selected === "operations" ? "operations" : "planning";
+    state.reportVisible = state.scene === "operations";
+    resetClock();
+  }
+  state.scenario = selected === "operations" ? "normal" : selected;
+  state.planNotice = "";
+  state.financeNotice = "";
+  if (state.scenario === "locked") state.editing = false;
+  render();
+});
+document.querySelector("#reset").addEventListener("click", () => {
+  Object.assign(state, { scenario: "normal", station: "S12", route: [...initialRoute], revision: 6,
+    editing: false, planNotice: "", financeNotice: "", reportVisible: false });
+  openPanels.forEach(panel => delete panel.returnTo);
+  popupPlacements.clear();
+  popupTransparency.clear();
+  resetClock();
+  render({ keep: false });
+});
+
+function pointMap(width, height) {
+  const narrow = width <= 690;
+  const left = narrow ? 43 : 73;
+  const right = width - (narrow ? 47 : 76);
+  const top = narrow ? 62 : 105;
+  const bottom = narrow ? 255 : Math.max(top + 160, height - 108);
+  const shift = [11, -8, 9, -8, -12, 8, -6, 10, 4, -14, 9, 0];
+  return new Map(stations.map((station, i) => [
+    station.id,
+    { x: left + (right - left) * station.x / 3, y: top + (bottom - top) * station.y / 2 + shift[i] },
+  ]));
+}
+
+function stroke(ctx, points) {
+  ctx.beginPath();
+  points.forEach(({ x, y }, i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.stroke();
+}
+
+function cartography(ctx, width, height, palette) {
+  ctx.strokeStyle = "#aebbab48";
+  ctx.lineWidth = 1;
+  for (let j = 0; j < 3; j += 1) {
+    const dir = j % 2 ? 1 : -1;
+    for (let i = -5; i < 36; i += 1) {
+      const x = i * (j % 2 ? 74 : 52);
+      const shift = (i % 4) * 9 + j * 5;
+      stroke(ctx, [{ x, y: -30 }, { x: x + dir * (110 + shift), y: height * .45 },
+        { x: x + dir * (200 + shift), y: height + 30 }]);
+    }
+  }
+  const districts = [
+    ["#e0e8dec5", [.03,.18,.22,.11,.31,.23,.25,.42,.11,.42]],
+    ["#ebe7dacb", [.4,.04,.74,.06,.9,.2,.7,.31,.39,.25]],
+    ["#e6e9dfca", [.01,.51,.28,.47,.44,.67,.33,.92,.09,.97]],
+    ["#dae4e1cc", [.55,.43,.8,.3,1,.48,1,.92,.71,.88,.61,.73]],
+  ];
+  districts.forEach(([color, coordinates]) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < coordinates.length; i += 2) {
+      const x = coordinates[i] * width;
+      const y = coordinates[i + 1] * height;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = palette.grid;
+    ctx.stroke();
+  });
+}
+
+function paintMap() {
+  const canvas = preview.querySelector("#map-art");
+  if (!canvas) return;
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  const palette = mapPalette;
+  ctx.fillStyle = palette.background;
+  ctx.fillRect(0, 0, width, height);
+  cartography(ctx, width, height, palette);
+  const points = pointMap(width, height);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = palette.connection;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 6]);
+  links.forEach(([a, b]) => stroke(ctx, [points.get(a), points.get(b)]));
+  ctx.setLineDash([]);
+  ctx.strokeStyle = palette.route;
+  ctx.lineWidth = 7;
+  const route = visibleRoute();
+  route.slice(1).forEach((id, i) => {
+    const prior = route[i];
+    if (!connected(prior, id)) ctx.setLineDash([8, 6]);
+    else ctx.setLineDash([]);
+    stroke(ctx, [points.get(prior), points.get(id)]);
+  });
+  ctx.setLineDash([]);
+  ctx.fillStyle = palette.labels;
+  ctx.font = "700 11px Consolas, monospace";
+  [["G01", "S01"], ["G02", "S03"], ["G03", "S05"], ["G04", "S07"]].forEach(([district, id]) => {
+    const { x, y } = points.get(id);
+    ctx.fillText(district, x - 15, y - 32);
+  });
+  preview.querySelectorAll("[data-map-node]").forEach(button => {
+    const point = points.get(button.dataset.mapNode);
+    button.style.left = `${point.x}px`;
+    button.style.top = `${point.y}px`;
+  });
+}
+
+new ResizeObserver(() => {
+  paintMap();
+  preview.querySelectorAll(".popup").forEach(panel => {
+    fitPopup(panel, popupGesture?.panel === panel ? popupGesture.next ?? undefined : undefined);
+  });
+  updateMapTabStops();
+}).observe(preview);
+render({ keep: false });
+window.setInterval(() => {
+  if (!playback.running) return;
+  advanceClock();
+  refreshClockReadout();
+}, 80);
