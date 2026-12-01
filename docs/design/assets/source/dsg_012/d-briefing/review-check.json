@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "revision": "D 0.7.1",
+  "browser": "Chrome 158.0.8127.38",
+  "assertionsPassed": 22,
+  "frameCssPx": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1152,
+      663
+    ],
+    [
+      650,
+      610
+    ]
+  ],
+  "tests": [
+    "Left-aligned icon-only tools, mouse and keyboard tooltips, individual popup open and close",
+    "Business and fixed-day P07 report open together, with report query and return",
+    "Reciprocal links between D and the A/B/C comparison, and the D report link",
+    "No browser JavaScript exceptions"
+  ],
+  "gameTests": "NOT_RUN",
+  "godotLoad": "NOT_RUN",
+  "productGui": "NOT_RUN",
+  "gameBuild": "NOT_RUN",
+  "participantUsability": "NOT_RUN"
+}
