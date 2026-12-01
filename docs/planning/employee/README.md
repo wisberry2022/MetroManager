@@ -32,3 +32,18 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## EMP-03 게시 갱신 (PLN-040)
 
 [EMP-03 업무 수행 및 생산성](EMP-03_PRODUCTIVITY.md) v1.0: A~E 47개 정책, 131개 기대 사례. [결정 색인](EMP-03_DECISION_INDEX.md). 누적 139개 게임 정책, 307개 기대 사례(운영 원칙 6개 별도). Owner 정책 승인 및 공식 게시·조건부 PR squash 병합 승인 완료. EMP-00~02 PR #207/#213/#219 병합 확인. 실제 신규 PR·병합 여부는 [티켓](../tasks/PLN-040_EMPLOYEE_PRODUCTIVITY.md)·[결과](../tasks/PLN-040_RESULT.md)와 원격 이력을 확인한다. 위 과거 진행 상태는 작성 당시 이력이며 최신 상태는 본 갱신을 우선한다. EMP-04 개인 만족도 및 직원 관계는 차기 대상이며 EMP-03 게시 및 세션 지속가능성 점검 후 진행한다. 신규 제품 적용은 별도 승인.
+
+## EMP-04 게시 갱신 (PLN-042)
+
+[EMP-04 개인 만족도 및 직원 관계](EMP-04_SATISFACTION.md) v1.0: A~F 58개 정책, 199개 기대 검증 사례, [결정 색인](EMP-04_DECISION_INDEX.md). EMP-00~03의 승인 정책 139개와 기대 사례 307개, 운영 원칙 6개를 보존한다. 누적 승인 정책 197개, 기대 사례 506개(운영 원칙 별도). Owner는 EMP-04 정책 58개를 모두 B안으로 승인하고 공식 티켓/명세/색인 작성, Commit·Push, PR 생성 및 필수 CI와 정합성 확인 후 squash 병합을 승인했다.
+
+| 세부 정본 | 범위 | 정책 | 기대 사례 |
+|---|---|---:|---:|
+| [EMP-04-A](EMP-04-A_SATISFACTION_FOUNDATION.md) | 만족도 기본 구조 및 생명주기 | 9 | 24 |
+| [EMP-04-B](EMP-04-B_TREATMENT_SATISFACTION.md) | 처우 만족도 | 9 | 27 |
+| [EMP-04-C](EMP-04-C_WELFARE_AND_JOB_SATISFACTION.md) | 복지 및 직무 만족도 | 10 | 35 |
+| [EMP-04-D](EMP-04-D_TEAM_RELATIONSHIPS.md) | 팀원 만족도 및 직원 상성 | 11 | 43 |
+| [EMP-04-E](EMP-04-E_AGGREGATION_AND_DISCLOSURE.md) | 최종 집계·퇴사·정보 공개 | 10 | 36 |
+| [EMP-04-F](EMP-04-F_INTEGRATION_REVIEW.md) | 통합 정합성 | 9 | 34 |
+
+담당 AGT-PLN-0008, Generation 4, 등록부 기록은 INF-020. 기존 기준선 EMP-00~03의 PR #207/#213/#219/#231 병합 확인. 이번 실제 제출/병합 상태는 [PLN-042 티켓](../tasks/PLN-042_EMPLOYEE_SATISFACTION.md), [결과](../tasks/PLN-042_RESULT.md)와 원격 이력에서 확인한다. 다음 기획 대상은 EMP-05 고용·채용·해고·퇴직. EMP-04 게시와 세션 지속가능성 점검 이후 진행하며 실제 제품 적용은 별도 승인. 이전 진행 상태는 작성 당시 이력이다.
