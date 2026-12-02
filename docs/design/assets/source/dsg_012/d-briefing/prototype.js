@@ -29,7 +29,7 @@ const mapPalette = {
 };
 const popupTitles = {
   plan: ["S01 · 노선 계획", "계획 브리핑"],
-  jobs: ["P01 · 후보 조회", "사업 관리"],
+  jobs: ["신규 사업", "사업 관리"],
   company: ["회사 현황", "회사 정보"],
   assets: ["총 자산 상세", "회사 재정 상태"],
   finance: ["P07 · 재무·보고", "영업 브리핑"],
@@ -46,6 +46,15 @@ const minPopupWidth = 320;
 const minPopupHeight = 260;
 let popupGesture = null;
 const scenarios = ["normal", "locked", "empty", "error", "long"];
+const tenders = {
+  B01: { round: "B01-R1", project: "P-A", issuer: "C01 시청", stations: ["S01", "S02", "S03", "S04", "S08", "S12"] },
+  B02: { round: "B02-R1", project: "P-B", issuer: "정부", stations: ["S01", "S05", "S09", "S10", "S11", "S12"] },
+};
+const tenderTerms = { opens: "게임일 1 06:00 · T360", closes: "게임일 2 06:00 · T1800", fare: 100, government: 800000, duration: 2880 };
+const bidCases = {
+  normal: { label: "정상 자금 · 낙찰 예시", freeCash: 1000000, score: "86", awarded: true },
+  fraction: { label: "낮은 점수 · 탈락 예시", freeCash: 799999, score: "79.99997", awarded: false },
+};
 const taskItems = [
   ["plan", "route", "노선 계획"], ["jobs", "jobs", "사업 관리"],
   ["company", "firm", "회사 정보"], ["finance", "book", "재무·보고"],
@@ -54,13 +63,16 @@ const query = new URLSearchParams(location.search);
 const requestedPopup = query.get("screen");
 const initialPopup = Object.hasOwn(popupTitles, requestedPopup) ? requestedPopup : null;
 const initialScenario = query.get("state");
+const requestedTender = query.get("tender");
+const initialTender = initialPopup === "jobs" && Object.hasOwn(tenders, requestedTender) ? requestedTender : null;
 const popupLauncher = id => id === "assets" ? "hud-assets" : `task-${id}`;
 const openPanels = initialPopup ? new Map([[initialPopup, { slot: 0, opener: popupLauncher(initialPopup) }]]) : new Map();
+if (initialTender) Object.assign(openPanels.get("jobs"), { view: "market", tender: initialTender, selectedTender: initialTender });
 if (query.get("capture") === "game") document.body.classList.add("game-capture");
 const state = {
   scenario: scenarios.includes(initialScenario) ? initialScenario : "normal", scene: initialPopup === "finance" ? "operations" : "planning",
   station: "S12", route: [...initialRoute], revision: 6, editing: false, planNotice: "", financeNotice: "",
-  reportVisible: initialPopup === "finance",
+  reportVisible: initialPopup === "finance", bidCase: "normal", bidStep: "ready",
 };
 const playback = { minute: scenes[state.scene].minute, rate: 1, running: false, sampledAt: performance.now() };
 const preview = document.querySelector("#preview");
@@ -252,21 +264,152 @@ function renderPlan() {
 }
 
 function renderJobs() {
-  const from = openPanels.get("jobs").returnTo?.popup;
-  const isPlanning = state.scene === "planning";
-  const tenders = isPlanning ? `<div class="query-item"><div><h2>B01-R1 · P-A</h2><p class="sub">C01 시청 · 마감 T1800</p></div><span class="pill">접수 중</span></div>
-      <div class="query-item"><div><h2>B02-R1 · P-B</h2><p class="sub">정부 공고 · 마감 T1800</p></div><span class="pill">접수 중</span></div>`
-    : `<div class="query-item"><div><h2>B01-R1 · P-A</h2><p class="sub">C01 시청 · 마감 T1800 · 86 대 80</p></div><span class="pill">낙찰</span></div>
-      <div class="query-item"><div><h2>B02-R1 · P-B</h2><p class="sub">정부 공고 · 마감 T1800 · 신규 응찰 불가</p></div><span class="pill">접수 종료</span></div>`;
+  const jobs = openPanels.get("jobs");
+  if (jobs.tender) return renderTender(jobs.tender);
+  const from = jobs.returnTo?.popup;
+  if (jobs.view === "market") return renderTenderMarket(jobs.selectedTender, from);
+  if (jobs.view === "proposal") return renderProposalEntry();
   return {
-    body: `${summary("후보 조회", from === "finance" ? "P-A · 확정 마감일 4에서 조회" : "도시 C01 · 공고 및 회사 제안",
-      "다음 사업 후보", "후보별 현재 상태를 확인합니다. 응찰 자격과 계약 조건은 별도입니다.")}
-      ${tenders}
-      <div class="query-item"><div><h2>회사 제안</h2><p class="sub">별도 사업 후보를 확인할 수 있습니다.</p></div><span class="pill">조회</span></div>
-      <p class="sub">이 장면에서 조회는 응찰·심사 요청·계약·지급 효과를 만들지 않습니다.</p>`,
-    footer: from ? action("back", from === "finance" ? "재무·보고로 돌아가기" : "노선 계획으로 돌아가기", { primary: true })
-      : action("close", "지도에서 계속", { primary: true }),
+    view: "chooser",
+    body: `<section class="brief-summary"><h2>어떤 방식으로 사업을 시작할까요?</h2></section>
+      <div class="jobs-paths">
+        <button class="jobs-path" type="button" data-action="job-route-market" ${focusKey("job-route-market")}>
+          <span class="jobs-path-icon">${icon("jobs")}</span>
+          <span class="jobs-path-category">공공입찰</span>
+          <strong>National Market</strong>
+          <span class="jobs-path-description">발주기관의 공고와 조건을 확인한 뒤 참여할 입찰을 선택합니다.</span>
+          <span class="jobs-path-link">입찰 목록 보기 <span aria-hidden="true">→</span></span>
+        </button>
+        <button class="jobs-path jobs-path-proposal" type="button" data-action="job-route-proposal" ${focusKey("job-route-proposal")}>
+          <span class="jobs-path-icon">${icon("route")}</span>
+          <span class="jobs-path-category">회사 제안</span>
+          <strong>교통수요 분석</strong>
+          <span class="jobs-path-description">교통수요를 검토해 제안할 노선을 구상하고 회사 사업으로 제시합니다.</span>
+          <span class="jobs-path-link">제안 절차 보기 <span aria-hidden="true">→</span></span>
+        </button>
+      </div>`,
+    footer: from === "plan" ? action("back", "노선 계획으로 돌아가기") : action("close", "지도에서 계속"),
   };
+}
+
+function renderTenderMarket(selected, from) {
+  const rows = Object.entries(tenders).map(([id, tender]) => `<tr data-selected="${selected === id}">
+    <th scope="row"><button type="button" class="tender-row" data-action="open-tender" data-tender="${id}" ${focusKey(`tender-${id}`)}>
+      <strong>${tender.round}</strong><small>${tender.project}</small><span class="tender-row-arrow" aria-hidden="true">›</span>
+    </button></th>
+    <td>${tender.issuer}</td><td><span class="tender-deadline">T1800</span></td>
+    <td><span class="pill">${tenderStatus(tenderStage(id))}</span></td>
+  </tr>`).join("");
+  return {
+    view: "market",
+    label: "P01 · 공공입찰",
+    body: `${summary("공공입찰", from === "finance" ? "P-A · 확정 마감일 4에서 조회" : "도시 C01",
+      "National Market", "공고 번호를 선택하면 고정 조건과 응찰 상태를 볼 수 있습니다.")}
+      <table class="tender-list" aria-label="C01 공공입찰 공고">
+        <thead><tr><th scope="col">공고 · 사업</th><th scope="col">발주기관</th><th scope="col">마감</th><th scope="col">상태</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`,
+    footer: from === "finance" ? action("back", "재무·보고로 돌아가기", { primary: true }) : action("jobs-home", "사업 유형"),
+  };
+}
+
+function renderProposalEntry() {
+  return {
+    view: "proposal",
+    label: "회사 제안",
+    body: `<section class="brief-summary"><h2>교통수요 분석</h2>
+      <p>후보 노선과 교통수요를 검토한 뒤 회사 자체 제안으로 진행합니다.</p></section>
+      <ol class="proposal-steps"><li>후보 노선 검토</li><li>교통수요 예측</li><li>자체 제안 편집·심사</li></ol>
+      <p class="sub proposal-note">실제 분석·제안 편집 화면은 후속 목업입니다.</p>`,
+    footer: action("jobs-home", "사업 유형"),
+  };
+}
+
+function tenderStage(id) {
+  if (state.scene === "operations") return id === "B01" ? "archive" : "closed";
+  if (id !== "B01") return "read";
+  if (state.bidStep === "decided") return bidCases[state.bidCase].awarded ? "won" : "lost";
+  return state.bidStep;
+}
+
+function tenderStatus(stage) {
+  return {
+    ready: "접수 중", read: "접수 중", pending: "처리 대기", accepted: "접수 완료",
+    won: "낙찰", lost: "탈락", archive: "낙찰", closed: "접수 종료",
+  }[stage];
+}
+
+const tenderGuidance = {
+  ready: ["응찰할 수 있습니다", "관할·공기·진행 중인 사업 조건을 충족합니다. 요청을 보내면 T361에 처리됩니다."],
+  pending: ["응찰 요청을 보냈습니다", "T360에 요청했습니다. T361의 접수 결과를 확인하세요."],
+  accepted: ["응찰이 접수됐습니다", "T361에 접수됐습니다. 낙찰 여부는 마감 시점 T1800에 결정됩니다."],
+  won: ["공공입찰에 낙찰됐습니다", "T1800 마감 판정이 확정됐습니다. 사업 계약과 정부 지급을 각각 확인하세요."],
+  lost: ["공공입찰에서 탈락했습니다", "마감 당시 점수가 경쟁자보다 낮았습니다. 이 회차의 접수가 종료됐습니다."],
+  archive: ["지난 공고의 결과를 확인합니다", "운영 중인 P-A의 낙찰 기록입니다. 이 회차는 접수가 종료됐습니다."],
+  read: ["공고 조건을 확인하세요", "이 비교 장면에서는 B02의 조건을 읽을 수 있습니다. 응찰 예시는 B01에서 확인하세요."],
+  closed: ["응찰 접수가 종료됐습니다", "T1800 이후 이 회차에는 신규 응찰을 할 수 없습니다."],
+};
+
+function renderTender(id) {
+  const tender = tenders[id];
+  const stage = tenderStage(id);
+  const example = bidCases[state.bidCase];
+  const [title, description] = tenderGuidance[stage];
+  const demo = id === "B01" && stage !== "archive";
+  const decided = stage === "won" || stage === "lost";
+  const hadRequest = stage === "pending" || stage === "accepted" || decided;
+  const receipt = stage === "pending" ? "요청 T360 · 처리 예정 T361"
+    : hadRequest ? "요청 T360 · 유효 접수 T361" : "표시할 접수 이력 없음";
+  const bidReason = tenderBidReason(stage);
+  const next = stage === "pending" ? action("confirm-bid-example", "접수 결과 보기", { primary: true })
+    : stage === "accepted" ? action("close-bid-example", "마감 판정 보기", { primary: true }) : "";
+  const exampleChooser = demo ? `<div class="tender-example"><label for="bid-example">응찰 예시</label>
+    <select id="bid-example" ${focusKey("bid-example")}>${Object.entries(bidCases).map(([key, value]) =>
+      `<option value="${key}" ${key === state.bidCase ? "selected" : ""}>${value.label}</option>`).join("")}</select>
+    <small>예시 시작 T360 · 자유현금 ${format(example.freeCash)}</small></div>` : "";
+  const decision = decided ? `<section class="tender-result" data-outcome="${stage}">
+    <h3>마감 판정 · T1800</h3>
+    <dl class="tender-scores"><div><dt>우리 점수</dt><dd>${example.score}</dd></div><div><dt>경쟁자 점수</dt><dd>80</dd></div></dl>
+    <p class="sub">마감 당시 자유현금 ${format(example.freeCash)} · 게임 통화</p>
+    </section>` : stage === "archive" ? `<section class="tender-result" data-outcome="won"><h3>마감 결과 · 낙찰</h3>
+      <p>공개점수 86 대 80</p></section>` : "";
+  const contract = decided ? `<section class="ledger tender-contract"><h3>사업 계약과 정부 지급</h3>
+    ${ledgerRows(stage === "won" ? [["사업 계약", "B01-R1-BUSINESS · T1800 효력"],
+      ["정부 지급", "800,000 · T1800"], ["자금 귀속", "P-A 사업 제한금"]]
+      : [["사업 계약", "미체결"], ["정부 지급", "0"], ["공사 단계", "진입 조건 미충족"]])}
+    </section>` : "";
+  return {
+    view: "detail",
+    label: "P02 · 공고 상세",
+    body: `${summary(tenderStatus(stage), `${tender.round} · ${tender.project} · ${tender.issuer}`, title, description)}
+      ${exampleChooser}
+      ${decision}${contract}
+      <section class="tender-terms"><h3>공고의 고정 조건</h3>
+      ${ledgerRows([["접수 시작", tenderTerms.opens], ["접수 마감", tenderTerms.closes],
+        ["운임 · 게임 통화", tenderTerms.fare], ["정부 사업비 · 게임 통화", tenderTerms.government],
+        ["공기", `${format(tenderTerms.duration)}게임분 · 착공 효력부터`]])}</section>
+      ${demo ? `<section class="tender-record"><h3>응찰 기록</h3><p>${receipt}</p></section>` : ""}
+      ${disclosure("tender-route", "공고 노선 · 6개 역", `<ol class="route-list">${tender.stations.map((station, index) =>
+        `<li><span>${index + 1}</span><span>${stationById.get(station).name}</span></li>`).join("")}</ol>`)}
+      ${disclosure("tender-rules", "공개 평가 기준", '<p class="sub">마감 시점의 이행능력 70%와 재무점수 30%를 합산합니다. 경쟁자 공개점수는 80점이며 동점이면 경쟁자가 우선합니다.</p>')}`,
+    footer: `<p class="next-context" id="tender-bid-reason">${bidReason}</p>
+      ${action("tender-list", "공고 목록")}
+      ${action("request-bid-example", "응찰 요청", { primary: stage === "ready", disabled: stage !== "ready", description: "tender-bid-reason" })}
+      ${next}`,
+  };
+}
+
+function tenderBidReason(stage) {
+  return {
+    ready: "응찰 예시 · 요청과 접수는 별도 단계입니다.",
+    pending: "중복 요청할 수 없습니다. 접수 결과를 먼저 확인하세요.",
+    accepted: "이미 접수된 회차입니다. 마감 판정을 확인할 수 있습니다.",
+    won: "접수 종료 · 다음 업무는 공사·검증입니다. 공사 화면은 후속 목업입니다.",
+    lost: "접수 종료 · 신규 응찰이 불가합니다. 목록에서 다른 공고를 확인할 수 있습니다.",
+    archive: "접수 종료 · 보고에서 찾아온 공고는 읽기 전용입니다.",
+    read: "공고 열람 예시 · B02의 응찰 조작은 이 목업에서 제공되지 않습니다.",
+    closed: "접수 종료 · 이 회차의 신규 응찰이 불가합니다.",
+  }[stage];
 }
 
 const reportRows = [
@@ -374,14 +517,14 @@ function renderPopup(id) {
   const [label, title] = popupTitles[id];
   const content = popupContent[id](id);
   const transparency = popupTransparency.get(id) ?? 0;
-  return `<section class="popup" id="popup-${id}" data-popup="${id}" aria-labelledby="popup-title-${id}"
+  return `<section class="popup" id="popup-${id}" data-popup="${id}"${content.view ? ` data-jobs-view="${content.view}"` : ""} aria-labelledby="popup-title-${id}"
     data-translucent="${transparency > 0}" style="--popup-surface-opacity: ${100 - transparency}%">
     <div class="popup-title" data-popup-gesture="move" title="제목 표시줄을 끌어 창 이동">
       <div><label class="popup-transparency" for="popup-transparency-${id}">
         <span>투명도</span><input id="popup-transparency-${id}" type="range" min="0" max="${maxTransparency}" step="5"
           value="${transparency}" title="창 배경 투명도 조절" aria-valuetext="${transparency}% 투명" ${focusKey("popup-transparency")}>
         <span aria-hidden="true" data-transparency-value>${transparency}%</span></label>
-        <small>${label}</small><h1 id="popup-title-${id}" tabindex="-1" ${focusKey("popup-title")}>${title}</h1></div>
+        <small>${content.label ?? label}</small><h1 id="popup-title-${id}" tabindex="-1" ${focusKey("popup-title")}>${title}</h1></div>
       <div class="popup-title-actions">
         <select class="popup-layout-control" aria-label="창 배치와 크기" ${focusKey("popup-layout")}>
           <option value="" selected>창 배치</option><option value="left">왼쪽 배치</option><option value="right">오른쪽 배치</option>
@@ -594,8 +737,15 @@ function followToJobs(from) {
   if (!alreadyOpen) registerPopup("jobs", from);
   const jobs = openPanels.get("jobs");
   jobs.returnTo = { ...from, closeOnBack: jobs.returnTo?.closeOnBack ?? !alreadyOpen };
+  const previousView = jobs.view;
+  const returningToList = Boolean(jobs.tender);
+  delete jobs.tender;
+  jobs.view = from.popup === "finance" ? "market" : "chooser";
   raisePopup("jobs");
   render({ focus: panelFocus("jobs") });
+  if (returningToList || previousView !== jobs.view) {
+    preview.querySelector("#popup-jobs .popup-body").scrollTop = jobs.view === "market" ? jobs.listScroll ?? 0 : 0;
+  }
 }
 
 function returnFromJobs() {
@@ -607,6 +757,46 @@ function returnFromJobs() {
   }
   delete jobs.returnTo;
   render({ focus: source });
+}
+
+function showJobsPath(view) {
+  const jobs = openPanels.get("jobs");
+  const previousView = jobs.view;
+  jobs.view = view;
+  const focus = view === "chooser" ? `job-route-${previousView}` : "popup-title";
+  render({ focus: panelFocus("jobs", focus) });
+  preview.querySelector("#popup-jobs .popup-body").scrollTop = view === "market" ? jobs.listScroll ?? 0 : 0;
+}
+
+function openTender(id) {
+  if (!Object.hasOwn(tenders, id)) return;
+  const jobs = openPanels.get("jobs");
+  jobs.listScroll = preview.querySelector("#popup-jobs .popup-body").scrollTop;
+  jobs.tender = jobs.selectedTender = id;
+  render({ focus: panelFocus("jobs") });
+  preview.querySelector("#popup-jobs .popup-body").scrollTop = 0;
+}
+
+function showTenderList() {
+  const jobs = openPanels.get("jobs");
+  delete jobs.tender;
+  render({ focus: panelFocus("jobs", `tender-${jobs.selectedTender}`) });
+  preview.querySelector("#popup-jobs .popup-body").scrollTop = jobs.listScroll ?? 0;
+}
+
+const bidExampleActions = {
+  "request-bid-example": { from: "ready", to: "pending", focus: "confirm-bid-example" },
+  "confirm-bid-example": { from: "pending", to: "accepted", focus: "close-bid-example" },
+  "close-bid-example": { from: "accepted", to: "decided", focus: "popup-title" },
+};
+
+function advanceBidExample(action) {
+  const { from, to, focus } = bidExampleActions[action];
+  if (openPanels.get("jobs")?.tender !== "B01" || state.scene !== "planning" || state.bidStep !== from) return;
+  state.bidStep = to;
+  render({ focus: panelFocus("jobs", focus) });
+  preview.querySelector("#popup-jobs .popup-body").scrollTop = 0;
+  live.textContent = tenderGuidance[tenderStage("B01")][0];
 }
 
 function stationSelect(id, key) {
@@ -643,6 +833,14 @@ preview.addEventListener("click", event => {
       break;
     case "close": closePopup(popup); break;
     case "back": returnFromJobs(); break;
+    case "job-route-market": showJobsPath("market"); break;
+    case "job-route-proposal": showJobsPath("proposal"); break;
+    case "jobs-home": showJobsPath("chooser"); break;
+    case "open-tender": openTender(button.dataset.tender); break;
+    case "tender-list": showTenderList(); break;
+    case "request-bid-example": case "confirm-bid-example": case "close-bid-example":
+      advanceBidExample(selected);
+      break;
     case "edit":
       state.editing = !state.editing;
       render();
@@ -710,12 +908,19 @@ preview.addEventListener("change", event => {
     state.reportVisible = event.target.value === "4";
     render();
   }
+  if (event.target.id === "bid-example" && Object.hasOwn(bidCases, event.target.value)) {
+    state.bidCase = event.target.value;
+    state.bidStep = "ready";
+    render({ focus: panelFocus("jobs", "bid-example") });
+  }
 });
 scenarioControl.addEventListener("change", () => {
   const selected = scenarioControl.value;
   if (selected === "normal" || selected === "operations") {
     state.scene = selected === "operations" ? "operations" : "planning";
     state.reportVisible = state.scene === "operations";
+    state.bidCase = "normal";
+    state.bidStep = "ready";
     resetClock();
   }
   state.scenario = selected === "operations" ? "normal" : selected;
@@ -726,7 +931,7 @@ scenarioControl.addEventListener("change", () => {
 });
 document.querySelector("#reset").addEventListener("click", () => {
   Object.assign(state, { scenario: "normal", station: "S12", route: [...initialRoute], revision: 6,
-    editing: false, planNotice: "", financeNotice: "", reportVisible: false });
+    editing: false, planNotice: "", financeNotice: "", reportVisible: false, bidCase: "normal", bidStep: "ready" });
   openPanels.forEach(panel => delete panel.returnTo);
   popupPlacements.clear();
   popupTransparency.clear();

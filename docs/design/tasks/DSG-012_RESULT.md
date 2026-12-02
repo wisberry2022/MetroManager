@@ -4,7 +4,7 @@ Design Track A / AGT-DSG-0005 · 2026-11-29 제작 · 2026-11-30 KST 공개 제�
 
 [클릭 가능한 비교 목업](../assets/source/dsg_012/index.html) · [브라우저 검증 결과](../assets/source/dsg_012/review-check.json) · [PM-027 부서 요청서 §2](https://github.com/wisberry2022/MetroManager/blob/5929e2e184b8a7b52f7c51d7d67ec2668f042abc/docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md#2-design--agt-dsg-0005)
 
-후속 D안 v0.7.1의 목업과 검증은 [D안 경영 브리핑](DSG-012_D_BRIEFING.md)에 연결합니다.
+후속 D안 v0.9.1의 목업과 검증은 [D안 경영 브리핑](DSG-012_D_BRIEFING.md)에 연결합니다.
 
 Owner가 지정한 지도와 작업 상태줄을 세 안에 공통 적용했다. 지도는 플레이 공간으로 남고, 노선 계획·사업 관리·회사 정보·재무 보고는 작업 상태줄의 아이콘에서 떠오르는 패널로 연다. 역을 지도에서 선택해도 같은 역 읽기 패널에 도달한다. 첨부 첫 화면에서는 지도가 정보의 중심인 점, 둘째에서는 노선과 역이 연결 관계를 빠르게 보여 주는 점을 참고했다. 시안의 배경·아이콘·톤과 화면 배치는 MetroManager의 장면에 맞춰 새로 제작했다.
 
