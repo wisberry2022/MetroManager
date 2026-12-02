@@ -55,6 +55,32 @@ const bidCases = {
   normal: { label: "정상 자금 · 낙찰 예시", freeCash: 1000000, score: "86", awarded: true },
   fraction: { label: "낮은 점수 · 탈락 예시", freeCash: 799999, score: "79.99997", awarded: false },
 };
+// Recorded VP-01 P-A prediction for the exact six-station plan, from 06:00 to 24:00.
+const proposalSample = { route: operatingRoute, boarded: 4860, completed: 4852, fare: 485200, operating: 108000,
+  cost: 600000, duration: 2880, permission: 800000 };
+const proposalPages = ["analysis", "submission", "review"];
+const proposalReviewSteps = {
+  cityRequested: { status: "접수 대기", title: "시청 심사를 요청했습니다", reason: "요청이 접수되면 심사 중으로 바뀝니다.",
+    label: "시청 접수 보기", next: "cityReview" },
+  cityReview: { status: "시청 심사 중", title: "시청에서 사업성을 검토합니다", reason: "접수한 계획과 예측을 기준으로 심사하며 초안 편집이 잠깁니다.",
+    label: "시청 판정 보기", next: "cityApproved" },
+  cityApproved: { status: "시청 승인", title: "국토교통부 심사를 요청할 수 있습니다", reason: "예상 하루 운임이 운영비 이상이어서 시청 심사를 통과했습니다.",
+    label: "정부 심사 요청", next: "governmentRequested" },
+  governmentRequested: { status: "접수 대기", title: "국토교통부 심사를 요청했습니다", reason: "최종 허가를 받을 계획 사본을 접수 단계에서 확인합니다.",
+    label: "정부 접수 보기", next: "governmentReview" },
+  governmentReview: { status: "정부 심사 중", title: "국토교통부에서 최종 심사 중입니다", reason: "접수한 계획을 심사하는 동안 편집이 잠깁니다.",
+    label: "정부 판정 보기", next: "permitted" },
+  permitted: { status: "정부 적합", title: "최종 허가를 받았습니다", reason: "정부 허가액이 정해졌습니다. 사업계약이 효력을 얻기 전에는 지급되지 않습니다.",
+    label: "사업계약 요청", next: "contractRequested" },
+  contractRequested: { status: "계약 처리 대기", title: "사업계약을 요청했습니다", reason: "계약 효력과 실제 지급 여부를 확인하세요.",
+    label: "계약 효력·지급 보기", next: "contracted" },
+  contracted: { status: "사업 확보", title: "계약 효력과 정부 지급을 확인했습니다", reason: "지급액은 이 사업의 제한자금에 귀속됩니다. 공사업체 계약과 착공은 P05에서 진행합니다." },
+};
+function newProposalDrafts() {
+  return Object.fromEntries(["P-A", "P-B"].map(slot => [slot, {
+    route: [], station: null, prediction: "uncalculated", review: null, submitted: null,
+  }]));
+}
 const taskItems = [
   ["plan", "route", "노선 계획"], ["jobs", "jobs", "사업 관리"],
   ["company", "firm", "회사 정보"], ["finance", "book", "재무·보고"],
@@ -73,6 +99,7 @@ const state = {
   scenario: scenarios.includes(initialScenario) ? initialScenario : "normal", scene: initialPopup === "finance" ? "operations" : "planning",
   station: "S12", route: [...initialRoute], revision: 6, editing: false, planNotice: "", financeNotice: "",
   reportVisible: initialPopup === "finance", bidCase: "normal", bidStep: "ready",
+  proposalSlot: null, proposalDrafts: newProposalDrafts(),
 };
 const playback = { minute: scenes[state.scene].minute, rate: 1, running: false, sampledAt: performance.now() };
 const preview = document.querySelector("#preview");
@@ -268,7 +295,7 @@ function renderJobs() {
   if (jobs.tender) return renderTender(jobs.tender);
   const from = jobs.returnTo?.popup;
   if (jobs.view === "market") return renderTenderMarket(jobs.selectedTender, from);
-  if (jobs.view === "proposal") return renderProposalEntry();
+  if (jobs.view === "proposal") return renderProposal(jobs.proposalPage ?? "analysis");
   return {
     view: "chooser",
     body: `<section class="brief-summary"><h2>어떤 방식으로 사업을 시작할까요?</h2></section>
@@ -285,7 +312,7 @@ function renderJobs() {
           <span class="jobs-path-category">회사 제안</span>
           <strong>교통수요 분석</strong>
           <span class="jobs-path-description">교통수요를 검토해 제안할 노선을 구상하고 회사 사업으로 제시합니다.</span>
-          <span class="jobs-path-link">제안 절차 보기 <span aria-hidden="true">→</span></span>
+          <span class="jobs-path-link">교통수요 분석 열기 <span aria-hidden="true">→</span></span>
         </button>
       </div>`,
     footer: from === "plan" ? action("back", "노선 계획으로 돌아가기") : action("close", "지도에서 계속"),
@@ -313,16 +340,136 @@ function renderTenderMarket(selected, from) {
   };
 }
 
-function renderProposalEntry() {
+function proposalProgress(page) {
+  const current = proposalPages.indexOf(page);
+  const labels = ["교통수요 분석", "제안서 확인", "심사·사업계약"];
+  return `<ol class="proposal-progress" aria-label="회사 제안 진행 단계">${labels.map((label, index) =>
+    `<li${current === index ? ' aria-current="step"' : ""}><span aria-hidden="true">${index + 1}</span> ${label}</li>`).join("")}</ol>`;
+}
+
+function proposalRoute(route) {
+  if (!route.length) return '<p class="sub">아직 선택한 역이 없습니다.</p>';
+  return `<ol class="route-list" aria-label="제안 노선 순서">${route.map((id, index) =>
+    `<li><span>${index + 1}</span><span>${stationById.get(id).name} <small>${id}</small></span></li>`).join("")}</ol>`;
+}
+
+function proposalPrediction() {
+  const { boarded, completed, fare, operating, cost, duration } = proposalSample;
+  return `<section class="proposal-data" aria-label="예상 수요와 사업성">
+    <h3>예상 수요·비용 <small>검증 예시 · 06:00~24:00</small></h3>
+    <dl class="proposal-metrics">
+      <div><dt>예상 승차</dt><dd>${format(boarded)}<small>회</small></dd></div>
+      <div><dt>완료 통행</dt><dd>${format(completed)}<small>건</small></dd></div>
+      <div><dt>하루 사업성</dt><dd>+${format(fare - operating)}</dd></div>
+    </dl>
+    <p class="sub">하루 예상 운임 ${format(fare)} − 운영비 ${format(operating)} · 게임 통화</p>
+    <p class="sub">표준 공사비 ${format(cost)} · 공기 ${format(duration)}게임분</p>
+  </section>`;
+}
+
+function proposalSlotButtons() {
+  return `<div class="proposal-controls" role="group" aria-label="제안 슬롯">${["P-A", "P-B"].map(slot =>
+    `<button type="button" class="action" data-action="proposal-slot" data-slot="${slot}"
+      aria-pressed="${state.proposalSlot === slot}" ${focusKey(`proposal-slot-${slot}`)}>${slot}</button>`).join("")}</div>`;
+}
+
+function proposalEditor(draft) {
+  const selected = stationById.get(draft.station);
+  const index = draft.route.indexOf(draft.station);
+  const locked = Boolean(draft.review);
+  const options = stations.map(({ id, name, ward }) =>
+    `<option value="${id}"${draft.station === id ? " selected" : ""}>${name} · ${id} / ${ward}</option>`).join("");
+  return disclosure("proposal-stations", "후보역 선택·순서 편집",
+    `<label class="proposal-station" for="proposal-station">후보역
+      <select id="proposal-station" ${focusKey("proposal-station")}><option value="">열람할 역 선택</option>${options}</select></label>
+    <p class="sub">${selected ? `${selected.name} · ${selected.id} / ${selected.ward} 동` : "도시 C01 후보역 12개"}</p>
+    <div class="proposal-controls">
+      ${action("proposal-add", "역 추가", { disabled: locked || !selected || index !== -1 || draft.route.length >= 8 })}
+      ${action("proposal-remove", "역 제거", { disabled: locked || index < 0 })}
+      ${action("proposal-up", "앞으로", { disabled: locked || index <= 0 })}
+      ${action("proposal-down", "뒤로", { disabled: locked || index < 0 || index >= draft.route.length - 1 })}
+    </div>`);
+}
+
+function renderProposalAnalysis(draft) {
+  const issue = draft ? routeIssue(draft.route) : "제안 슬롯을 먼저 선택하세요.";
+  const contractExists = showingOperations() && state.proposalSlot === "P-A";
+  const status = contractExists ? "운영 중" : !draft ? "슬롯 선택" : draft.review ? "제출한 예시"
+    : { ready: "예측 확인", missing: "자료 미공급", stale: "예측 갱신 필요" }[draft.prediction] ?? "노선 검토";
+  const reason = contractExists ? "현재 영업 장면의 P-A는 이미 운영 중인 사업입니다. P-B 후보를 살펴보세요."
+    : draft?.review ? "제출한 제안의 심사·계약 상태를 이어서 확인할 수 있습니다."
+    : issue || (draft.prediction === "missing" ? "이 노선의 예측 자료가 공급되지 않았습니다."
+      : draft.prediction === "stale" ? "노선이 바뀌었습니다. 현재 노선의 예측을 다시 확인하세요."
+        : draft.prediction === "ready" ? "현재 노선의 예측이 준비됐습니다. 제안서를 확인하세요."
+          : "제출 전에 현재 노선의 예측을 확인하세요.");
   return {
-    view: "proposal",
-    label: "회사 제안",
-    body: `<section class="brief-summary"><h2>교통수요 분석</h2>
-      <p>후보 노선과 교통수요를 검토한 뒤 회사 자체 제안으로 진행합니다.</p></section>
-      <ol class="proposal-steps"><li>후보 노선 검토</li><li>교통수요 예측</li><li>자체 제안 편집·심사</li></ol>
-      <p class="sub proposal-note">실제 분석·제안 편집 화면은 후속 목업입니다.</p>`,
-    footer: action("jobs-home", "사업 유형"),
+    label: "회사 제안 · 교통수요 분석",
+    body: `${summary(status, state.proposalSlot ? `도시 C01 · ${state.proposalSlot}` : "시철 · 도시 C01",
+      "교통수요 분석", "제안할 노선을 고르고 예상 수요와 비용을 확인합니다.")}
+      ${proposalProgress("analysis")}
+      ${!contractExists && draft?.prediction === "ready" ? proposalPrediction() : ""}${proposalSlotButtons()}
+      ${draft && !contractExists ? `<section class="proposal-data"><h3>${state.proposalSlot} 제안 노선 · ${draft.route.length}역</h3>
+        ${proposalRoute(draft.route)}
+        <div class="proposal-controls">
+          ${state.proposalSlot === "P-A" && !draft.review ? action("proposal-load", "검증 예시 노선 불러오기") : ""}
+          ${action("proposal-predict", "예측 확인", { disabled: Boolean(issue) || Boolean(draft.review), description: "proposal-reason" })}
+        </div></section>${proposalEditor(draft)}` : ""}`,
+    footer: `<p id="proposal-reason" class="next-context">${reason}</p>
+      ${action("jobs-home", "사업 유형")}
+      ${draft?.review ? action("proposal-review", "심사·계약 보기", { primary: true, disabled: contractExists })
+        : action("proposal-submission", "제안서 확인", { primary: true, disabled: contractExists || Boolean(issue) || draft?.prediction !== "ready",
+          description: "proposal-reason" })}`,
   };
+}
+
+function renderProposalSubmission(draft) {
+  return {
+    label: "회사 제안 · 제안서 확인",
+    body: `${summary("제출 전", `${state.proposalSlot} · C01 시청`, "제출할 제안서를 확인하세요",
+      "시청은 이 노선과 현재 예측을 기준으로 사업성을 검토합니다.")}
+      ${proposalProgress("submission")}
+      ${proposalPrediction()}
+      <section class="proposal-data"><h3>제안 노선</h3>${proposalRoute(draft.route)}</section>`,
+    footer: `<p class="next-context">시청 승인 뒤 국토교통부 최종 심사를 요청합니다.</p>
+      ${action("proposal-analysis", "교통수요 분석")}
+      ${action("proposal-submit", "시청 심사 요청", { primary: true })}`,
+  };
+}
+
+function renderProposalReview(draft) {
+  const { review } = draft;
+  const step = proposalReviewSteps[review];
+  const permitted = ["permitted", "contractRequested", "contracted"].includes(review);
+  const contracted = review === "contracted";
+  const city = { cityRequested: "접수 대기", cityReview: "심사 중" }[review] ?? "승인";
+  const government = permitted ? "적합" : { governmentRequested: "접수 대기", governmentReview: "심사 중" }[review] ?? "요청 전";
+  const contract = contracted ? "효력 발생" : review === "contractRequested" ? "처리 대기" : "요청 전";
+  return {
+    label: "회사 제안 · 심사·사업계약",
+    body: `${summary(step.status, `${state.proposalSlot} · 정상 진행 예시`, step.title, step.reason)}
+      ${proposalProgress("review")}
+      <dl class="proposal-states"><div><dt>C01 시청</dt><dd>${city}</dd></div>
+      <div><dt>국토교통부</dt><dd>${government}</dd></div><div><dt>사업계약</dt><dd>${contract}</dd></div></dl>
+      ${permitted ? `<section class="proposal-data"><h3>허가와 지급</h3>
+        <p><strong>정부 허가액</strong> ${format(proposalSample.permission)} · 게임 통화</p>
+        <p><strong>정부 지급</strong> ${contracted ? `${format(proposalSample.permission)} · ${state.proposalSlot} 사업 제한자금` : "아직 지급되지 않음"}</p></section>` : ""}
+      ${disclosure("proposal-snapshot", "제출 당시 노선과 예측", proposalRoute(draft.submitted) + proposalPrediction())}
+      ${disclosure("proposal-other-outcomes", "다른 심사 결과와 다음 행동", `<ul class="proposal-outcomes">
+        <li>시청 거부 시 초안을 수정하고 다시 제출할 수 있습니다.</li>
+        <li>정부 보류 시 설득 기회가 한 번 주어지며, 성공 시 감액된 사업비로 허가됩니다.</li>
+        <li>정부 부적합 또는 설득 실패 후에는 관련 신규 사실이 있을 때 재접수할 수 있습니다.</li></ul>`)}`,
+    footer: `${action("proposal-analysis", "교통수요 분석")}
+      ${step.next ? action("proposal-advance", step.label, { primary: true }) : '<p class="proposal-handoff">다음 업무 · P05 공사·검증</p>'}`,
+  };
+}
+
+function renderProposal(page) {
+  const draft = state.proposalDrafts[state.proposalSlot];
+  const available = draft && !(showingOperations() && state.proposalSlot === "P-A");
+  const current = !available ? "analysis" : page;
+  const content = current === "submission" ? renderProposalSubmission(draft)
+    : current === "review" ? renderProposalReview(draft) : renderProposalAnalysis(draft);
+  return { ...content, view: "proposal", body: `<div data-proposal-page="${current}">${content.body}</div>` };
 }
 
 function tenderStage(id) {
@@ -763,9 +910,94 @@ function showJobsPath(view) {
   const jobs = openPanels.get("jobs");
   const previousView = jobs.view;
   jobs.view = view;
+  if (view === "proposal") jobs.proposalPage = "analysis";
   const focus = view === "chooser" ? `job-route-${previousView}` : "popup-title";
   render({ focus: panelFocus("jobs", focus) });
   preview.querySelector("#popup-jobs .popup-body").scrollTop = view === "market" ? jobs.listScroll ?? 0 : 0;
+}
+
+function showProposalPage(page, focus = "popup-title") {
+  openPanels.get("jobs").proposalPage = page;
+  render({ focus: panelFocus("jobs", focus) });
+  preview.querySelector("#popup-jobs .popup-body").scrollTop = 0;
+}
+
+function chooseProposalSlot(slot) {
+  if (!Object.hasOwn(state.proposalDrafts, slot)) return;
+  state.proposalSlot = slot;
+  render({ focus: panelFocus("jobs", `proposal-slot-${slot}`) });
+}
+
+function changeProposalRoute(draft, operation) {
+  const index = draft.route.indexOf(draft.station);
+  switch (operation) {
+    case "add":
+      if (!draft.station || index !== -1 || draft.route.length >= 8) return false;
+      draft.route.push(draft.station);
+      break;
+    case "remove":
+      if (index < 0) return false;
+      draft.route.splice(index, 1);
+      break;
+    case "up": case "down": {
+      const next = index + (operation === "up" ? -1 : 1);
+      if (index < 0 || next < 0 || next >= draft.route.length) return false;
+      [draft.route[index], draft.route[next]] = [draft.route[next], draft.route[index]];
+      break;
+    }
+    case "load":
+      if (state.proposalSlot !== "P-A") return false;
+      draft.route = [...proposalSample.route];
+      break;
+    default: return false;
+  }
+  draft.prediction = draft.prediction === "ready" || draft.prediction === "stale" ? "stale" : "uncalculated";
+  return true;
+}
+
+function handleProposalAction(action, slot) {
+  const jobs = openPanels.get("jobs");
+  if (jobs?.view !== "proposal") return;
+  if (action === "slot") {
+    chooseProposalSlot(slot);
+    return;
+  }
+  const draft = state.proposalDrafts[state.proposalSlot];
+  if (!draft || (showingOperations() && state.proposalSlot === "P-A")) return;
+  if (action === "analysis") {
+    showProposalPage("analysis", draft.review ? "proposal-review" : "proposal-submission");
+    return;
+  }
+  if (draft.review) {
+    if (action === "review") showProposalPage("review");
+    if (action === "advance" && jobs.proposalPage === "review") {
+      const next = proposalReviewSteps[draft.review].next;
+      if (!next) return;
+      draft.review = next;
+      showProposalPage("review");
+      live.textContent = proposalReviewSteps[next].title;
+    }
+    return;
+  }
+  if (action === "submit" && jobs.proposalPage === "submission" && draft.prediction === "ready") {
+    draft.submitted = [...draft.route];
+    draft.review = "cityRequested";
+    showProposalPage("review");
+    live.textContent = proposalReviewSteps[draft.review].title;
+    return;
+  }
+  if (jobs.proposalPage !== "analysis") return;
+  if (action === "submission" && draft.prediction === "ready") {
+    showProposalPage("submission");
+  } else if (action === "predict" && !routeIssue(draft.route)) {
+    const matchesSample = state.proposalSlot === "P-A" && draft.route.every((id, i) => id === proposalSample.route[i])
+      && draft.route.length === proposalSample.route.length;
+    draft.prediction = matchesSample ? "ready" : "missing";
+    render({ focus: panelFocus("jobs", matchesSample ? "proposal-submission" : "proposal-predict") });
+    live.textContent = matchesSample ? "현재 노선의 예측을 확인했습니다." : "이 노선의 예측 자료가 공급되지 않았습니다.";
+  } else if (changeProposalRoute(draft, action)) {
+    render({ focus: panelFocus("jobs", action === "load" ? "proposal-predict" : "proposal-station") });
+  }
 }
 
 function openTender(id) {
@@ -826,6 +1058,10 @@ preview.addEventListener("click", event => {
   }
   const selected = button.dataset.action;
   const popup = button.closest(".popup")?.dataset.popup;
+  if (popup === "jobs" && selected?.startsWith("proposal-")) {
+    handleProposalAction(selected.slice("proposal-".length), button.dataset.slot);
+    return;
+  }
   switch (selected) {
     case "asset-details":
       if (openPanels.has("assets")) closePopup("assets");
@@ -913,6 +1149,11 @@ preview.addEventListener("change", event => {
     state.bidStep = "ready";
     render({ focus: panelFocus("jobs", "bid-example") });
   }
+  if (event.target.id === "proposal-station") {
+    const draft = state.proposalDrafts[state.proposalSlot];
+    draft.station = stationById.has(event.target.value) ? event.target.value : null;
+    render({ focus: panelFocus("jobs", "proposal-station") });
+  }
 });
 scenarioControl.addEventListener("change", () => {
   const selected = scenarioControl.value;
@@ -931,7 +1172,9 @@ scenarioControl.addEventListener("change", () => {
 });
 document.querySelector("#reset").addEventListener("click", () => {
   Object.assign(state, { scenario: "normal", station: "S12", route: [...initialRoute], revision: 6,
-    editing: false, planNotice: "", financeNotice: "", reportVisible: false, bidCase: "normal", bidStep: "ready" });
+    editing: false, planNotice: "", financeNotice: "", reportVisible: false, bidCase: "normal", bidStep: "ready",
+    proposalSlot: null, proposalDrafts: newProposalDrafts() });
+  if (openPanels.has("jobs")) openPanels.get("jobs").proposalPage = "analysis";
   openPanels.forEach(panel => delete panel.returnTo);
   popupPlacements.clear();
   popupTransparency.clear();
