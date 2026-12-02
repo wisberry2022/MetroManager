@@ -58,6 +58,45 @@ const bidCases = {
 // Recorded VP-01 P-A prediction for the exact six-station plan, from 06:00 to 24:00.
 const proposalSample = { route: operatingRoute, boarded: 4860, completed: 4852, fare: 485200, operating: 108000,
   cost: 600000, duration: 2880, permission: 800000 };
+const constructionModes = {
+  standard: { name: "표준 공사", cost: 600000, minutes: 2880, note: "표준 공기와 공사비를 적용합니다." },
+  fast: { name: "빠른 공사", cost: 720000, minutes: 1440, note: "공기는 짧아지며 첫 안전 검증 결함은 수리해야 합니다." },
+};
+const constructionSteps = {
+  choose: { phase: "select", status: "사업계약 효력", title: "공사 업체를 선택하세요", reason: "사업계약과 정부 지급을 확인했습니다. 공사비와 공기를 비교하세요.",
+    button: "공사 계약 요청", next: "contractRequested" },
+  contractRequested: { phase: "select", status: "처리 대기", title: "공사 계약을 요청했습니다", reason: "공사 계약은 06:00~24:00에 효력이 발생합니다. 야간 요청은 다음 06:00에 처리됩니다.",
+    button: "공사 계약 효력 보기", next: "contracted" },
+  contracted: { phase: "build", status: "착공 전", title: "공사 계약이 체결됐습니다", reason: "실제 착공 시점부터 공기를 계산합니다.",
+    button: "착공 요청", next: "startRequested" },
+  startRequested: { phase: "build", status: "처리 대기", title: "착공을 요청했습니다", reason: "효력을 확인한 뒤 공정이 진행됩니다.",
+    button: "착공 효력 보기", next: "building" },
+  building: { phase: "build", status: "공사 중", title: "공사를 시작했습니다", reason: "착공 효력이 발생했습니다. 이 시점의 누적 공정과 기성은 0입니다.",
+    button: "중간 공정 보기", next: "midpoint" },
+  midpoint: { phase: "build", status: "공사 중", title: "공정률 50%에 도달했습니다", reason: "진행한 공정, 발생한 기성, 실제 지급과 미지급분을 각각 확인하세요.",
+    button: "완공 결과 보기", next: "completed" },
+  completed: { phase: "trial", status: "완공", title: "시범운행을 시작할 수 있습니다", reason: "공사를 마쳤습니다. 시범운행과 안전 검증을 거친 뒤 개통할 수 있습니다.",
+    button: "시범운행 요청", next: "trialRunning" },
+  trialRunning: { phase: "trial", status: "시범운행 중", title: "시범운행을 진행합니다", reason: "시범운행은 60게임분입니다. 일반 승객 운행은 개통 이후에 시작됩니다.",
+    button: "시범운행 결과 보기", next: "trialPassed" },
+  trialPassed: { phase: "safety", status: "시범운행 통과", title: "안전 검증을 요청할 수 있습니다", reason: "시범운행 결과를 확인했습니다. 안전 검증은 별도 절차입니다.",
+    button: "안전 검증 요청", next: "safetyRunning" },
+  safetyRunning: { phase: "safety", status: "안전 검증 중", title: "안전 검증을 진행합니다", reason: "안전 검증은 60게임분입니다. 검증을 통과해야 개통할 수 있습니다.",
+    button: "안전 검증 결과 보기" },
+  defect: { phase: "safety", status: "안전 검증 실패", title: "안전 결함 1건을 수리해야 합니다", reason: "빠른 공사의 첫 안전 검증에서 결함이 확인됐습니다. 수리비 20,000 전액을 먼저 지급해야 수리를 시작합니다.",
+    button: "수리비 지급·수리 요청", next: "repairRunning" },
+  repairRunning: { phase: "safety", status: "수리 중", title: "수리를 진행합니다", reason: "수리비는 사업 제한자금에서 우선 지급됐습니다. 수리에는 30게임분이 걸립니다.",
+    button: "수리 완료 보기", next: "repaired" },
+  repaired: { phase: "safety", status: "수리 완료", title: "안전 재시험을 요청하세요", reason: "결함을 수리했습니다. 개통 전에 안전 재시험을 통과해야 합니다.",
+    button: "안전 재시험 요청", next: "retestRunning" },
+  retestRunning: { phase: "safety", status: "안전 재시험 중", title: "안전 재시험을 진행합니다", reason: "안전 재시험은 60게임분입니다.",
+    button: "안전 재시험 결과 보기", next: "safetyPassed" },
+  safetyPassed: { phase: "open", status: "안전 검증 통과", title: "개통을 요청할 수 있습니다", reason: "시범운행과 안전 검증을 모두 통과했습니다.",
+    button: "개통 요청", next: "openRequested" },
+  openRequested: { phase: "open", status: "처리 대기", title: "개통을 요청했습니다", reason: "개통 효력이 발생하면 일반 승객 운행을 시작할 수 있습니다.",
+    button: "개통 효력 보기", next: "opened" },
+  opened: { phase: "open", status: "개통 완료", title: "P-A 노선이 개통됐습니다", reason: "개통 효력이 발생했습니다. 다음 업무는 영업 현황 확인입니다." },
+};
 const proposalPages = ["analysis", "submission", "review"];
 const proposalReviewSteps = {
   cityRequested: { status: "접수 대기", title: "시청 심사를 요청했습니다", reason: "요청이 접수되면 심사 중으로 바뀝니다.",
@@ -100,6 +139,7 @@ const state = {
   station: "S12", route: [...initialRoute], revision: 6, editing: false, planNotice: "", financeNotice: "",
   reportVisible: initialPopup === "finance", bidCase: "normal", bidStep: "ready",
   proposalSlot: null, proposalDrafts: newProposalDrafts(),
+  constructionRuns: {},
 };
 const playback = { minute: scenes[state.scene].minute, rate: 1, running: false, sampledAt: performance.now() };
 const preview = document.querySelector("#preview");
@@ -292,6 +332,7 @@ function renderPlan() {
 
 function renderJobs() {
   const jobs = openPanels.get("jobs");
+  if (jobs.construction) return renderConstruction(state.constructionRuns[jobs.construction.source]);
   if (jobs.tender) return renderTender(jobs.tender);
   const from = jobs.returnTo?.popup;
   if (jobs.view === "market") return renderTenderMarket(jobs.selectedTender, from);
@@ -459,7 +500,8 @@ function renderProposalReview(draft) {
         <li>정부 보류 시 설득 기회가 한 번 주어지며, 성공 시 감액된 사업비로 허가됩니다.</li>
         <li>정부 부적합 또는 설득 실패 후에는 관련 신규 사실이 있을 때 재접수할 수 있습니다.</li></ul>`)}`,
     footer: `${action("proposal-analysis", "교통수요 분석")}
-      ${step.next ? action("proposal-advance", step.label, { primary: true }) : '<p class="proposal-handoff">다음 업무 · P05 공사·검증</p>'}`,
+      ${step.next ? action("proposal-advance", step.label, { primary: true })
+        : action("open-construction", "공사·검증·개통", { primary: true })}`,
   };
 }
 
@@ -542,7 +584,7 @@ function renderTender(id) {
     footer: `<p class="next-context" id="tender-bid-reason">${bidReason}</p>
       ${action("tender-list", "공고 목록")}
       ${action("request-bid-example", "응찰 요청", { primary: stage === "ready", disabled: stage !== "ready", description: "tender-bid-reason" })}
-      ${next}`,
+      ${stage === "won" ? action("open-construction", "공사·검증·개통", { primary: true }) : next}`,
   };
 }
 
@@ -551,12 +593,90 @@ function tenderBidReason(stage) {
     ready: "응찰 예시 · 요청과 접수는 별도 단계입니다.",
     pending: "중복 요청할 수 없습니다. 접수 결과를 먼저 확인하세요.",
     accepted: "이미 접수된 회차입니다. 마감 판정을 확인할 수 있습니다.",
-    won: "접수 종료 · 다음 업무는 공사·검증입니다. 공사 화면은 후속 목업입니다.",
+    won: "사업계약과 정부 지급 확인 · 공사 업체를 선택할 수 있습니다.",
     lost: "접수 종료 · 신규 응찰이 불가합니다. 목록에서 다른 공고를 확인할 수 있습니다.",
     archive: "접수 종료 · 보고에서 찾아온 공고는 읽기 전용입니다.",
     read: "공고 열람 예시 · B02의 응찰 조작은 이 목업에서 제공되지 않습니다.",
     closed: "접수 종료 · 이 회차의 신규 응찰이 불가합니다.",
   }[stage];
+}
+
+function constructionMilestones(phase) {
+  const phases = [["select", "업체 선택"], ["build", "공사"], ["trial", "시범운행"], ["safety", "안전 검증"], ["open", "개통"]];
+  const current = phases.findIndex(([id]) => id === phase);
+  return `<ol class="construction-milestones" aria-label="공사 진행 단계">${phases.map(([, label], index) =>
+    `<li${index === current ? ' aria-current="step"' : ""}${index < current ? ' data-complete="true"' : ""}>
+      <span aria-hidden="true">${index < current ? "✓" : index + 1}</span> ${label}</li>`).join("")}</ol>`;
+}
+
+function constructionChoices(run) {
+  return `<div class="construction-choices" role="group" aria-label="업체별 공사 조건">${Object.entries(constructionModes).map(([id, mode]) =>
+    `<button type="button" data-action="construction-mode" data-mode="${id}" ${focusKey(`construction-mode-${id}`)}
+      aria-pressed="${run.mode === id}"${run.step === "choose" ? "" : " disabled"}>
+      <strong>${mode.name} 업체</strong>
+      <span class="construction-terms"><span>공사비 <b>${format(mode.cost)}</b></span>
+        <span>공기 <b>${format(mode.minutes)}</b>게임분</span></span>
+      <small>${mode.note}</small>
+    </button>`).join("")}</div>`;
+}
+
+function constructionProgress(run, mode) {
+  const percent = { contracted: 0, startRequested: 0, building: 0, midpoint: 50 }[run.step] ?? 100;
+  const elapsed = mode.minutes * percent / 100;
+  const paid = mode.cost * percent / 100;
+  return `<section class="construction-data" aria-labelledby="construction-progress">
+    <div class="construction-progress-label"><h3 id="construction-progress">${mode.name} · 공정</h3>
+      <strong>${percent}%</strong></div>
+    <progress value="${percent}" max="100" aria-labelledby="construction-progress">${percent}%</progress>
+    <p class="sub">수행 ${format(elapsed)} / ${format(mode.minutes)}게임분</p>
+    <dl class="construction-values">
+      <div><dt>발생 기성</dt><dd>${format(paid)}</dd></div>
+      <div><dt>실제 지급</dt><dd>${format(paid)}</dd></div>
+      <div><dt>공사 미지급</dt><dd>0</dd></div>
+    </dl>
+  </section>`;
+}
+
+function constructionChecks(run, phase) {
+  const trial = { completed: "대기", trialRunning: "진행 중" }[run.step] ?? "통과";
+  const safety = phase === "open" ? "통과" : { safetyRunning: "진행 중", defect: "실패 · 결함 1건",
+    repairRunning: "수리 중", repaired: "재시험 대기", retestRunning: "재시험 중" }[run.step] ?? "대기";
+  const opening = run.step === "opened" ? "효력 발생" : run.step === "openRequested" ? "요청 처리 대기"
+    : phase === "open" ? "요청 가능" : "검증 통과 필요";
+  return `<section class="construction-data" aria-label="개통 전 확인 조건">
+    <dl class="construction-values">
+      <div><dt>시범운행 · 60게임분</dt><dd>${trial}</dd></div>
+      <div><dt>안전 검증 · 60게임분</dt><dd>${safety}</dd></div>
+      <div><dt>개통</dt><dd>${opening}</dd></div>
+    </dl>
+    ${run.repairPaid ? `<p class="sub">수리비 별도 지급 ${format(run.repairPaid)} · 공사 기성과 별도</p>` : ""}
+  </section>`;
+}
+
+function renderConstruction(run) {
+  const step = constructionSteps[run.step];
+  const mode = constructionModes[run.mode];
+  const returnLabel = run.source === "tender" ? "공고 상세" : "사업계약 결과";
+  const currentData = step.phase === "select" ? constructionChoices(run) : step.phase === "build"
+    ? constructionProgress(run, mode) : constructionChecks(run, step.phase);
+  const handoff = disclosure("construction-handoff", "사업 인계와 노선", `
+    <p class="sub">P-A · ${run.source === "tender" ? "B01-R1 낙찰" : "회사 제안 최종 허가"} · 사업계약 유효</p>
+    <p class="sub">정부 지급 ${format(run.payment)} · P-A 사업 제한자금</p>
+    ${mode ? `<p class="sub">${mode.name} · 공사비 ${format(mode.cost)} · ${format(mode.minutes)}게임분</p>` : ""}
+    ${proposalRoute(run.route)}`);
+  return {
+    view: "construction",
+    label: "P05 · 공사·검증·개통",
+    body: `<div data-construction-step="${run.step}">
+      ${summary(step.status, `P-A · ${run.source === "tender" ? "공공입찰" : "회사 제안"} 진행 예시`, step.title, step.reason)}
+      ${constructionMilestones(step.phase)}
+      ${currentData}${handoff}</div>`,
+    footer: `${action("construction-back", returnLabel)}
+      ${step.button ? action("construction-advance", step.button, { primary: true, disabled: !mode })
+        : '<p class="construction-handoff">다음 업무 · P06 영업 현황</p>'}
+      ${run.step === "defect" ? action("construction-blocked-open", "개통 요청", { disabled: true, description: "construction-opening-reason" }) : ""}
+      ${run.step === "defect" ? '<p id="construction-opening-reason" class="next-context">개통하려면 수리 후 안전 재시험을 통과해야 합니다.</p>' : ""}`,
+  };
 }
 
 const reportRows = [
@@ -887,6 +1007,7 @@ function followToJobs(from) {
   const previousView = jobs.view;
   const returningToList = Boolean(jobs.tender);
   delete jobs.tender;
+  delete jobs.construction;
   jobs.view = from.popup === "finance" ? "market" : "chooser";
   raisePopup("jobs");
   render({ focus: panelFocus("jobs") });
@@ -1031,6 +1152,57 @@ function advanceBidExample(action) {
   live.textContent = tenderGuidance[tenderStage("B01")][0];
 }
 
+function openConstruction() {
+  const jobs = openPanels.get("jobs");
+  if (!jobs || jobs.construction || showingOperations()) return;
+  const fromTender = jobs.tender === "B01" && tenderStage("B01") === "won";
+  const draft = state.proposalDrafts[state.proposalSlot];
+  const fromProposal = jobs.view === "proposal" && jobs.proposalPage === "review" && draft?.review === "contracted";
+  if (!fromTender && !fromProposal) return;
+  const source = fromTender ? "tender" : "proposal";
+  state.constructionRuns[source] ??= {
+    source, step: "choose", mode: null, repairPaid: 0,
+    payment: fromTender ? tenderTerms.government : proposalSample.permission,
+    route: [...(fromTender ? tenders.B01.stations : draft.submitted)],
+  };
+  const body = preview.querySelector("#popup-jobs .popup-body");
+  jobs.construction = { source, scroll: body.scrollTop, details: detailsState(body) };
+  showConstructionStep();
+}
+
+function showConstructionStep() {
+  render({ focus: panelFocus("jobs") });
+  preview.querySelector("#popup-jobs .popup-body").scrollTop = 0;
+}
+
+function handleConstructionAction(action, mode) {
+  const jobs = openPanels.get("jobs");
+  const saved = jobs?.construction;
+  if (!saved) return;
+  if (action === "construction-back") {
+    delete jobs.construction;
+    render({ focus: panelFocus("jobs", "open-construction") });
+    const body = preview.querySelector("#popup-jobs .popup-body");
+    restoreDetails(body, saved.details);
+    body.scrollTop = saved.scroll;
+    return;
+  }
+  const run = state.constructionRuns[saved.source];
+  if (action === "construction-mode" && run.step === "choose" && Object.hasOwn(constructionModes, mode)) {
+    run.mode = mode;
+    render({ focus: panelFocus("jobs", `construction-mode-${mode}`) });
+    return;
+  }
+  if (action !== "construction-advance" || !run.mode) return;
+  const next = run.step === "safetyRunning" ? (run.mode === "fast" ? "defect" : "safetyPassed")
+    : constructionSteps[run.step].next;
+  if (!next) return;
+  if (next === "repairRunning") run.repairPaid = 20000;
+  run.step = next;
+  showConstructionStep();
+  live.textContent = constructionSteps[next].title;
+}
+
 function stationSelect(id, key) {
   if (!stationById.has(id)) return;
   state.station = id;
@@ -1062,6 +1234,10 @@ preview.addEventListener("click", event => {
     handleProposalAction(selected.slice("proposal-".length), button.dataset.slot);
     return;
   }
+  if (popup === "jobs" && selected?.startsWith("construction-")) {
+    handleConstructionAction(selected, button.dataset.mode);
+    return;
+  }
   switch (selected) {
     case "asset-details":
       if (openPanels.has("assets")) closePopup("assets");
@@ -1074,6 +1250,7 @@ preview.addEventListener("click", event => {
     case "jobs-home": showJobsPath("chooser"); break;
     case "open-tender": openTender(button.dataset.tender); break;
     case "tender-list": showTenderList(); break;
+    case "open-construction": openConstruction(); break;
     case "request-bid-example": case "confirm-bid-example": case "close-bid-example":
       advanceBidExample(selected);
       break;
@@ -1147,6 +1324,7 @@ preview.addEventListener("change", event => {
   if (event.target.id === "bid-example" && Object.hasOwn(bidCases, event.target.value)) {
     state.bidCase = event.target.value;
     state.bidStep = "ready";
+    delete state.constructionRuns.tender;
     render({ focus: panelFocus("jobs", "bid-example") });
   }
   if (event.target.id === "proposal-station") {
@@ -1162,6 +1340,8 @@ scenarioControl.addEventListener("change", () => {
     state.reportVisible = state.scene === "operations";
     state.bidCase = "normal";
     state.bidStep = "ready";
+    delete state.constructionRuns.tender;
+    if (openPanels.has("jobs")) delete openPanels.get("jobs").construction;
     resetClock();
   }
   state.scenario = selected === "operations" ? "normal" : selected;
@@ -1173,8 +1353,12 @@ scenarioControl.addEventListener("change", () => {
 document.querySelector("#reset").addEventListener("click", () => {
   Object.assign(state, { scenario: "normal", station: "S12", route: [...initialRoute], revision: 6,
     editing: false, planNotice: "", financeNotice: "", reportVisible: false, bidCase: "normal", bidStep: "ready",
-    proposalSlot: null, proposalDrafts: newProposalDrafts() });
-  if (openPanels.has("jobs")) openPanels.get("jobs").proposalPage = "analysis";
+    proposalSlot: null, proposalDrafts: newProposalDrafts(), constructionRuns: {} });
+  if (openPanels.has("jobs")) {
+    const jobs = openPanels.get("jobs");
+    jobs.proposalPage = "analysis";
+    delete jobs.construction;
+  }
   openPanels.forEach(panel => delete panel.returnTo);
   popupPlacements.clear();
   popupTransparency.clear();

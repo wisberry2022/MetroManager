@@ -2,11 +2,11 @@
   "schema_version": 1,
   "task_id": "DSG-012",
   "primary_agent_id": "AGT-DSG-0005",
-  "base_sha": "a522908b039b5d0f0fc3c810fff642f23f65b627",
-  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/8a9d58dedc707ba0b90033d871621a8494fec307/docs/design/tasks/DSG-012_PROVENANCE.json",
+  "base_sha": "f7c49a6a1931e4b2a137807c13f5e8c36789a056",
+  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/f7c49a6a1931e4b2a137807c13f5e8c36789a056/docs/design/tasks/DSG-012_PROVENANCE.json",
   "artifacts": [
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-proposal-analysis.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-choose.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -15,13 +15,13 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "blob_sha": "f2ae5dcce20d53f618b0857f840b533a39572b5f"
+      "blob_sha": "3710ebeda89c36f3ab66df45487f82ad403a5414"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-proposal-contracted.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-defect.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -30,13 +30,13 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "blob_sha": "f622efd1aeaaff1f7193922f591152eedefb4ed6"
+      "blob_sha": "e8c02f30cdebd3728ccf0ce0eee7a1b87297e905"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-proposal-permitted.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-opened.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -45,13 +45,13 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "blob_sha": "4b3c68ed2c671aca370a024ccec6e80608d6e85c"
+      "blob_sha": "d61b6aa63259f3d7a87c9f72642fac4a88b0622b"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-proposal-submission.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-progress.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -60,10 +60,10 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "blob_sha": "7fe93655f2e2e1e5e7535db6b307b02a2be60cc6"
+      "blob_sha": "a583229f2c517fcc0687f61b69deca443684260f"
     },
     {
       "path": "docs/design/assets/source/dsg_012/d-briefing/briefing.css",
@@ -77,10 +77,12 @@
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
         "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "old_blob_sha": "346748dd2c634629031bb3a3ce8b3a4987203043",
-      "blob_sha": "3b5451ccb8188eeeef499a51537a32cdbb0f5800"
+      "old_blob_sha": "3b5451ccb8188eeeef499a51537a32cdbb0f5800",
+      "blob_sha": "41158edd48dbc2dc2825b2899e61d9c012d0a8ce"
     },
     {
       "path": "docs/design/assets/source/dsg_012/d-briefing/prototype.js",
@@ -95,10 +97,12 @@
         "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
         "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "old_blob_sha": "0b91369bc6d4f60348a6960e94fb6c73f6b8f67f",
-      "blob_sha": "090bdae94790626e503d0cff62c723fd7e6824b3"
+      "old_blob_sha": "090bdae94790626e503d0cff62c723fd7e6824b3",
+      "blob_sha": "a51d7849e6860ab09bf8209883fb7e5e3b66bd02"
     },
     {
       "path": "docs/design/assets/source/dsg_012/d-briefing/review-check.json",
@@ -112,10 +116,12 @@
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
         "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "old_blob_sha": "471be2e5df11487ebc940cb9809264141fa01edc",
-      "blob_sha": "b9d2d28c43002bad57953bf2587c422a63871758"
+      "old_blob_sha": "b9d2d28c43002bad57953bf2587c422a63871758",
+      "blob_sha": "3af50b951e604e7604b4b35128a61b0faacad9e1"
     },
     {
       "path": "docs/design/tasks/DSG-012_D_BRIEFING.md",
@@ -130,10 +136,12 @@
         "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
         "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "old_blob_sha": "b242b643f00af166cc19388f0c62250457212502",
-      "blob_sha": "90235f569eb7619d82c8cf1317b7a1c5ef63e1ec"
+      "old_blob_sha": "90235f569eb7619d82c8cf1317b7a1c5ef63e1ec",
+      "blob_sha": "54bb2ec19351453cbe2d703aa2ca5fecbb766118"
     },
     {
       "path": "docs/design/tasks/DSG-012_RESULT.md",
@@ -147,10 +155,12 @@
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
         "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json"
+        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
+        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
       ],
-      "old_blob_sha": "a4692bc457e5f1ca933491976f7ed40e45669126",
-      "blob_sha": "5d71297606ff28d35872e2aeed8e487ff1e6f30f"
+      "old_blob_sha": "5d71297606ff28d35872e2aeed8e487ff1e6f30f",
+      "blob_sha": "c1a202f1605edb91cee49000b9b715e8c6beb0b5"
     }
   ]
 }
