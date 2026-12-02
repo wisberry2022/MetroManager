@@ -2,11 +2,11 @@
   "schema_version": 1,
   "task_id": "DSG-012",
   "primary_agent_id": "AGT-DSG-0005",
-  "base_sha": "f7c49a6a1931e4b2a137807c13f5e8c36789a056",
-  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/f7c49a6a1931e4b2a137807c13f5e8c36789a056/docs/design/tasks/DSG-012_PROVENANCE.json",
+  "base_sha": "f7b62a7d1ed8aee2eddb86df096aed71bb035602",
+  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/f7b62a7d1ed8aee2eddb86df096aed71bb035602/docs/design/tasks/DSG-012_PROVENANCE.json",
   "artifacts": [
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-choose.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p06-active.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -15,13 +15,13 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "blob_sha": "3710ebeda89c36f3ab66df45487f82ad403a5414"
+      "blob_sha": "1df838a5bbc45e18e1ee013a8f97b8b92fc1dbdc"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-defect.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p06-first-report.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -30,13 +30,13 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "blob_sha": "e8c02f30cdebd3728ccf0ce0eee7a1b87297e905"
+      "blob_sha": "5b470bb77d4a37e2b084df65b4b87125d710baca"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-opened.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p06-night.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -45,13 +45,13 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "blob_sha": "d61b6aa63259f3d7a87c9f72642fac4a88b0622b"
+      "blob_sha": "305864c835c2ed73b8afb20f0f6c85175f08d9a0"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-progress.png",
+      "path": "docs/design/assets/exports/dsg_012/preview-d-p06-opening.png",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -60,10 +60,10 @@
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
         "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "blob_sha": "a583229f2c517fcc0687f61b69deca443684260f"
+      "blob_sha": "b422688547e750629627c55cf2008831fa04e3db"
     },
     {
       "path": "docs/design/assets/source/dsg_012/d-briefing/briefing.css",
@@ -79,10 +79,12 @@
         "docs/planning/PLN-001-C.md",
         "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
         "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "old_blob_sha": "3b5451ccb8188eeeef499a51537a32cdbb0f5800",
-      "blob_sha": "41158edd48dbc2dc2825b2899e61d9c012d0a8ce"
+      "old_blob_sha": "41158edd48dbc2dc2825b2899e61d9c012d0a8ce",
+      "blob_sha": "de5f33bb04027e943247ffa59b94f39ee5511812"
     },
     {
       "path": "docs/design/assets/source/dsg_012/d-briefing/prototype.js",
@@ -99,10 +101,12 @@
         "docs/planning/PLN-001-C.md",
         "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
         "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "old_blob_sha": "090bdae94790626e503d0cff62c723fd7e6824b3",
-      "blob_sha": "a51d7849e6860ab09bf8209883fb7e5e3b66bd02"
+      "old_blob_sha": "a51d7849e6860ab09bf8209883fb7e5e3b66bd02",
+      "blob_sha": "d272cf18aa6bb6b715227c91f5352a00d984c66b"
     },
     {
       "path": "docs/design/assets/source/dsg_012/d-briefing/review-check.json",
@@ -118,10 +122,12 @@
         "docs/planning/PLN-001-C.md",
         "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
         "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "old_blob_sha": "b9d2d28c43002bad57953bf2587c422a63871758",
-      "blob_sha": "3af50b951e604e7604b4b35128a61b0faacad9e1"
+      "old_blob_sha": "3af50b951e604e7604b4b35128a61b0faacad9e1",
+      "blob_sha": "a62de9718768a1f092f49848313a8cdffb42a969"
     },
     {
       "path": "docs/design/tasks/DSG-012_D_BRIEFING.md",
@@ -138,10 +144,12 @@
         "docs/planning/PLN-001-C.md",
         "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
         "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "old_blob_sha": "90235f569eb7619d82c8cf1317b7a1c5ef63e1ec",
-      "blob_sha": "54bb2ec19351453cbe2d703aa2ca5fecbb766118"
+      "old_blob_sha": "54bb2ec19351453cbe2d703aa2ca5fecbb766118",
+      "blob_sha": "802a1825b1cc88a3665b9e7106ccfb5b4b32380a"
     },
     {
       "path": "docs/design/tasks/DSG-012_RESULT.md",
@@ -157,10 +165,12 @@
         "docs/planning/PLN-001-C.md",
         "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
         "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
+        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
+        "scripts/ui/operations_view.gd"
       ],
-      "old_blob_sha": "5d71297606ff28d35872e2aeed8e487ff1e6f30f",
-      "blob_sha": "c1a202f1605edb91cee49000b9b715e8c6beb0b5"
+      "old_blob_sha": "c1a202f1605edb91cee49000b9b715e8c6beb0b5",
+      "blob_sha": "c5a77310a2f84d700281c90078c71948d8149cd9"
     }
   ]
 }

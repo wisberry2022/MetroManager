@@ -264,7 +264,18 @@
 .construction-values dt { color: var(--muted); font-size: 11px; }
 .construction-values dd { margin: 2px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 [data-construction-step="defect"] .construction-values div:nth-child(2) { background: var(--warn-bg); color: var(--warn); }
-.construction-handoff { margin: 0; color: var(--muted); font-size: 12px; }
+.operation-view .brief-summary { padding-block: 10px 8px; }
+.operation-samples { margin: 8px 0; }
+.operation-metrics {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: 6px; margin: 8px 0;
+}
+.operation-metrics div { padding: 6px 8px; background: var(--active); overflow-wrap: anywhere; }
+.operation-metrics dt { color: var(--muted); font-size: 11px; }
+.operation-metrics dd { margin: 2px 0 0; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.operation-metrics dd span { margin-inline-start: 4px; font-size: 11px; }
+.operation-view .report-periods { margin-top: 8px; }
+.operation-view .route-list { margin-block: 6px; }
 .tender-list { width: 100%; margin: 10px 0 6px; border-collapse: collapse; font-size: 12px; text-align: left; }
 .tender-list th, .tender-list td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
 .tender-list thead th { background: var(--active); color: var(--muted); font-size: 11px; }
@@ -306,6 +317,9 @@
   .report-periods.has-closed-report { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 415px) {
+  .operation-metrics { gap: 3px; }
+  .operation-metrics div { padding-inline: 4px; }
+  .operation-metrics dd { font-size: 16px; }
   .construction-milestones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .construction-milestones li { padding-inline: 4px; }
   .construction-choices { grid-template-columns: minmax(0, 1fr); }
