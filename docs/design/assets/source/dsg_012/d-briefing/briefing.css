@@ -228,7 +228,43 @@
 .proposal-metrics dd small { margin-inline-start: 3px; font-size: 10px; }
 .proposal-outcomes { margin: 3px 0; padding-inline-start: 17px; font-size: 12px; }
 .proposal-outcomes li + li { margin-top: 4px; }
-.proposal-handoff { margin: 0; color: var(--muted); font-size: 12px; }
+[data-construction-step] .brief-summary { padding-block: 10px 8px; }
+.construction-milestones {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  margin: 10px 0; padding: 0; list-style: none;
+}
+.construction-milestones li {
+  padding: 5px 7px; border-bottom: 2px solid var(--line);
+  color: var(--muted); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.construction-milestones li[data-complete] { color: var(--accent); }
+.construction-milestones li[aria-current="step"] {
+  border-color: var(--accent); background: var(--active); color: var(--ink); font-weight: 800;
+}
+.construction-milestones li span { margin-inline-end: 3px; }
+.construction-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.construction-choices button {
+  display: grid; gap: 6px; align-content: start; text-align: left; min-width: 0;
+  border: 1px solid var(--line); border-top: 3px solid #aab5c2; background: var(--paper);
+  color: var(--ink); padding: 8px 10px; overflow-wrap: anywhere;
+}
+.construction-choices button:enabled:hover { background: var(--active); }
+.construction-choices button[aria-pressed="true"] { border-color: var(--accent); background: var(--active); }
+.construction-choices button[aria-pressed="true"]:disabled { opacity: 1; }
+.construction-choices button small { color: var(--muted); line-height: 1.35; }
+.construction-terms { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; color: var(--muted); }
+.construction-terms b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.construction-data { border: 1px solid var(--line); padding: 7px 9px; background: var(--paper); }
+.construction-progress-label { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.construction-progress-label h3 { margin: 0; font-size: 13px; }
+.construction-data progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.construction-data p { margin: 3px 0 0; }
+.construction-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0; }
+.construction-values div { background: var(--active); padding: 5px 7px; overflow-wrap: anywhere; }
+.construction-values dt { color: var(--muted); font-size: 11px; }
+.construction-values dd { margin: 2px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+[data-construction-step="defect"] .construction-values div:nth-child(2) { background: var(--warn-bg); color: var(--warn); }
+.construction-handoff { margin: 0; color: var(--muted); font-size: 12px; }
 .tender-list { width: 100%; margin: 10px 0 6px; border-collapse: collapse; font-size: 12px; text-align: left; }
 .tender-list th, .tender-list td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
 .tender-list thead th { background: var(--active); color: var(--muted); font-size: 11px; }
@@ -270,6 +306,11 @@
   .report-periods.has-closed-report { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 415px) {
+  .construction-milestones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .construction-milestones li { padding-inline: 4px; }
+  .construction-choices { grid-template-columns: minmax(0, 1fr); }
+  .construction-values { gap: 3px; }
+  .construction-values div { padding-inline: 4px; }
   .proposal-progress li { padding-inline: 3px; }
   .proposal-metrics, .proposal-states { gap: 3px; }
   .proposal-metrics div, .proposal-states div { padding-inline: 4px; }
