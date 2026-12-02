@@ -524,15 +524,15 @@
       "agent_id": "AGT-PLN-0008",
       "department": "PLN",
       "generation": 4,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Employee and HR planning",
       "session_scope": "PLANNING-EMPLOYEE-HR",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0006",
       "activated_at": "2026-12-01T20:16:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-02T20:37:58+09:00",
       "role_observed_on": "2026-12-01",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-02",
       "owner_approval_ref": "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
@@ -540,10 +540,36 @@
         "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
         "docs/infra/tasks/INF-020_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
         "docs/planning/tasks/PLN-040_EMPLOYEE_PRODUCTIVITY.md",
-        "https://github.com/wisberry2022/MetroManager/pull/231"
+        "https://github.com/wisberry2022/MetroManager/pull/231",
+        "docs/infra/tasks/INF-021_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer"
+      ],
+      "record_version": 2,
+      "notes": "INF-020: fourth employee/HR planning generation, succeeding AGT-PLN-0006. Owner assigned AGT-PLN-0008 after confirming AGT-PLN-0007 was already assigned to a separate company-state successor under INF-019. The absent 0007 registry row does not make that ID available; its unresolved historical lineage remains a separate follow-up. Preserve EMP-00 through EMP-03 approved baselines and plan EMP-04 through EMP-09. Owner reported the successor had read the handoff; actual acknowledgement and work-start timestamps are NOT_RECORDED and must not be backdated to the designated effective time. session_kind is UNCONFIRMED. Closed ticket Git permissions do not transfer to new work. ACTIVE is lifecycle status, not identity or approval authentication. INF-021 records Owner-directed retirement effective 2026-12-02T20:37:58+09:00 and successor AGT-PLN-0009. Original activation, lineage, authorship and approval history are preserved."
+    },
+    {
+      "agent_id": "AGT-PLN-0009",
+      "department": "PLN",
+      "generation": 5,
+      "status": "ACTIVE",
+      "role": "Game Designer / Employee and HR planning",
+      "session_scope": "PLANNING-EMPLOYEE-HR",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0008",
+      "activated_at": "2026-12-02T20:37:58+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-02",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-021_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-021_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
+      "handoff_ref": "docs/infra/tasks/INF-021_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-021_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
+        "docs/infra/tasks/INF-021_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/planning/tasks/PLN-042_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/pull/235"
       ],
       "record_version": 1,
-      "notes": "INF-020: fourth employee/HR planning generation, succeeding AGT-PLN-0006. Owner assigned AGT-PLN-0008 after confirming AGT-PLN-0007 was already assigned to a separate company-state successor under INF-019. The absent 0007 registry row does not make that ID available; its unresolved historical lineage remains a separate follow-up. Preserve EMP-00 through EMP-03 approved baselines and plan EMP-04 through EMP-09. Owner reported the successor had read the handoff; actual acknowledgement and work-start timestamps are NOT_RECORDED and must not be backdated to the designated effective time. session_kind is UNCONFIRMED. Closed ticket Git permissions do not transfer to new work. ACTIVE is lifecycle status, not identity or approval authentication."
+      "notes": "INF-021: fifth employee/HR planning generation, succeeding AGT-PLN-0008. Owner confirmed AGT-PLN-0009 and both retirement/start at 2026-12-02T20:37:58+09:00. Preserve EMP-00 through EMP-04 approved baselines and plan EMP-05 through EMP-09. The work-start time is Owner-confirmed; direct successor acknowledgement time is NOT_RECORDED and direct confirmation of actual execution is NOT_VERIFIED. Do not invent or backdate either. session_kind remains UNCONFIRMED. Existing company-state AGT-PLN-0007 assignment and its separate INF-019 registration follow-up are preserved. Closed ticket Git permissions do not transfer to new work. ACTIVE is lifecycle status, not identity or approval authentication."
     }
   ],
   "unresolved_identity_checks": [
