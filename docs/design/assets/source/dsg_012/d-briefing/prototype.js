@@ -208,13 +208,17 @@ function showingOperations() {
   return state.scene === "operations";
 }
 
-function visibleRoute() {
-  return showingOperations() ? operatingRoute : state.route;
+function mapRoute() {
+  const jobs = openPanels.get("jobs");
+  if (jobs?.operation) {
+    const run = state.constructionRuns[jobs.construction.source];
+    return { route: jobs.operation.sample ? operatingRoute : run.route, label: "P-A 운영 노선 · 예시" };
+  }
+  return showingOperations() ? { route: operatingRoute, label: "P-A 운영 노선" } : { route: state.route, label: "계획 노선" };
 }
 
 function mapMarkup() {
-  const route = visibleRoute();
-  const routeLabel = showingOperations() ? "P-A 운영 노선" : "계획 노선";
+  const { route, label: routeLabel } = mapRoute();
   const nodes = stations.map(station => {
     const order = route.indexOf(station.id) + 1;
     const selected = state.station === station.id;
@@ -332,6 +336,7 @@ function renderPlan() {
 
 function renderJobs() {
   const jobs = openPanels.get("jobs");
+  if (jobs.operation) return renderOperationPath(jobs.operation);
   if (jobs.construction) return renderConstruction(state.constructionRuns[jobs.construction.source]);
   if (jobs.tender) return renderTender(jobs.tender);
   const from = jobs.returnTo?.popup;
@@ -360,13 +365,13 @@ function renderJobs() {
   };
 }
 
-function renderTenderMarket(selected, from) {
+function renderTenderMarket(selected, from, archived = false) {
   const rows = Object.entries(tenders).map(([id, tender]) => `<tr data-selected="${selected === id}">
     <th scope="row"><button type="button" class="tender-row" data-action="open-tender" data-tender="${id}" ${focusKey(`tender-${id}`)}>
       <strong>${tender.round}</strong><small>${tender.project}</small><span class="tender-row-arrow" aria-hidden="true">›</span>
     </button></th>
     <td>${tender.issuer}</td><td><span class="tender-deadline">T1800</span></td>
-    <td><span class="pill">${tenderStatus(tenderStage(id))}</span></td>
+    <td><span class="pill">${tenderStatus(tenderStage(id, archived))}</span></td>
   </tr>`).join("");
   return {
     view: "market",
@@ -514,8 +519,8 @@ function renderProposal(page) {
   return { ...content, view: "proposal", body: `<div data-proposal-page="${current}">${content.body}</div>` };
 }
 
-function tenderStage(id) {
-  if (state.scene === "operations") return id === "B01" ? "archive" : "closed";
+function tenderStage(id, archived = false) {
+  if (archived || state.scene === "operations") return id === "B01" ? "archive" : "closed";
   if (id !== "B01") return "read";
   if (state.bidStep === "decided") return bidCases[state.bidCase].awarded ? "won" : "lost";
   return state.bidStep;
@@ -539,9 +544,9 @@ const tenderGuidance = {
   closed: ["응찰 접수가 종료됐습니다", "T1800 이후 이 회차에는 신규 응찰을 할 수 없습니다."],
 };
 
-function renderTender(id) {
+function renderTender(id, archived = false) {
   const tender = tenders[id];
-  const stage = tenderStage(id);
+  const stage = tenderStage(id, archived);
   const example = bidCases[state.bidCase];
   const [title, description] = tenderGuidance[stage];
   const demo = id === "B01" && stage !== "archive";
@@ -673,7 +678,7 @@ function renderConstruction(run) {
       ${currentData}${handoff}</div>`,
     footer: `${action("construction-back", returnLabel)}
       ${step.button ? action("construction-advance", step.button, { primary: true, disabled: !mode })
-        : '<p class="construction-handoff">다음 업무 · P06 영업 현황</p>'}
+        : action("operation-open", "영업 현황 보기", { primary: true })}
       ${run.step === "defect" ? action("construction-blocked-open", "개통 요청", { disabled: true, description: "construction-opening-reason" }) : ""}
       ${run.step === "defect" ? '<p id="construction-opening-reason" class="next-context">개통하려면 수리 후 안전 재시험을 통과해야 합니다.</p>' : ""}`,
   };
@@ -691,6 +696,106 @@ const currentRows = [
 const closingFunds = [["제한현금", 200000], ["자유현금", 1071300], ["예약금", 0], ["신규약정 가용금", 1071300], ["미지급금", 0]];
 const operations = [["서비스 게임분", 206], ["요청 통행", 925], ["탑승 통행", 925], ["완료 통행", 919],
   ["미탑승 통행", 0], ["늦은 완료 통행", 0], ["기초 이동 중", 0], ["마감 시 이동 중", 6], ["만족도", "50점 → 55점"]];
+
+// Both observations are from r06-completion-game; the night sample has only verified finance values.
+const operationSamples = {
+  active: { minute: 6617, label: "14:17 · 영업 중", completed: 2242, fare: 224200, cost: 49700,
+    activity: [["요청 통행", 2241], ["탑승 통행", 2241], ["미탑승", 0], ["늦은 완료", 0],
+      ["기초 이동 중", 6], ["현재 이동 중", 5], ["서비스 게임분", 498], ["현재 만족도", "55점"]] },
+  night: { minute: 5844, label: "01:24 · 영업시간 외", fare: 600, cost: 0,
+    funds: [["총현금", 1271900], ["제한현금", 200000], ["자유현금", 1071900], ["예약금", 0]] },
+};
+const openingSample = { completed: 0, fare: 0, cost: 0 };
+const operationTitleContext = "사업 P-A · 공공입찰 B01-R1";
+
+function operationMetrics(sample) {
+  const metrics = [
+    ["완료 통행", sample.completed, "통행"],
+    ["도착 운임 · 게임 통화", sample.fare, ""],
+    ["운영비 발생 · 게임 통화", sample.cost, ""],
+  ].filter(([, value]) => value !== undefined);
+  return `<dl class="operation-metrics" aria-label="미마감 영업 지표">${metrics.map(([label, value, unit]) =>
+    `<div><dt>${label}</dt><dd>${format(value)}${unit ? `<span>${unit}</span>` : ""}</dd></div>`).join("")}</dl>`;
+}
+
+function operationSamplesPicker(selected) {
+  return `<div class="proposal-controls operation-samples" role="group" aria-label="기록 사례의 관측 시점">
+    ${Object.entries(operationSamples).map(([id, sample]) =>
+      `<button type="button" class="action" data-action="operation-sample" data-sample="${id}"
+        aria-pressed="${id === selected}" ${focusKey(`operation-sample-${id}`)}>${sample.label}</button>`).join("")}
+  </div>`;
+}
+
+function renderOperationStatus(flow) {
+  const sample = operationSamples[flow.sample];
+  const isNight = flow.sample === "night";
+  const run = state.constructionRuns[openPanels.get("jobs").construction.source];
+  const source = run.source === "tender" ? operationTitleContext : "사업 P-A · 회사 제안";
+  const unavailable = state.scenario === "empty" || state.scenario === "error";
+  const title = unavailable ? (state.scenario === "empty" ? "영업 자료가 아직 없습니다" : "영업 자료를 불러오지 못했습니다")
+    : !sample ? "개통 직후 첫 집계를 기다립니다" : isNight ? "영업시간 외 · 신규 탑승 불가" : "영업 중 · 신규 탑승 가능";
+  const status = unavailable ? (state.scenario === "empty" ? "자료 없음" : "자료 오류") : sample ? "기록 사례" : "개통 효력";
+  const reason = unavailable ? "실적과 첫 보고의 상태를 확인할 수 없습니다."
+    : !sample ? "개통 시점의 예시입니다. 운행 실적이 있는 날이 마감되면 첫 보고를 볼 수 있습니다."
+      : isNight ? "다음 신규 탑승은 06:00부터 가능합니다. 도착 운임과 운영비는 게임일 5 미마감 값입니다."
+        : "게임일 5 미마감 실적입니다. 확정된 첫 보고는 마감일 4에 있습니다.";
+  const route = sample ? operatingRoute : run.route;
+  return {
+    view: "operations",
+    label: "P06 · 영업 현황",
+    body: `<div class="operation-view" data-operation-page="${flow.page}">
+      ${summary(status, sample ? `${operationTitleContext} · 게임일 5 · T${sample.minute}` : source, title, reason)}
+      ${sample ? operationSamplesPicker(flow.sample) : ""}
+      ${unavailable ? "" : operationMetrics(sample ?? openingSample)}
+      ${!unavailable && sample?.activity ? disclosure("operation-activity", "통행·서비스·만족도 상세",
+        `<section class="ledger">${ledgerRows(sample.activity)}</section>`) : ""}
+      ${disclosure("operation-source", "운영 노선과 관측 근거", `${proposalRoute(route)}
+        <p class="sub">${sample ? "기록 r06-completion-game · B01-R1 · 개통 T5554 · 영업시간 06:00~24:00"
+          : "개통 효력 직후 · 이 사업의 운영 노선 · 첫 집계 전"}</p>`)}
+    </div>`,
+    footer: `<p id="operation-report-reason" class="next-context">${unavailable ? "정상 관측 자료에서 보고를 열 수 있습니다."
+      : sample ? "첫 실적 보고 · 마감일 4" : "이 개통 예시의 확정 보고는 아직 없습니다."}</p>
+      ${sample ? action("operation-own", "개통 직후로 돌아가기") : action("operation-back", "개통 결과")}
+      ${!sample ? action("operation-example", "B01-R1 기록 사례 보기", { primary: true }) : ""}
+      ${action("operation-report", "첫 실적 보고 보기", { primary: Boolean(sample), disabled: !sample || unavailable,
+        description: "operation-report-reason" })}`,
+  };
+}
+
+function renderOperationReport(flow) {
+  const sample = operationSamples[flow.sample];
+  const current = `<section class="ledger current"><h2>게임일 5 · 미마감 · T${sample.minute}</h2>
+    ${ledgerRows([["도착 운임", sample.fare], ["운영비 발생", sample.cost], ...(sample.funds ?? [])])}
+    <p class="sub">이 관측에서 확인된 당일 값입니다.</p></section>`;
+  return {
+    view: "operation-report",
+    label: "P07 · 재무·보고",
+    body: `<div class="operation-view" data-operation-page="report">
+      ${summary("마감일 4 · 확정", operationTitleContext, "첫 영업 실적이 마감됐습니다",
+        "개통 T5554부터 마감 T5760까지 서비스 206게임분, 완료 919통행입니다.")}
+      ${firstReportMetrics()}
+      <div class="report-periods has-closed-report">
+        ${disclosure("fixed", "마감 보고 원값 · 자금·운영·식별자", firstReportDetails())}
+        ${disclosure("current", `현재 미마감 · 게임일 5 · T${sample.minute}`, current)}
+      </div>
+    </div>`,
+    footer: `${action("operation-status", "영업 현황으로 돌아가기")}
+      ${action("operation-query", "공고 조회", { primary: true })}`,
+  };
+}
+
+function renderOperationPath(flow) {
+  if (flow.page === "report") return renderOperationReport(flow);
+  if (flow.page === "market") {
+    const content = renderTenderMarket(flow.tender, "finance", true);
+    return { ...content, footer: action("operation-report-back", "같은 보고로 돌아가기", { primary: true }) };
+  }
+  if (flow.page === "detail") {
+    const content = renderTender(flow.tender, true);
+    return { ...content, footer: action("operation-list-back", "공고 목록", { primary: true }) };
+  }
+  return renderOperationStatus(flow);
+}
 
 function currentFunds() {
   const scene = scenes[state.scene];
@@ -720,6 +825,19 @@ function longAmount() {
   return '<section class="ledger breakdown"><h2>TEST_ONLY · 12자리 금액 표기</h2><div class="metric">123,456,789,012</div><div class="metric-caption">표기 예시 · 게임 통화</div></section>';
 }
 
+function firstReportDetails() {
+  return `<section class="ledger fixed"><h2>게임일 4 · 확정 보고</h2>${ledgerRows([...reportRows, ...closingFunds, ...operations])}
+    <p class="sub">P-A 제한현금 200,000 · 예약금 0</p><div class="report-key">P-A · r06-completion-game · run--9223371983654222431/day-4</div></section>`;
+}
+
+function firstReportMetrics() {
+  return `<dl class="metrics" aria-label="마감일 4의 주요 금액, 게임 통화">
+    <div><dt>도착 운임</dt><dd data-amount>91,900</dd></div>
+    <div><dt>운영비</dt><dd class="cost-values"><span>발생 <strong data-amount>20,600</strong></span>
+      <span>지급 <strong data-amount>20,600</strong></span></dd></div>
+    <div><dt>마감 총현금</dt><dd data-amount>1,271,300</dd></div></dl>`;
+}
+
 function renderFinance() {
   const scene = scenes[state.scene];
   const error = state.scenario === "error";
@@ -731,24 +849,17 @@ function renderFinance() {
     : "첫 실적 보고를 먼저 열어 주세요.";
   const title = report ? "첫 영업 실적이 마감됐습니다"
     : error ? "보고 자료를 확인할 수 없습니다" : empty ? "유효한 마감 보고가 없습니다" : "첫 영업 보고를 선택하세요";
-  const fixed = `<section class="ledger fixed"><h2>게임일 4 · 확정 보고</h2>${ledgerRows([...reportRows, ...closingFunds, ...operations])}
-    <p class="sub">P-A 제한현금 200,000 · 예약금 0</p><div class="report-key">P-A · r06-completion-game · run--9223371983654222431/day-4</div></section>`;
   const todayFares = state.scene === "operations" ? currentRows.find(([label]) => label === "도착 운임")[1] : 0;
   const current = `<section class="ledger current"><h2>게임일 ${scene.day} · 현재 미마감</h2>
     <div class="metric">${format(scene.cash)}</div><div class="metric-caption">현재 총현금 · 게임 통화</div>
     ${ledgerRows(state.scene === "operations" ? currentRows : currentRows.map(([label]) => [label, 0]))}
     ${ledgerRows(currentFunds())}${state.scene === "operations" ? "<p class='sub'>P-A 제한현금 200,000 · 예약금 0</p>" : ""}</section>`;
-  const atClose = report ? `<dl class="metrics" aria-label="마감일 4의 주요 금액, 게임 통화">
-    <div><dt>도착 운임</dt><dd data-amount>91,900</dd></div>
-    <div><dt>운영비</dt><dd class="cost-values"><span>발생 <strong data-amount>20,600</strong></span>
-      <span>지급 <strong data-amount>20,600</strong></span></dd></div>
-    <div><dt>마감 총현금</dt><dd data-amount>1,271,300</dd></div></dl>` : "";
   const proof = report ? "서비스 206게임분, 완료 919통행의 첫 실적 보고입니다. 도착 운임과 마감 자금을 구분해 읽습니다." : reason;
   return {
     body: `${summary(report ? "마감일 4 · 확정" : error ? "자료 오류" : "보고 대기",
         state.scene === "operations" ? "사업 P-A · 공공입찰 B01-R1" : "도시 C01 · 영업 전", title,
         report ? "마감일 4의 실적과 게임일 5 현재 누계를 따로 확인합니다. 단위는 게임 통화입니다." : reason)}
-      ${atClose}
+      ${report ? firstReportMetrics() : ""}
       <div class="report-heading">
       <label class="sr-only" for="report-day">마감 보고일</label><select id="report-day" ${focusKey("report-day")} ${error || empty ? "disabled" : ""}>
       <option value="" ${report ? "" : "selected"}>보고일 선택</option><option value="4" ${report ? "selected" : ""}>마감일 4</option></select>
@@ -756,7 +867,7 @@ function renderFinance() {
       disabled: error || empty, description: "query-reason",
       })}</div><section class="brief-proof"><h2>판단 근거</h2><p class="sub">${proof}</p>
       <div class="report-periods${report ? " has-closed-report" : ""}">
-        ${report ? disclosure("fixed", "마감 보고 원값 · 자금·운영·식별자", fixed) : ""}
+        ${report ? disclosure("fixed", "마감 보고 원값 · 자금·운영·식별자", firstReportDetails()) : ""}
         ${disclosure("current", `현재 미마감 · 게임일 ${scene.day} 운임 ${format(todayFares)} · 총현금 ${format(scene.cash)}`, current)}
       </div></section>
       ${longAmount()}
@@ -1007,6 +1118,7 @@ function followToJobs(from) {
   const previousView = jobs.view;
   const returningToList = Boolean(jobs.tender);
   delete jobs.tender;
+  delete jobs.operation;
   delete jobs.construction;
   jobs.view = from.popup === "finance" ? "market" : "chooser";
   raisePopup("jobs");
@@ -1124,6 +1236,11 @@ function handleProposalAction(action, slot) {
 function openTender(id) {
   if (!Object.hasOwn(tenders, id)) return;
   const jobs = openPanels.get("jobs");
+  if (jobs.operation?.page === "market") {
+    jobs.operation.tender = id;
+    showOperationPage("detail");
+    return;
+  }
   jobs.listScroll = preview.querySelector("#popup-jobs .popup-body").scrollTop;
   jobs.tender = jobs.selectedTender = id;
   render({ focus: panelFocus("jobs") });
@@ -1203,6 +1320,76 @@ function handleConstructionAction(action, mode) {
   live.textContent = constructionSteps[next].title;
 }
 
+function operationBody() {
+  return preview.querySelector("#popup-jobs .popup-body");
+}
+
+function readOperationContext() {
+  const body = operationBody();
+  return { scroll: body.scrollTop, details: detailsState(body) };
+}
+
+function restoreOperationContext(saved) {
+  const body = operationBody();
+  if (saved) restoreDetails(body, saved.details);
+  body.scrollTop = saved?.scroll ?? 0;
+}
+
+function openOperation() {
+  const jobs = openPanels.get("jobs");
+  if (!jobs?.construction || jobs.operation || state.constructionRuns[jobs.construction.source]?.step !== "opened") return;
+  jobs.operation = { page: "opening", sample: null, contexts: {}, origin: readOperationContext() };
+  render({ focus: panelFocus("jobs") });
+  restoreOperationContext();
+}
+
+function showOperationPage(page, focus = "popup-title") {
+  const flow = openPanels.get("jobs").operation;
+  flow.contexts[flow.page] = readOperationContext();
+  flow.page = page;
+  render({ focus: panelFocus("jobs", focus) });
+  restoreOperationContext(flow.contexts[page]);
+}
+
+function handleOperationAction(action, sample) {
+  const jobs = openPanels.get("jobs");
+  if (action === "operation-open") {
+    openOperation();
+    return;
+  }
+  const flow = jobs?.operation;
+  if (!flow) return;
+  switch (action) {
+    case "operation-back":
+      delete jobs.operation;
+      render({ focus: panelFocus("jobs", "operation-open") });
+      restoreOperationContext(flow.origin);
+      break;
+    case "operation-example":
+      flow.sample = "active";
+      showOperationPage("operations");
+      break;
+    case "operation-own":
+      flow.sample = null;
+      showOperationPage("opening", "operation-example");
+      break;
+    case "operation-sample":
+      if (flow.page !== "operations" || !Object.hasOwn(operationSamples, sample)) break;
+      flow.sample = sample;
+      render({ focus: panelFocus("jobs", `operation-sample-${sample}`) });
+      break;
+    case "operation-report":
+      if (flow.page === "operations" && !["empty", "error"].includes(state.scenario)) showOperationPage("report");
+      break;
+    case "operation-query":
+      if (flow.page === "report") showOperationPage("market");
+      break;
+    case "operation-list-back": showOperationPage("market", `tender-${flow.tender}`); break;
+    case "operation-report-back": showOperationPage("report", "operation-query"); break;
+    case "operation-status": showOperationPage("operations", "operation-report"); break;
+  }
+}
+
 function stationSelect(id, key) {
   if (!stationById.has(id)) return;
   state.station = id;
@@ -1236,6 +1423,10 @@ preview.addEventListener("click", event => {
   }
   if (popup === "jobs" && selected?.startsWith("construction-")) {
     handleConstructionAction(selected, button.dataset.mode);
+    return;
+  }
+  if (popup === "jobs" && selected?.startsWith("operation-")) {
+    handleOperationAction(selected, button.dataset.sample);
     return;
   }
   switch (selected) {
@@ -1335,19 +1526,27 @@ preview.addEventListener("change", event => {
 });
 scenarioControl.addEventListener("change", () => {
   const selected = scenarioControl.value;
-  if (selected === "normal" || selected === "operations") {
+  const jobs = openPanels.get("jobs");
+  const keepOperation = jobs?.operation && selected === "normal" && state.scene === "planning";
+  if ((selected === "normal" || selected === "operations") && !keepOperation) {
     state.scene = selected === "operations" ? "operations" : "planning";
     state.reportVisible = state.scene === "operations";
     state.bidCase = "normal";
     state.bidStep = "ready";
     delete state.constructionRuns.tender;
-    if (openPanels.has("jobs")) delete openPanels.get("jobs").construction;
+    if (jobs) {
+      delete jobs.operation;
+      delete jobs.construction;
+    }
     resetClock();
   }
   state.scenario = selected === "operations" ? "normal" : selected;
   state.planNotice = "";
   state.financeNotice = "";
   if (state.scenario === "locked") state.editing = false;
+  if (jobs?.operation && ["empty", "error"].includes(state.scenario) && jobs.operation.sample) {
+    jobs.operation.page = "operations";
+  }
   render();
 });
 document.querySelector("#reset").addEventListener("click", () => {
@@ -1357,6 +1556,7 @@ document.querySelector("#reset").addEventListener("click", () => {
   if (openPanels.has("jobs")) {
     const jobs = openPanels.get("jobs");
     jobs.proposalPage = "analysis";
+    delete jobs.operation;
     delete jobs.construction;
   }
   openPanels.forEach(panel => delete panel.returnTo);
@@ -1443,7 +1643,7 @@ function paintMap() {
   ctx.setLineDash([]);
   ctx.strokeStyle = palette.route;
   ctx.lineWidth = 7;
-  const route = visibleRoute();
+  const { route } = mapRoute();
   route.slice(1).forEach((id, i) => {
     const prior = route[i];
     if (!connected(prior, id)) ctx.setLineDash([8, 6]);
