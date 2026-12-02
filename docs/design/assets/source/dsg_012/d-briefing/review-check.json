@@ -1,8 +1,10 @@
 {
   "status": "PASS",
-  "revision": "D 0.7.1",
+  "revision": "D 0.9.1",
+  "baseSha": "c3c1b36a11d327befdc63bbfd42662225a5d0c21",
   "browser": "Chrome 158.0.8127.38",
-  "assertionsPassed": 22,
+  "browserInput": "Chrome DevTools Protocol, dispatched mouse and wheel input",
+  "assertionsPassed": 65,
   "frameCssPx": [
     [
       1440,
@@ -21,15 +23,117 @@
       610
     ]
   ],
-  "tests": [
-    "Left-aligned icon-only tools, mouse and keyboard tooltips, individual popup open and close",
-    "Business and fixed-day P07 report open together, with report query and return",
-    "Reciprocal links between D and the A/B/C comparison, and the D report link",
-    "No browser JavaScript exceptions"
+  "defaultJobsPopupCssPx": [
+    760,
+    452
   ],
+  "tests": [
+    "default dimensions",
+    "desktop review chooser",
+    "desktop review market",
+    "desktop review B01 detail",
+    "detail scrolls only in body",
+    "desktop review list return",
+    "desktop review B02 detail",
+    "desktop review chooser return",
+    "desktop review proposal",
+    "desktop review proposal return",
+    "map bounds stable",
+    "manual movement",
+    "manual resize both axes",
+    "manual size chooser",
+    "manual size market",
+    "manual size B01 detail",
+    "manual size list return",
+    "manual size chooser return",
+    "manual size proposal",
+    "manual size proposal return",
+    "compact size",
+    "compact preset chooser",
+    "compact preset market",
+    "compact preset B01 detail",
+    "compact preset list return",
+    "compact preset chooser return",
+    "compact preset proposal",
+    "compact preset proposal return",
+    "1280x720 fits viewport",
+    "1280x720 chooser",
+    "1280x720 market",
+    "1280x720 B01 detail",
+    "1280x720 list return",
+    "1280x720 chooser return",
+    "1280x720 proposal",
+    "1280x720 proposal return",
+    "1152x663 fits viewport",
+    "1152x663 chooser",
+    "1152x663 market",
+    "1152x663 B01 detail",
+    "1152x663 list return",
+    "1152x663 chooser return",
+    "1152x663 proposal",
+    "1152x663 proposal return",
+    "650x610 fits viewport",
+    "650x610 chooser",
+    "650x610 market",
+    "650x610 B01 detail",
+    "650x610 list return",
+    "650x610 chooser return",
+    "650x610 proposal",
+    "650x610 proposal return",
+    "P07 query uses standard shell",
+    "P07 detail uses same shell",
+    "P07 returns to report control",
+    "public A/B/C and evidence links resolve",
+    "public A/B/C links back to D",
+    "won pending",
+    "won accepted",
+    "won decided",
+    "lost pending",
+    "lost accepted",
+    "lost decided",
+    "B02 remains read-only",
+    "no JavaScript exceptions"
+  ],
+  "javascriptSyntax": "PASS",
+  "repositoryPolicyCheck": "PASS",
   "gameTests": "NOT_RUN",
   "godotLoad": "NOT_RUN",
   "productGui": "NOT_RUN",
   "gameBuild": "NOT_RUN",
-  "participantUsability": "NOT_RUN"
+  "participantUsability": "NOT_RUN",
+  "previousPublishedRevision": {
+    "status": "PASS",
+    "revision": "D 0.7.1",
+    "browser": "Chrome 158.0.8127.38",
+    "assertionsPassed": 22,
+    "frameCssPx": [
+      [
+        1440,
+        900
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1152,
+        663
+      ],
+      [
+        650,
+        610
+      ]
+    ],
+    "tests": [
+      "Left-aligned icon-only tools, mouse and keyboard tooltips, individual popup open and close",
+      "Business and fixed-day P07 report open together, with report query and return",
+      "Reciprocal links between D and the A/B/C comparison, and the D report link",
+      "No browser JavaScript exceptions"
+    ],
+    "gameTests": "NOT_RUN",
+    "godotLoad": "NOT_RUN",
+    "productGui": "NOT_RUN",
+    "gameBuild": "NOT_RUN",
+    "participantUsability": "NOT_RUN"
+  }
 }

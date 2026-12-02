@@ -122,6 +122,7 @@
 }
 .briefing .popup-footer button.action { min-height: 35px; }
 .briefing .popup[data-popup="finance"] { --sheet-w: 548px; }
+.briefing .popup[data-popup="jobs"] { --sheet-w: 760px; height: 452px; }
 .briefing .map-key { left: var(--padding); right: auto; }
 .briefing .map-stage { z-index: 0; }
 .briefing .map-node .node-dot { border-width: 2px; }
@@ -173,6 +174,68 @@
 .briefing .report-key { display: block; }
 .briefing .message { margin-top: 6px; }
 .briefing .brief-footer-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.jobs-paths {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 0 3px;
+}
+.jobs-path {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-height: 216px;
+  padding: 16px; border: 1px solid #ced9e6; border-top: 3px solid var(--accent);
+  background: #edf2f8; color: var(--ink); text-align: left;
+}
+.jobs-path:hover { background: #e3ecf7; }
+.jobs-path-proposal { background: #f2f0e6; border-color: #dbd6c6; border-top-color: #76664a; }
+.jobs-path-proposal:hover { background: #ebe6d6; }
+.jobs-path:focus-visible { outline-offset: -3px; }
+.jobs-path-icon { display: grid; place-items: center; width: 34px; height: 34px; background: #dce6f2; color: var(--accent); }
+.jobs-path-proposal .jobs-path-icon { background: #e7dfcc; color: #695837; }
+.jobs-path-category, .jobs-path-description { color: var(--muted); font-size: 12px; }
+.jobs-path strong { font-size: 23px; letter-spacing: -.04em; line-height: 1.15; }
+.jobs-path-description { line-height: 1.45; word-break: keep-all; }
+.jobs-path-link {
+  display: flex; justify-content: space-between; align-self: stretch; gap: 8px; margin-top: auto;
+  padding-top: 8px; border-top: 1px solid #c8d4e1; color: var(--accent); font-weight: 700; font-size: 12px;
+}
+.jobs-path-proposal .jobs-path-link { border-color: #d8d0bd; color: #695837; }
+.proposal-steps { padding-inline-start: 24px; margin-block: 14px; }
+.proposal-steps li { padding: 5px 0; }
+.proposal-note { padding: 7px 9px; border-left: 2px solid #76664a; background: #f2f0e6; }
+.tender-list { width: 100%; margin: 10px 0 6px; border-collapse: collapse; font-size: 12px; text-align: left; }
+.tender-list th, .tender-list td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.tender-list thead th { background: var(--active); color: var(--muted); font-size: 11px; }
+.tender-list tbody th { padding: 0; }
+.tender-list tbody tr:is(:hover, :focus-within, [data-selected="true"]) { background: var(--active); }
+.tender-deadline { font-variant-numeric: tabular-nums; }
+.tender-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%;
+  padding: 8px 6px; border: 0; background: transparent; color: var(--accent); text-align: left;
+}
+.tender-row:focus-visible { outline-offset: -2px; }
+.tender-row strong, .tender-row small { grid-column: 1; }
+.tender-row small { margin-top: 3px; color: var(--muted); }
+.tender-row-arrow { grid-area: 1 / 2 / span 2; padding-inline-start: 5px; font-size: 20px; }
+.tender-example {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; margin-top: 8px;
+  font-size: 12px; color: var(--muted);
+}
+.tender-example select { min-width: 0; max-width: 100%; padding: 4px 6px; font-size: 12px; }
+.tender-example small { flex-basis: 100%; font-size: 11px; }
+.tender-terms, .tender-record { margin: 10px 0; }
+.tender-terms h3, .tender-record h3, .tender-contract h3, .tender-result h3 { margin: 0 0 5px; font-size: 13px; }
+.tender-terms dl { margin: 0; }
+.tender-terms dl > div {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px;
+  padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px;
+}
+.tender-terms dt { color: var(--muted); }
+.tender-terms dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.tender-record { padding: 7px 8px; background: var(--active); }
+.tender-record p { margin: 0; color: var(--muted); font-size: 12px; }
+.tender-result { margin: 9px 0 6px; padding: 7px 8px; background: var(--active); border-left: 3px solid var(--accent); }
+.tender-result[data-outcome="lost"] { background: var(--warn-bg); border-color: var(--warn); }
+.tender-result p { margin: 3px 0 0; }
+.tender-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.tender-scores dt { color: var(--muted); font-size: 11px; }
+.tender-scores dd { margin: 0; font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
 @container (min-width: 620px) {
   .report-periods.has-closed-report { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -181,6 +244,13 @@
   .metrics > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px; }
   .metrics dd { margin: 0; }
   .metrics .cost-values span { gap: 8px; }
+  .tender-list th, .tender-list td { padding-inline: 4px; }
+  .tender-list tbody th { padding: 0; }
+  .tender-list .pill { padding-inline: 4px; }
+}
+@container (max-width: 540px) {
+  .jobs-paths { grid-template-columns: minmax(0, 1fr); }
+  .jobs-path { min-height: 162px; }
 }
 @container (max-width: 370px) {
   .briefing .station-list { grid-template-columns: minmax(0, 1fr); }
