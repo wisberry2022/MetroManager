@@ -1,0 +1,1326 @@
+{
+  "schema_version": 1,
+  "system": {
+    "name": "MetroManager UI Design System",
+    "id": "metromanager-ui",
+    "version": "0.1.0-draft.2",
+    "status": "SELECTED_D_DESIGN_REVIEW",
+    "direction": "D / management briefing",
+    "source_main": "a90e8594fd52af577fced1bdaf782d4dcbed2460",
+    "concept_merge": "a90e8594fd52af577fced1bdaf782d4dcbed2460",
+    "station_content": "2026.11.29-approved.1",
+    "locale": "ko-KR",
+    "initial_consumers": [
+      "S01",
+      "P07"
+    ],
+    "derived_from": "0.1.0-draft.1",
+    "concept_version": "0.13.0",
+    "source_kind": "pinned browser mockup and design rules",
+    "release_rendering": "NOT_VERIFIED"
+  },
+  "token_groups": [
+    {
+      "group": "color",
+      "unit": "sRGB RGBA",
+      "roles": [
+        "color.surface.map",
+        "color.surface.panel",
+        "color.surface.popup",
+        "color.text.primary",
+        "color.text.secondary",
+        "color.text.unavailable",
+        "color.border.default",
+        "color.action.primary",
+        "color.action.on-primary",
+        "color.state.selected",
+        "color.state.focus",
+        "color.state.warning",
+        "color.state.error",
+        "color.map.route",
+        "color.map.candidate"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "color.surface.map": "#EDF0ED",
+        "color.surface.panel": "#ECEEE9",
+        "color.surface.popup": "#FFFCF6",
+        "color.text.primary": "#192940",
+        "color.text.secondary": "#4F5F73",
+        "color.text.unavailable": {
+          "basis": "shared.css disabled-control rendering",
+          "control_opacity": 0.5,
+          "explanation": "render reason separately in secondary or primary text"
+        },
+        "color.border.default": "#DEDDD4",
+        "color.action.primary": "#203E6A",
+        "color.action.on-primary": "#FFFFFF",
+        "color.state.selected": "#E9EEF5",
+        "color.state.focus": "#1D63AD",
+        "color.state.warning": "#79440B",
+        "color.state.error": "#842D28",
+        "color.map.route": "#254D7E",
+        "color.map.candidate": "#687887"
+      },
+      "reference_unit": "sRGB",
+      "product_status": "NOT_VERIFIED"
+    },
+    {
+      "group": "type",
+      "unit": "Godot 논리 px 또는 명시한 배수",
+      "roles": [
+        "type.font.ui",
+        "type.font.fallback",
+        "type.size.title",
+        "type.size.body",
+        "type.size.small",
+        "type.size.numeric",
+        "type.weight.regular",
+        "type.weight.emphasis",
+        "type.line-height.title",
+        "type.line-height.body",
+        "type.line-height.dense"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "type.font.ui": [
+          "Malgun Gothic",
+          "맑은 고딕"
+        ],
+        "type.font.fallback": [
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "type.size.title": 19,
+        "type.size.body": 14,
+        "type.size.small": 11,
+        "type.size.numeric": 18,
+        "type.weight.regular": 400,
+        "type.weight.emphasis": 700,
+        "type.line-height.title": 1.23,
+        "type.line-height.body": 1.38,
+        "type.line-height.dense": 1.35
+      },
+      "reference_unit": "CSS px, ratios, weights or font stack",
+      "product_status": "NOT_VERIFIED"
+    },
+    {
+      "group": "space",
+      "unit": "Godot 논리 px",
+      "roles": [
+        "space.inline",
+        "space.stack",
+        "space.control.padding",
+        "space.panel.padding",
+        "space.section.gap"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "space.inline": 6,
+        "space.stack": 8,
+        "space.control.padding": 8,
+        "space.panel.padding": 16,
+        "space.section.gap": 12
+      },
+      "reference_unit": "mockup CSS px",
+      "product_status": "NOT_VERIFIED"
+    },
+    {
+      "group": "size",
+      "unit": "Godot 논리 px",
+      "roles": [
+        "size.control.hit-min",
+        "size.row.min",
+        "size.icon.default",
+        "size.popup.width-min",
+        "size.popup.width-max",
+        "size.popup.height-max",
+        "size.focus.stroke"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "size.control.hit-min": {
+          "observed_exceptions_css_px": [
+            20,
+            26,
+            27,
+            29,
+            30
+          ],
+          "proposed_minimum_godot_logical_px": 32,
+          "release_gui": "NOT_VERIFIED"
+        },
+        "size.row.min": 29,
+        "size.icon.default": 22,
+        "size.popup.width-min": 320,
+        "size.popup.width-max": {
+          "basis": "scene content",
+          "deduction_css_px": 24
+        },
+        "size.popup.height-max": {
+          "basis": "scene content",
+          "deduction_css_px": 24
+        },
+        "size.focus.stroke": 3
+      },
+      "reference_unit": "mockup CSS px except explicit design target",
+      "product_status": "NOT_VERIFIED"
+    },
+    {
+      "group": "shape",
+      "unit": "Godot 논리 px",
+      "roles": [
+        "shape.border.width",
+        "shape.radius.control",
+        "shape.radius.popup"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "shape.border.width": 1,
+        "shape.radius.control": 0,
+        "shape.radius.popup": 0
+      },
+      "reference_unit": "mockup CSS px",
+      "product_status": "NOT_VERIFIED"
+    },
+    {
+      "group": "layer",
+      "unit": "relative order",
+      "roles": [
+        "layer.map",
+        "layer.map.labels",
+        "layer.workbar",
+        "layer.popup",
+        "layer.focus"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "layer.map": 0,
+        "layer.map.labels": 1,
+        "layer.workbar": 2,
+        "layer.popup": 3,
+        "layer.focus": 4
+      },
+      "reference_unit": "relative semantic layering",
+      "product_status": "NOT_VERIFIED"
+    },
+    {
+      "group": "icon",
+      "unit": "semantic role",
+      "roles": [
+        "icon.map",
+        "icon.plan",
+        "icon.business",
+        "icon.company",
+        "icon.finance",
+        "icon.back",
+        "icon.close",
+        "icon.warning",
+        "icon.error"
+      ],
+      "resolved_values": null,
+      "reference_values": {
+        "icon.map": "map legend and station reading on the canvas; no separate map tool button",
+        "icon.plan": "route marker",
+        "icon.business": "business-case marker",
+        "icon.company": "company building marker",
+        "icon.finance": "report marker",
+        "icon.back": "labeled return action",
+        "icon.close": "×",
+        "icon.warning": "reason text and warning-tone status; icon depends on component",
+        "icon.error": "error text and error-tone status; icon depends on component"
+      },
+      "reference_unit": "semantic role",
+      "product_status": "NOT_VERIFIED"
+    }
+  ],
+  "components": [
+    {
+      "id": "map-station",
+      "name": "Map Station",
+      "variants": [
+        "candidate",
+        "on-draft-route",
+        "on-operating-route"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "selected",
+        "unavailable",
+        "obscured-by-window"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P06"
+      ],
+      "token_roles": [
+        "color.surface.map",
+        "color.map.route",
+        "color.map.candidate",
+        "color.state.selected",
+        "color.state.focus",
+        "type.size.small",
+        "layer.map.labels"
+      ],
+      "contracts": [
+        "station-id",
+        "read-before-edit",
+        "name-fallback",
+        "stable-id-separate-from-sequence",
+        "obscured-map-input-guard"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_map.gd",
+        "scripts/ui/stage1_view.gd"
+      ],
+      "handoff_cases": [
+        "DS-01",
+        "DS-03",
+        "DS-08"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    },
+    {
+      "id": "workbar",
+      "name": "Workbar",
+      "variants": [
+        "plan",
+        "business",
+        "company",
+        "finance"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "active",
+        "unavailable",
+        "open"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P01",
+        "P02",
+        "company-proposal",
+        "P05",
+        "P06"
+      ],
+      "token_roles": [
+        "color.surface.panel",
+        "color.state.selected",
+        "color.state.focus",
+        "size.icon.default",
+        "size.control.hit-min",
+        "layer.workbar"
+      ],
+      "contracts": [
+        "popup-entry",
+        "reason-visible",
+        "toggle-one-window",
+        "simultaneous-windows",
+        "tooltip-on-pointer-or-keyboard-focus"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_view.gd",
+        "scenes/stage1.tscn"
+      ],
+      "handoff_cases": [
+        "DS-04",
+        "DS-07"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null,
+      "legacy_variant_migration": {
+        "map": "map-station and map legend in the standard game view"
+      }
+    },
+    {
+      "id": "action-button",
+      "name": "Action Button",
+      "variants": [
+        "primary",
+        "secondary",
+        "icon"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "pressed",
+        "unavailable",
+        "pending",
+        "locked"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P01",
+        "P02",
+        "company-proposal",
+        "P05",
+        "P06"
+      ],
+      "token_roles": [
+        "color.action.primary",
+        "color.action.on-primary",
+        "color.text.unavailable",
+        "color.state.focus",
+        "shape.radius.control",
+        "size.control.hit-min",
+        "space.control.padding"
+      ],
+      "contracts": [
+        "allowed-action",
+        "reason-visible",
+        "read-before-edit",
+        "read-vs-command",
+        "action-guard-and-reason",
+        "effect-time-distinct-from-request",
+        "plan-lock-blocks-edit-and-undo-use-existing-validity-and-supply-condition-for-prediction"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_view.gd",
+        "scripts/ui/finance_view.gd"
+      ],
+      "handoff_cases": [
+        "DS-02",
+        "DS-06",
+        "DS-07",
+        "DS-08",
+        "DS-09"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    },
+    {
+      "id": "select-field",
+      "name": "Select Field",
+      "variants": [
+        "report-day",
+        "station-read",
+        "window-placement",
+        "surface-transparency"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "expanded",
+        "selected",
+        "unavailable",
+        "error",
+        "pending"
+      ],
+      "consumers": [
+        "P07",
+        "S01",
+        "company-proposal",
+        "P05"
+      ],
+      "token_roles": [
+        "color.border.default",
+        "color.state.focus",
+        "color.state.error",
+        "type.size.body",
+        "size.control.hit-min",
+        "space.control.padding"
+      ],
+      "contracts": [
+        "report-key",
+        "allowed-action",
+        "visual-control-no-game-effect",
+        "stable-selection-and-preset"
+      ],
+      "existing_consumers": [
+        "scripts/ui/finance_view.gd",
+        "scripts/ui/stage1_session.gd"
+      ],
+      "handoff_cases": [
+        "DS-05",
+        "DS-06"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    },
+    {
+      "id": "item-list",
+      "name": "Item List",
+      "variants": [
+        "station-candidates",
+        "route-order",
+        "business-candidates",
+        "business-path-cards",
+        "tender-table",
+        "progress-steps",
+        "construction-provider"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "selected",
+        "empty",
+        "unavailable",
+        "error",
+        "empty-result",
+        "not-yet-generated",
+        "not-supplied"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P01",
+        "P02",
+        "company-proposal",
+        "P05"
+      ],
+      "token_roles": [
+        "color.state.selected",
+        "color.state.focus",
+        "type.size.body",
+        "size.row.min",
+        "space.inline",
+        "shape.border.width"
+      ],
+      "contracts": [
+        "station-id",
+        "read-before-edit",
+        "candidate-is-not-eligibility",
+        "stable-item-identity",
+        "read-selection-vs-explicit-edit",
+        "maintain-order-and-context"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_view.gd",
+        "scripts/ui/tender_view.gd"
+      ],
+      "handoff_cases": [
+        "DS-01",
+        "DS-02",
+        "DS-03",
+        "DS-06",
+        "DS-08",
+        "DS-09"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    },
+    {
+      "id": "panel",
+      "name": "Panel",
+      "variants": [
+        "station-detail",
+        "company-summary",
+        "current-finance",
+        "closed-report",
+        "time-control",
+        "financial-overview",
+        "current-forecast",
+        "previous-forecast",
+        "construction-progress",
+        "observed-operations"
+      ],
+      "states": [
+        "default",
+        "empty",
+        "error",
+        "pending",
+        "not-yet-generated",
+        "not-supplied"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P05",
+        "P06"
+      ],
+      "token_roles": [
+        "color.surface.panel",
+        "color.border.default",
+        "type.size.title",
+        "type.size.body",
+        "space.panel.padding",
+        "space.section.gap"
+      ],
+      "contracts": [
+        "station-id",
+        "current-vs-closed",
+        "zero-vs-empty",
+        "status-reason-next-action",
+        "observed-vs-estimated",
+        "total-assets-heading-and-help-with-no-number-until-complete-valued-source"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_view.gd",
+        "scripts/ui/finance_view.gd",
+        "scenes/finance_panel.tscn"
+      ],
+      "handoff_cases": [
+        "DS-01",
+        "DS-03",
+        "DS-05",
+        "DS-07",
+        "DS-08",
+        "DS-09",
+        "DS-10"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    },
+    {
+      "id": "popup",
+      "name": "Popup",
+      "variants": [
+        "station-plan",
+        "business-list",
+        "company-info",
+        "finance-report",
+        "business-workflow",
+        "asset-help"
+      ],
+      "states": [
+        "closed",
+        "open",
+        "returning",
+        "error",
+        "moving",
+        "resizing",
+        "active",
+        "inactive"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P01",
+        "P02",
+        "company-proposal",
+        "P05",
+        "P06"
+      ],
+      "token_roles": [
+        "color.surface.popup",
+        "shape.radius.popup",
+        "size.popup.width-min",
+        "size.popup.width-max",
+        "size.popup.height-max",
+        "layer.popup",
+        "layer.focus",
+        "icon.close",
+        "icon.back"
+      ],
+      "contracts": [
+        "popup-entry",
+        "return-context",
+        "view-only-navigation",
+        "separate-instance-per-launcher",
+        "no-map-resize",
+        "preserve-bounds-across-business-pages",
+        "restore-valid-opener-and-reading-state",
+        "surface-alpha-does-not-change-input",
+        "asset-help-retains-current-finance-context-and-restores-focus"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_view.gd",
+        "scripts/ui/stage1_reading_scroll.gd",
+        "scenes/stage1.tscn"
+      ],
+      "handoff_cases": [
+        "DS-04",
+        "DS-06",
+        "DS-07",
+        "DS-09"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    },
+    {
+      "id": "status-message",
+      "name": "Status Message",
+      "variants": [
+        "info",
+        "warning",
+        "error",
+        "action-reason"
+      ],
+      "states": [
+        "default",
+        "pending",
+        "locked",
+        "error",
+        "unavailable",
+        "valid-zero",
+        "empty-result",
+        "not-yet-generated",
+        "not-supplied",
+        "supply-failed",
+        "asset-valuation-incomplete",
+        "verified-not-applicable-component"
+      ],
+      "consumers": [
+        "S01",
+        "P07",
+        "P02",
+        "company-proposal",
+        "P05",
+        "P06"
+      ],
+      "token_roles": [
+        "color.text.secondary",
+        "color.state.warning",
+        "color.state.error",
+        "type.size.body",
+        "icon.warning",
+        "icon.error"
+      ],
+      "contracts": [
+        "reason-visible",
+        "zero-vs-empty",
+        "zero-empty-unreported-and-error-are-distinct",
+        "reason-source-and-next-action",
+        "distinguish-total-assets-missing-source-from-incomplete-asset-valuation-and-verified-inapplicability"
+      ],
+      "existing_consumers": [
+        "scripts/ui/stage1_view.gd",
+        "scripts/ui/finance_view.gd"
+      ],
+      "handoff_cases": [
+        "DS-02",
+        "DS-03",
+        "DS-05",
+        "DS-06",
+        "DS-07",
+        "DS-08",
+        "DS-09",
+        "DS-10"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null,
+      "legacy_state_migration": {
+        "empty": [
+          "empty-result",
+          "not-yet-generated",
+          "not-supplied"
+        ]
+      }
+    },
+    {
+      "id": "value-row",
+      "name": "Value Row",
+      "variants": [
+        "game-currency",
+        "game-minutes",
+        "trip-count",
+        "plain-value",
+        "percentage",
+        "amount-due",
+        "total-assets-carrying-amount"
+      ],
+      "states": [
+        "default",
+        "valid-zero",
+        "error",
+        "not-yet-generated",
+        "not-supplied",
+        "supply-failed"
+      ],
+      "consumers": [
+        "P07",
+        "S01",
+        "company-proposal",
+        "P05",
+        "P06"
+      ],
+      "token_roles": [
+        "color.text.primary",
+        "color.text.secondary",
+        "type.size.numeric",
+        "type.size.small",
+        "type.line-height.dense",
+        "space.inline"
+      ],
+      "contracts": [
+        "current-vs-closed",
+        "zero-vs-empty",
+        "amount-units",
+        "amount-unit-and-period",
+        "accrued-paid-and-outstanding-separated",
+        "label-unpaid-operating-cost-only-for-operating-cost-source",
+        "funds-unpaid-is-operating-cost-arrears-and-construction-payable-is-separate",
+        "consume-total-assets-from-the-source-with-no-ui-valuation",
+        "only-display-complete-same-basis-and-observation"
+      ],
+      "existing_consumers": [
+        "scripts/ui/finance_view.gd",
+        "scripts/ui/operations_view.gd"
+      ],
+      "handoff_cases": [
+        "DS-05",
+        "DS-07",
+        "DS-08",
+        "DS-09",
+        "DS-10"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null,
+      "legacy_state_migration": {
+        "empty": [
+          "not-yet-generated",
+          "not-supplied",
+          "supply-failed"
+        ]
+      }
+    },
+    {
+      "id": "disclosure",
+      "name": "Disclosure",
+      "variants": [
+        "report-detail",
+        "funds-detail",
+        "all-stations",
+        "decision-evidence",
+        "prior-forecast"
+      ],
+      "states": [
+        "closed",
+        "expanded",
+        "focus"
+      ],
+      "consumers": [
+        "P07",
+        "S01",
+        "P06"
+      ],
+      "token_roles": [
+        "color.state.focus",
+        "type.size.body",
+        "size.control.hit-min",
+        "space.stack"
+      ],
+      "contracts": [
+        "return-context",
+        "current-vs-closed",
+        "preserve-expanded-state-on-valid-return",
+        "same-entity-and-period"
+      ],
+      "existing_consumers": [
+        "scripts/ui/finance_view.gd",
+        "scripts/ui/stage1_reading_scroll.gd"
+      ],
+      "handoff_cases": [
+        "DS-05",
+        "DS-06",
+        "DS-07",
+        "DS-08",
+        "DS-10"
+      ],
+      "product_implementation_ref": null,
+      "product_implementation_sha": null
+    }
+  ],
+  "compositions": {
+    "S01": [
+      "map-station",
+      "workbar",
+      "action-button",
+      "item-list",
+      "panel",
+      "popup",
+      "status-message",
+      "select-field",
+      "disclosure",
+      "value-row"
+    ],
+    "P07": [
+      "map-station",
+      "workbar",
+      "action-button",
+      "select-field",
+      "item-list",
+      "panel",
+      "popup",
+      "status-message",
+      "value-row",
+      "disclosure"
+    ],
+    "P01": [
+      "workbar",
+      "popup",
+      "item-list",
+      "panel",
+      "action-button",
+      "status-message"
+    ],
+    "P02": [
+      "popup",
+      "panel",
+      "value-row",
+      "status-message",
+      "action-button"
+    ],
+    "company-proposal": [
+      "popup",
+      "panel",
+      "select-field",
+      "item-list",
+      "status-message",
+      "value-row",
+      "action-button"
+    ],
+    "P05": [
+      "popup",
+      "panel",
+      "item-list",
+      "status-message",
+      "value-row",
+      "action-button"
+    ],
+    "P06": [
+      "popup",
+      "panel",
+      "value-row",
+      "disclosure",
+      "status-message",
+      "action-button"
+    ]
+  },
+  "implementation": {
+    "status": "NOT_PROVIDED",
+    "required_mapping_fields": [
+      "system_id",
+      "design_version",
+      "component_id",
+      "implementation_ref",
+      "implementation_sha",
+      "theme_types",
+      "variants",
+      "token_roles",
+      "state_source",
+      "input_and_events",
+      "action_guards",
+      "focus_and_return",
+      "consuming_screens",
+      "test_case_ids",
+      "evidence_ref",
+      "review_state",
+      "spec_source_sha",
+      "viewport_and_scaling",
+      "font_source_and_fallback",
+      "state_reason",
+      "return_context_key"
+    ],
+    "asset_valuation_proposal": {
+      "owner": "AGT-DEV-0004",
+      "source_sha256": "4b2dc458ea8c477865499e6838ade3c086b5a63b01c2024c85c7e71bfb225c28",
+      "basis_main": "9302b8f646530f963a3a027b7860cfc758060654",
+      "adopted_design_sha": "a90e8594fd52af577fced1bdaf782d4dcbed2460",
+      "design_version": "0.1.0-draft.2",
+      "policy_reference": "PM027-ASSET-2026.12.03-approved.1",
+      "state": "STATIC_LOCAL_PROPOSAL_ONLY",
+      "ticket": "NOT_ASSIGNED",
+      "schedule": "NOT_SCHEDULED",
+      "proposed_max_paths": {
+        "supply_and_verification": 10,
+        "including_hud_p07_display": 13
+      },
+      "dev_estimated_person_days": {
+        "supply_and_impact_automation": [
+          5,
+          8
+        ],
+        "additional_display_and_dev_checks": [
+          1,
+          2
+        ]
+      },
+      "estimate_excludes": [
+        "independent Design GUI review",
+        "Owner waiting time",
+        "new impairment system",
+        "replacement of existing P07 project results"
+      ],
+      "verification_case_ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07"
+      ],
+      "proposed_observations": {
+        "current_hud": "end-of-minute observations, T_COMPLETE",
+        "closed_p07": "immutable prior-day evaluation after previous interval and before new midnight events",
+        "legacy_report_missing_asset": "only the asset area is not provided; leave valid P07 and current cash data available",
+        "repair_completion": "valid repair completion for the same contract and payment event, not removal of the procedure",
+        "first_open_eligibility": "first effective eligibility after validation and before the same-minute open command"
+      },
+      "approval_needed": [
+        "product changes",
+        "new execution",
+        "Git submission"
+      ],
+      "validation": {
+        "game_tests": "NOT_RUN",
+        "godot_load": "NOT_RUN",
+        "product_gui": "NOT_RUN",
+        "independent_gui": "NOT_RUN",
+        "build": "NOT_RUN",
+        "performance": "NOT_RUN"
+      },
+      "source_label": "DEV asset valuation implementation plan (local-only)"
+    }
+  },
+  "reference_profiles": {
+    "popup_size_css_px": {
+      "default_plan_company_and_assets_width": 454,
+      "default_finance_width": 548,
+      "default_jobs": [
+        760,
+        452
+      ],
+      "drag_min": [
+        320,
+        260
+      ],
+      "keyboard_width_presets": [
+        354,
+        720
+      ],
+      "scene_inset": 12
+    },
+    "thresholds_css_px": {
+      "finance_two_columns_at_min": 620,
+      "job_paths_one_column_at_max": 540,
+      "compact_content_at_max": 415,
+      "station_list_one_column_at_max": 370
+    },
+    "popup_surface": {
+      "header": "#F3EEE3",
+      "footer": "#FAF6EB",
+      "default_transparency_percent": 0,
+      "max_transparency_percent": 45,
+      "step_percent": 5,
+      "opacity_scope": "surface only",
+      "high_contrast_text_backing": "DESIGN_FOLLOWUP"
+    },
+    "map_route": {
+      "station_marker_css_px": 28,
+      "station_radius_percent": 50,
+      "route_width_css_px": 7,
+      "candidate_width_css_px": 1.5,
+      "candidate_dash_css_px": [
+        4,
+        6
+      ]
+    },
+    "colors": {
+      "warning_background": "#F7E8D4",
+      "error_background": "#F5E2DF",
+      "hud_background": "#1D2E48",
+      "hud_focus": "#CFEBFF"
+    },
+    "font_supply": {
+      "actual_browser_glyphs": "MalgunGothicBold",
+      "platform": "installed Windows system font",
+      "known_system_files": [
+        "malgun.ttf",
+        "malgunbd.ttf",
+        "malgunsl.ttf"
+      ],
+      "redistribution": "NO_RIGHTS_CONFIRMED",
+      "product_font_and_fallback": "NOT_VERIFIED",
+      "known_system_file_version": "6.69"
+    },
+    "finances": {
+      "headline_total_assets": "OWNER_APPROVED_VALUATION_PRODUCT_VALUE_NOT_PROVIDED",
+      "p07_unpaid_operating_cost": "CONFIRMED_FUNDS_UNPAID_BALANCE_B",
+      "value_zero_is_valid": true,
+      "total_assets_definition": {
+        "reviewer": "AGT-PLN-0003",
+        "owner_direction": "REAL_WORLD_ASSET_CONCEPT_CONFIRMED",
+        "status": "OWNER_APPROVED",
+        "source_record": {
+          "section": "10",
+          "sha256": "9cba5d2eadc67c8eb2f8a53aca4f813f8f1a1e15beae6259c00220abbadba9bf",
+          "label": "Planning approval review (local-only)"
+        },
+        "measurement": "recognized assets controlled by the company with economic benefit, measured at carrying amount before deducting liabilities",
+        "components": [
+          "cash_assets",
+          "other_recognized_current_assets",
+          "construction_in_progress_carrying_amount",
+          "in_service_facilities_carrying_amount",
+          "other_recognized_noncurrent_assets"
+        ],
+        "facility_carrying_amount": "recognized_acquisition_cost - accumulated_depreciation - accumulated_impairment",
+        "cash_rule": "restricted balance is included once in total cash; free and available cash are derived, and reservations are not additional assets",
+        "eligible_cost_rule": "recognize qualifying incurred cost once; payment and reclassification do not create a second cost",
+        "liability_rule": "liabilities do not reduce the sum directly; actual settlements may reduce cash",
+        "approval_reference": "PM027-ASSET-2026.12.03-approved.1",
+        "prior_definition_section": "9",
+        "approved_valuation_rules": {
+          "AR-01": {
+            "unit": "one facility bundle per MVP construction contract",
+            "identity": [
+              "company",
+              "run",
+              "project",
+              "construction contract"
+            ],
+            "per_station_or_vehicle_allocation": false
+          },
+          "AR-02": {
+            "standard_normal_cost": 600000,
+            "fast_base_normal_cost": 720000,
+            "first_prespecified_preopening_repair": 20000,
+            "fast_normal_cost_including_repair": 740000,
+            "recognition": "successful actual repair payment to construction advance; one reclassification to construction in progress on accepted successful completion",
+            "exclude_duplicate_recognition": [
+              "unpaid construction settlement",
+              "advance reclassification",
+              "construction in progress to facility"
+            ]
+          },
+          "AR-03": {
+            "available_for_use_time": "first effective game minute at which all opening prerequisites are met",
+            "first_depreciated_interval": "first elapsed interval after available for use",
+            "substitute_time_fields": [],
+            "open_request_delay_changes_start": false,
+            "missing_first_eligibility_event": "NOT_PROVIDED"
+          },
+          "AR-04": {
+            "method": "straight line",
+            "life_game_years": 30,
+            "residual": 0,
+            "assessment_month_days": 30,
+            "assessment_year_months": 12,
+            "assessment_life_game_days": 10800,
+            "assessment_life_game_minutes": 15552000,
+            "accounting_rule": "difference between cumulative floor amounts, no per-minute truncation",
+            "assessment_calendar_only": true,
+            "impairment": "supported loss event and recoverable amount",
+            "recovery_limit": "carrying amount at the same time on the no-impairment path",
+            "new_impairment_or_disposal_system_in_scope": false
+          },
+          "AR-05": {
+            "existing_p07_and_cash_ledger": "PRESERVED",
+            "separate_asset_ledger": true,
+            "close_rule": "after prior interval effects and before new midnight contracts, payments and validation",
+            "previous_report_asset_value": "immutable valuation snapshot keyed by run, close day and policy reference",
+            "fallback_to_current_value": false,
+            "optional_reconciliation": "add only eligible acquisition cost already recorded as a period expense; subtract depreciation and impairment; include eligible impairment reversal without recognizing settlements or reclassifications again"
+          }
+        }
+      },
+      "total_assets_product_data": {
+        "reviewer": "AGT-DEV-0004",
+        "status": "NOT_PROVIDED_IN_MVP",
+        "field": null,
+        "equivalent_field": null,
+        "asset_valuation_ledger": null,
+        "checked_paths": [
+          "scripts/model/initial_company_state.gd",
+          "scripts/model/company_ledger.gd",
+          "scripts/ui/stage1_session.gd",
+          "scripts/ui/stage1_view.gd"
+        ],
+        "minimum_supply": [
+          "company_id",
+          "run_scope",
+          "effective_game_time_or_observation_revision",
+          "valuation_basis_version",
+          "component_amounts_and_applicability",
+          "asset_and_project_identity",
+          "recognized_cost_and_available_for_use_state",
+          "accumulated_depreciation_and_impairment",
+          "complete_total_and_unavailability_reason",
+          "contract-level facility bundle identity",
+          "repair payment and accepted repair completion lineage",
+          "first eligible opening event and effective time",
+          "approved valuation policy reference",
+          "immutable previous-day closing valuation snapshot"
+        ],
+        "product_use": "NOT_VERIFIED",
+        "reusable_inputs": {
+          "cash": {
+            "field": "cash",
+            "meaning": "total cash including restricted cash",
+            "use": "cash component at the same observation"
+          },
+          "normal_construction_accrual": {
+            "field": "accrued",
+            "scope": [
+              "project_id",
+              "construction_contract_id"
+            ],
+            "includes_incurred_unpaid": true,
+            "recognize_again_at_settlement": false
+          },
+          "ordinary_accrual_settlement_example": {
+            "accrued": 625,
+            "paid_before": 416,
+            "payable_before": 209,
+            "cash_change_at_settlement": -209,
+            "accrued_after": 625,
+            "scope": "static review case"
+          }
+        },
+        "source_limitations": {
+          "stations": "station_ids describe the route, not an asset-cost allocation",
+          "per_station_asset_cost": "NOT_PROVIDED",
+          "rolling_stock_asset_register": "NOT_PROVIDED",
+          "construction_cost_ledger": "ordinary accrual and defect repair share construction_cost; the entry has no project ID",
+          "defect_repair_inclusion": "APPROVED_AR_02_PRESCRIBED_FIRST_PREOPENING_REPAIR"
+        },
+        "source_handoff_candidate": {
+          "origin": "construction service",
+          "required_meanings": [
+            "project identity",
+            "construction contract identity",
+            "ordinary accrual or defect repair classification",
+            "effective game time",
+            "deduplication identity"
+          ],
+          "implementation": "NOT_PROVIDED"
+        },
+        "implementation_authorization": "OWNER_APPROVAL_PENDING",
+        "git_authorization": "OWNER_APPROVAL_PENDING"
+      },
+      "product_value_disposition": "DISPLAY_UNAVAILABLE_STATE_WITHOUT_NUMBER",
+      "separate_cash_display": {
+        "field": "cash",
+        "unit": "integer game currency",
+        "s01_current": "current.funds",
+        "p07_current": "finance_ui.current_funds",
+        "p07_closed": "report.value.closing_funds",
+        "time_rule": "current observation minute or selected closed day, respectively"
+      },
+      "p05_unpaid_construction": "CONFIRMED_CONSTRUCTION_PAYABLE_PER_PROJECT",
+      "debt_payment": "OPERATING_COST_ARREARS_PAYMENT",
+      "report_states": {
+        "selected_report_key": "run_scope/day-N",
+        "unavailable": "UNAVAILABLE",
+        "failed": "FAILED",
+        "keep_valid_current_funds": true
+      },
+      "total_assets_presentation": {
+        "label": "총 자산",
+        "unavailable_value": "—",
+        "current_supply_state": "NOT_PROVIDED",
+        "missing_status": "자산 평가 자료 미공급",
+        "calculating_status": "계산 중",
+        "error_status": "자산 평가 확인 불가",
+        "help_accessible_name": "총 자산 설명",
+        "help_text": "현금과 회사가 보유한 건설 중 자산·시설 등 인식된 자산의 장부금액 합계입니다. 부채를 차감하기 전 금액입니다. 신규 약정 가용금은 자금 상세에서 확인할 수 있습니다.",
+        "normal_unit": "integer game currency",
+        "display_rule": "only the complete supplied value for the same company, run, valuation basis and effective observation time",
+        "zero_rule": "valid only as a confirmed result for all applicable assets",
+        "not_applicable_rule": "exclude only component classes verified as not applicable",
+        "historical_rule": "consume the separately supplied immutable valuation after prior interval effects and before new midnight contracts, payments and validation",
+        "independent_values": [
+          "cash",
+          "available_cash"
+        ],
+        "incomplete_valuation_status": "자산 평가 미완료",
+        "policy_reference": "PM027-ASSET-2026.12.03-approved.1",
+        "policy_status": "OWNER_APPROVED"
+      }
+    }
+  },
+  "case_ids": [
+    "DS-01",
+    "DS-02",
+    "DS-03",
+    "DS-04",
+    "DS-05",
+    "DS-06",
+    "DS-07",
+    "DS-08",
+    "DS-09",
+    "DS-10"
+  ],
+  "department_review": {
+    "date_kst": "2026-12-03",
+    "basis_sha": "a90e8594fd52af577fced1bdaf782d4dcbed2460",
+    "evidence_kind": "DEPARTMENT_STATIC_REPLIES_APPLIED",
+    "participants": [
+      "AGT-DEV-0004",
+      "AGT-PLN-0003"
+    ],
+    "plan_prediction": {
+      "lock_scope": [
+        "plan-edit",
+        "undo"
+      ],
+      "execute_contract": "existing session plan validity and view data readiness; edit/undo lock is separate",
+      "previous_supplied": [
+        "input_revision",
+        "generated_minute",
+        "period_start",
+        "period_end"
+      ],
+      "previous_original_plan_revision": "NOT_PROVIDED",
+      "periods": {
+        "s01": "[T360,T1800)",
+        "company_proposal": "[T360,T1440)"
+      },
+      "execute_guard_sources": [
+        "scripts/ui/stage1_session.gd:113",
+        "scripts/ui/s01_observation_contract.gd:362"
+      ]
+    },
+    "operations_prediction": {
+      "existing_source": "current S01 forecast",
+      "matching_opened_route_identity": "NOT_VERIFIED"
+    },
+    "pending_product_checks": [
+      "Godot font and fallback",
+      "supported window viewport",
+      "translucent contrast and input geometry",
+      "independent windows and map input",
+      "P07 report context return"
+    ],
+    "game_tests": "NOT_RUN",
+    "godot_load": "NOT_RUN",
+    "product_gui": "NOT_RUN",
+    "build": "NOT_RUN",
+    "performance": "NOT_RUN",
+    "participant_usability": "NOT_RUN",
+    "total_assets": {
+      "owner_direction": "CONFIRMED_IN_PLANNING_SESSION",
+      "definition": "PLANNING_COST_MODEL_DEFINED",
+      "valuation_details": "AR_01_TO_05_OWNER_APPROVED",
+      "product_supply": "NOT_PROVIDED",
+      "product_use": "NOT_VERIFIED",
+      "observed_remote_main": "9302b8f646530f963a3a027b7860cfc758060654",
+      "remote_delta": "15 employee planning documents; no product or test changes",
+      "dev_supply_refinement": "STATIC_REVIEW_APPLIED",
+      "policy_reference": "PM027-ASSET-2026.12.03-approved.1",
+      "approved_rule_ids": [
+        "AR-01",
+        "AR-02",
+        "AR-03",
+        "AR-04",
+        "AR-05"
+      ],
+      "product_and_git_approval": "OWNER_APPROVAL_PENDING"
+    }
+  },
+  "publication": {
+    "design_scope": "PM-027 DR-02 and DR-03 review",
+    "task_id": "DSG-012",
+    "source_case": "D v0.13.0",
+    "policy_only_approval": true,
+    "product_supply": "NOT_PROVIDED",
+    "product_verification": "NOT_RUN",
+    "internal_source_documents_included": false,
+    "linked_issues": [
+      224,
+      225
+    ]
+  }
+}

@@ -8,6 +8,8 @@ Design Track A / AGT-DSG-0005 · PM-027 DR-01 · 방향 선택 검토
 
 ![지도와 상단 업무 아이콘의 툴팁](../assets/exports/dsg_012/preview-d-tooltip.png)
 
+채택 이후 검토는 [DR-02 공통 요소](DSG-012_D_DR02_COMMON_ELEMENTS.md)와 [DR-03 디자인 시스템](DSG-012_D_DR03_DESIGN_SYSTEM.md)에 기록합니다.
+
 ## 화면과 조작
 
 - 지도는 화면 전체 폭을 사용합니다. 팝업을 열고 닫거나 옮겨도 지도 크기와 역 좌표가 유지됩니다. 12개 역 표식은 원형입니다. 업무 창과 버튼, 카드에는 직각 모서리를 사용합니다.

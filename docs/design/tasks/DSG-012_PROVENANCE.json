@@ -2,11 +2,11 @@
   "schema_version": 1,
   "task_id": "DSG-012",
   "primary_agent_id": "AGT-DSG-0005",
-  "base_sha": "ab1f7f6a5ffd0fe3fc2ebe9634f1a6dbf6872aaa",
-  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/ab1f7f6a5ffd0fe3fc2ebe9634f1a6dbf6872aaa/docs/design/tasks/DSG-012_PROVENANCE.json",
+  "base_sha": "9302b8f646530f963a3a027b7860cfc758060654",
+  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/9302b8f646530f963a3a027b7860cfc758060654/docs/design/tasks/DSG-012_PROVENANCE.json",
   "artifacts": [
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-p05-suspended.png",
+      "path": "docs/design/tasks/DSG-012_D_DR02_COMMON_ELEMENTS.md",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -14,15 +14,15 @@
       "contributors": [],
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
+        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
+        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
       ],
-      "blob_sha": "55cd3afe740b945b5a62562b42295679b1929297"
+      "blob_sha": "e436d288910cced5d5389416499078097ba49f7e"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-p06-prediction.png",
+      "path": "docs/design/tasks/DSG-012_D_DR03_DESIGN_SYSTEM.md",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -30,15 +30,15 @@
       "contributors": [],
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
+        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
+        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
       ],
-      "blob_sha": "db96ff9ce61a3fef6154e12d804c0f91bfbbcab4"
+      "blob_sha": "bfc44eb9790dc1ab10ff1fa2c72bf3a26b66ee41"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-proposal-held.png",
+      "path": "docs/design/assets/source/dsg_012/d-briefing/dr03-catalog.json",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -46,15 +46,15 @@
       "contributors": [],
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
+        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
+        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
       ],
-      "blob_sha": "f8db7160aa29b55b20be092262b05e35bd65fb9a"
+      "blob_sha": "9f13c90de9b7948b3d4437d72f98ca09aa163a90"
     },
     {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-proposal-retry.png",
+      "path": "docs/design/assets/source/dsg_012/d-briefing/dr23-review-evidence.json",
       "change_type": "add",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
@@ -62,98 +62,12 @@
       "contributors": [],
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
+        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
+        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
+        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
       ],
-      "blob_sha": "88e67421925db090e77925d3b3e4a7986cb08e6b"
-    },
-    {
-      "path": "docs/design/assets/exports/dsg_012/preview-d-s01-forecast.png",
-      "change_type": "add",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md"
-      ],
-      "blob_sha": "d16ebe37ab47e275db00a90b8221c633b6b7ad62"
-    },
-    {
-      "path": "docs/design/assets/source/dsg_012/d-briefing/briefing.css",
-      "change_type": "modify",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
-        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
-        "scripts/ui/operations_view.gd",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md"
-      ],
-      "old_blob_sha": "de5f33bb04027e943247ffa59b94f39ee5511812",
-      "blob_sha": "72ff1456a02e6d9b38d42de5c8b1151941226fff"
-    },
-    {
-      "path": "docs/design/assets/source/dsg_012/d-briefing/prototype.js",
-      "change_type": "modify",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
-        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
-        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
-        "scripts/ui/operations_view.gd",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md"
-      ],
-      "old_blob_sha": "d272cf18aa6bb6b715227c91f5352a00d984c66b",
-      "blob_sha": "648b907b54dae052030c15f86371b339bbb0d8e9"
-    },
-    {
-      "path": "docs/design/assets/source/dsg_012/d-briefing/review-check.json",
-      "change_type": "modify",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
-        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
-        "scripts/ui/operations_view.gd",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md"
-      ],
-      "old_blob_sha": "a62de9718768a1f092f49848313a8cdffb42a969",
-      "blob_sha": "204f3969fed9f08d53e9384049aad93c51c02012"
+      "blob_sha": "8b59c557dd3b4d676832d78742159ca50ec142d1"
     },
     {
       "path": "docs/design/tasks/DSG-012_D_BRIEFING.md",
@@ -164,43 +78,13 @@
       "contributors": [],
       "source_refs": [
         "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
-        "docs/planning/PLN-024_MVP_STATION_NAMES_APPROVED.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
-        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
-        "scripts/ui/operations_view.gd",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md"
+        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
+        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
+        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
       ],
-      "old_blob_sha": "802a1825b1cc88a3665b9e7106ccfb5b4b32380a",
-      "blob_sha": "223afb169bd1508d90e7634d7af21581d95f0828"
-    },
-    {
-      "path": "docs/design/tasks/DSG-012_RESULT.md",
-      "change_type": "modify",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7278043238",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7310165515",
-        "docs/planning/PLN-001-C.md",
-        "docs/engineering/evidence/DEV-027_SCREEN_INTEGRATION_RESULTS.json",
-        "docs/engineering/evidence/DEV-020_W05_SUPPLY_AND_VALIDATION.md",
-        "docs/engineering/evidence/DEV-021_W05_UI_SUPPLY_AND_VALIDATION.md",
-        "docs/hq/W09_FINAL_EVIDENCE_MATRIX.md",
-        "scripts/ui/operations_view.gd",
-        "tests/game/run_w03_tests.gd",
-        "docs/engineering/evidence/DEV-027_DI03_EVIDENCE.md"
-      ],
-      "old_blob_sha": "c5a77310a2f84d700281c90078c71948d8149cd9",
-      "blob_sha": "62f6257213a77353ccd46feb2c4e73034ca2abdf"
+      "old_blob_sha": "223afb169bd1508d90e7634d7af21581d95f0828",
+      "blob_sha": "28c6388ff3b8fdbde1cbb7db8880fa0e6c37a6d6"
     }
   ]
 }

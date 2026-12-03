@@ -1,0 +1,347 @@
+{
+  "status": "BROWSER_CHECKS_PASS_WITH_DESIGN_FOLLOWUP",
+  "design_scope": "PM-027 DR-02/03",
+  "dated": "2026-12-03 KST",
+  "source_sha": "a90e8594fd52af577fced1bdaf782d4dcbed2460",
+  "mockup": "D v0.13.0",
+  "source_blobs_verified": [
+    "index.html",
+    "prototype.js",
+    "shared.css",
+    "briefing.css"
+  ],
+  "input": {
+    "keyboard": "Chrome DevTools Protocol: focus target, then actual Enter key event",
+    "width_and_transparency": "DOM select/input events",
+    "scroll": "DOM scrollTop setup, actual restoration after keyboard navigation",
+    "viewport_unit": "CSS px; deviceScaleFactor 1"
+  },
+  "browser": "Chrome/158.0.8127.38",
+  "representative": [
+    {
+      "width": 1440,
+      "height": 900,
+      "before": {
+        "selected": "푸른뜰어울림역",
+        "list": "1\n온빛역\n2\n솔마루역\n3\n해오름역\n4\n별하역\n5\n푸른뜰역\n6\n여울역",
+        "map": 12,
+        "circle": "50%",
+        "frame": 779
+      },
+      "hangul": [
+        {
+          "familyName": "Malgun Gothic",
+          "postScriptName": "MalgunGothicBold",
+          "glyphCount": 7
+        }
+      ],
+      "selection": {
+        "label": "푸른뜰어울림역",
+        "id": true,
+        "focus": "list-S12",
+        "editable": false,
+        "routeSame": true,
+        "listOpened": true,
+        "overflow": 0
+      },
+      "editing": {
+        "buttons": true,
+        "focus": "edit"
+      },
+      "locked": {
+        "label": "푸른뜰역",
+        "disabled": true,
+        "predictDisabled": true,
+        "reason": "역 정보와 이미 작성된 결과는 열람할 수 있습니다."
+      },
+      "amount": {
+        "value": "123,456,789,012",
+        "clientWidth": 481,
+        "scrollWidth": 481,
+        "current": "현재 미마감 · 게임일 5 운임 600 · 총현금 1,271,900",
+        "closed": "마감 보고 원값 · 자금·운영·식별자",
+        "caseKey": "4",
+        "overflow": 0
+      },
+      "digits": [
+        {
+          "familyName": "Malgun Gothic",
+          "postScriptName": "MalgunGothicBold",
+          "glyphCount": 6
+        }
+      ],
+      "scrolled": 75,
+      "lookup": {
+        "jobs": true,
+        "origin": true
+      },
+      "returned": {
+        "closed": true,
+        "key": "4",
+        "disclosure": true,
+        "focus": "query",
+        "scrolled": 75
+      },
+      "closed": {
+        "focus": "task-finance",
+        "expanded": "false"
+      }
+    },
+    {
+      "width": 1152,
+      "height": 663,
+      "before": {
+        "selected": "푸른뜰어울림역",
+        "list": "1\n온빛역\n2\n솔마루역\n3\n해오름역\n4\n별하역\n5\n푸른뜰역\n6\n여울역",
+        "map": 12,
+        "circle": "50%",
+        "frame": 599
+      },
+      "hangul": [
+        {
+          "familyName": "Malgun Gothic",
+          "postScriptName": "MalgunGothicBold",
+          "glyphCount": 7
+        }
+      ],
+      "selection": {
+        "label": "푸른뜰어울림역",
+        "id": true,
+        "focus": "list-S12",
+        "editable": false,
+        "routeSame": true,
+        "listOpened": true,
+        "overflow": 0
+      },
+      "editing": {
+        "buttons": true,
+        "focus": "edit"
+      },
+      "locked": {
+        "label": "푸른뜰역",
+        "disabled": true,
+        "predictDisabled": true,
+        "reason": "역 정보와 이미 작성된 결과는 열람할 수 있습니다."
+      },
+      "amount": {
+        "value": "123,456,789,012",
+        "clientWidth": 481,
+        "scrollWidth": 481,
+        "current": "현재 미마감 · 게임일 5 운임 600 · 총현금 1,271,900",
+        "closed": "마감 보고 원값 · 자금·운영·식별자",
+        "caseKey": "4",
+        "overflow": 0
+      },
+      "digits": [
+        {
+          "familyName": "Malgun Gothic",
+          "postScriptName": "MalgunGothicBold",
+          "glyphCount": 6
+        }
+      ],
+      "scrolled": 75,
+      "lookup": {
+        "jobs": true,
+        "origin": true
+      },
+      "returned": {
+        "closed": true,
+        "key": "4",
+        "disclosure": true,
+        "focus": "query",
+        "scrolled": 75
+      },
+      "closed": {
+        "focus": "task-finance",
+        "expanded": "false"
+      }
+    },
+    {
+      "width": 650,
+      "height": 610,
+      "before": {
+        "selected": "푸른뜰어울림역",
+        "list": "1\n온빛역\n2\n솔마루역\n3\n해오름역\n4\n별하역\n5\n푸른뜰역\n6\n여울역",
+        "map": 12,
+        "circle": "50%",
+        "frame": 760
+      },
+      "hangul": [
+        {
+          "familyName": "Malgun Gothic",
+          "postScriptName": "MalgunGothicBold",
+          "glyphCount": 7
+        }
+      ],
+      "selection": {
+        "label": "푸른뜰어울림역",
+        "id": true,
+        "focus": "list-S12",
+        "editable": false,
+        "routeSame": true,
+        "listOpened": true,
+        "overflow": 0
+      },
+      "editing": {
+        "buttons": true,
+        "focus": "edit"
+      },
+      "locked": {
+        "label": "푸른뜰역",
+        "disabled": true,
+        "predictDisabled": true,
+        "reason": "역 정보와 이미 작성된 결과는 열람할 수 있습니다."
+      },
+      "amount": {
+        "value": "123,456,789,012",
+        "clientWidth": 481,
+        "scrollWidth": 481,
+        "current": "현재 미마감 · 게임일 5 운임 600 · 총현금 1,271,900",
+        "closed": "마감 보고 원값 · 자금·운영·식별자",
+        "caseKey": "4",
+        "overflow": 0
+      },
+      "digits": [
+        {
+          "familyName": "Malgun Gothic",
+          "postScriptName": "MalgunGothicBold",
+          "glyphCount": 6
+        }
+      ],
+      "scrolled": 75,
+      "lookup": {
+        "jobs": true,
+        "origin": true
+      },
+      "returned": {
+        "closed": true,
+        "key": "4",
+        "disclosure": true,
+        "focus": "query",
+        "scrolled": 75
+      },
+      "closed": {
+        "focus": "task-finance",
+        "expanded": "false"
+      }
+    }
+  ],
+  "compact": [
+    {
+      "params": "screen=finance&state=long",
+      "options": [
+        "",
+        "left",
+        "right",
+        "compact",
+        "wide",
+        "reset"
+      ],
+      "width": 354,
+      "bodyWidth": 337,
+      "bodyOverflow": 0,
+      "title": "첫 영업 실적이 마감됐습니다",
+      "reason": "다음 업무 첫 실적 보고로 공고를 조회할 수 있습니다. 조회는 응찰·계약을 생성하지 않습니다.",
+      "queryDisabled": false,
+      "layout": "",
+      "corner": "0px",
+      "amount": "123,456,789,012",
+      "amountOverflow": 0,
+      "opacityBefore": "0",
+      "opacityAfter": "45",
+      "background": "color(srgb 1 0.988235 0.964706 / 0.55)",
+      "color": "rgb(25, 41, 64)"
+    },
+    {
+      "params": "screen=finance&state=empty",
+      "options": [
+        "",
+        "left",
+        "right",
+        "compact",
+        "wide",
+        "reset"
+      ],
+      "width": 354,
+      "bodyWidth": 337,
+      "bodyOverflow": 0,
+      "title": "유효한 마감 보고가 없습니다",
+      "reason": "다음 업무 유효한 마감 보고 없음 · 첫 실적 보고 후 공고 조회가 가능합니다.",
+      "queryDisabled": true,
+      "layout": "",
+      "corner": "0px",
+      "amountOverflow": null,
+      "opacityBefore": "0",
+      "opacityAfter": "45",
+      "background": "color(srgb 1 0.988235 0.964706 / 0.55)",
+      "color": "rgb(25, 41, 64)"
+    },
+    {
+      "params": "screen=finance&state=error",
+      "options": [
+        "",
+        "left",
+        "right",
+        "compact",
+        "wide",
+        "reset"
+      ],
+      "width": 354,
+      "bodyWidth": 337,
+      "bodyOverflow": 0,
+      "title": "보고 자료를 확인할 수 없습니다",
+      "reason": "다음 업무 보고 자료 오류 · 이번 장면에서 공고 조회를 할 수 없습니다.",
+      "queryDisabled": true,
+      "layout": "",
+      "corner": "0px",
+      "amountOverflow": null,
+      "opacityBefore": "0",
+      "opacityAfter": "45",
+      "background": "color(srgb 1 0.988235 0.964706 / 0.55)",
+      "color": "rgb(25, 41, 64)"
+    },
+    {
+      "params": "screen=plan&state=locked",
+      "options": [
+        "",
+        "left",
+        "right",
+        "compact",
+        "wide",
+        "reset"
+      ],
+      "width": 354,
+      "bodyWidth": 337,
+      "bodyOverflow": 0,
+      "title": "계획 편집이 잠겼습니다",
+      "layout": "",
+      "corner": "0px",
+      "amountOverflow": null,
+      "opacityBefore": "0",
+      "opacityAfter": "45",
+      "background": "color(srgb 1 0.988235 0.964706 / 0.55)",
+      "color": "rgb(25, 41, 64)"
+    }
+  ],
+  "srgb_contrast": {
+    "본문": 14.32,
+    "보조": 6.37,
+    "주 동작": 10.72,
+    "포커스": 5.96,
+    "경고": 6.6,
+    "오류": 7.05,
+    "지도 기본 노선": 7.49,
+    "후보선": 3.95,
+    "45% 배경 합성 보조": 2.86,
+    "45% 배경 합성 본문": 6.41
+  },
+  "prior_evidence": "1053 Chrome assertions and 36 publication smoke assertions reused separately",
+  "not_run": [
+    "game tests",
+    "Godot load",
+    "product GUI",
+    "build",
+    "performance",
+    "participant usability"
+  ]
+}
