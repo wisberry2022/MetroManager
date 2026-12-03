@@ -63,3 +63,16 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 | 합계 | EMP-05 | 43 | 24 | EMP-DEC-0198~0240 |
 
 담당 AGT-PLN-0009 · [PLN-043 티켓](../tasks/PLN-043_EMPLOYEE_EMPLOYMENT.md) · [결과](../tasks/PLN-043_RESULT.md). 공식 병합 기록은 해당 PR에서 확인한다. 다음 모듈은 EMP-06 인사·승진·임금이다.
+
+## EMP-06 · PLN-044 인사·승진·임금
+
+[통합 명세](EMP-06_HR_AND_COMPENSATION.md) · [정책·검증 색인](EMP-06_DECISION_INDEX.md) · [티켓](../tasks/PLN-044_EMPLOYEE_COMPENSATION.md) · [결과](../tasks/PLN-044_RESULT.md). 정책 23건, 기대 사례 35건. EMP-00~06 누적 정책 263건, 기대 사례 565건. 다음 모듈은 EMP-07 복지다.
+
+| 세부 명세 | 정책 | 기대 사례 | OWNER 선택 순서 |
+|---|---|---|---|
+| [EMP-06-A · 초봉과 비교 기준급](EMP-06-A_STARTING_PAY.md) | 3 | 5 | B · A · B |
+| [EMP-06-B · 직급과 승진](EMP-06-B_PROMOTION.md) | 4 | 5 | A · B · B · B |
+| [EMP-06-C · 평가·경력·교육·자격](EMP-06-C_ASSESSMENT_AND_TRAINING.md) | 6 | 6 | B · A · A · B · A · B |
+| [EMP-06-D · 인센티브·수당과 기본급 평가](EMP-06-D_COMPENSATION.md) | 5 | 6 | B · A · B · A · B |
+| [EMP-06-E · 보상 위임·계약 이행과 인사상담](EMP-06-E_DELEGATION_AND_COUNSELING.md) | 5 | 6 | B · B · A · A · A |
+| [EMP-06-F · 통합 정합성 검토](EMP-06-F_INTEGRATION_REVIEW.md) | 0 | 7 | 통합 검토 |
