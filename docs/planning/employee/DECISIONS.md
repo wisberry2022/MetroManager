@@ -237,3 +237,53 @@ EMP-04-A~F 58개 모두 B안 채택. [결정 색인](EMP-04_DECISION_INDEX.md), 
 | EMP-04-F-Q07 | EMP-DEC-0195 | 시간 및 갱신 경계 | OWNER_APPROVED / B |
 | EMP-04-F-Q08 | EMP-DEC-0196 | 퇴사 확률 보정 | OWNER_APPROVED / B |
 | EMP-04-F-Q09 | EMP-DEC-0197 | 관측 및 조직 통계 | OWNER_APPROVED / B |
+
+## EMP-05 · PLN-043 (2026-12-03)
+
+43건 모두 B안. [통합 명세](EMP-05_EMPLOYMENT.md) · [모듈 결정 색인](EMP-05_DECISION_INDEX.md).
+
+| 질문 ID | 전역 결정 ID | 주제 | 상태 |
+|---|---|---|---|
+| EMP-05-A-Q01 | EMP-DEC-0198 | 공채·특채의 고용형태 | OWNER_APPROVED / B |
+| EMP-05-A-Q02 | EMP-DEC-0199 | 국철의 모집 경로 | OWNER_APPROVED / B |
+| EMP-05-A-Q03 | EMP-DEC-0200 | 사철의 모집 경로 | OWNER_APPROVED / B |
+| EMP-05-A-Q04 | EMP-DEC-0201 | 프리랜서와 협력사 | OWNER_APPROVED / B |
+| EMP-05-A-Q05 | EMP-DEC-0202 | 최초 채용과 예정 부서 | OWNER_APPROVED / B |
+| EMP-05-A-Q06 | EMP-DEC-0203 | 합의 후 자리 예약 | OWNER_APPROVED / B |
+| EMP-05-B-Q01 | EMP-DEC-0204 | 정기 공채 횟수 | OWNER_APPROVED / B |
+| EMP-05-B-Q02 | EMP-DEC-0205 | 접수 기간 | OWNER_APPROVED / B |
+| EMP-05-B-Q03 | EMP-DEC-0206 | 공고 조건 변경 | OWNER_APPROVED / B |
+| EMP-05-B-Q04 | EMP-DEC-0207 | 공채 지원자 구성 | OWNER_APPROVED / B |
+| EMP-05-B-Q05 | EMP-DEC-0208 | 특채와 내부 소개 | OWNER_APPROVED / B |
+| EMP-05-B-Q06 | EMP-DEC-0209 | 모집 인원·예산 한도 | OWNER_APPROVED / B |
+| EMP-05-B-Q07 | EMP-DEC-0210 | 미달·재모집 | OWNER_APPROVED / B |
+| EMP-05-C-Q01 | EMP-DEC-0211 | 관련 전공의 공채 지원 효과 | OWNER_APPROVED / B |
+| EMP-05-C-Q02 | EMP-DEC-0212 | 전형 구성 | OWNER_APPROVED / B |
+| EMP-05-C-Q03 | EMP-DEC-0213 | 전형별 시간과 직접비 | OWNER_APPROVED / B |
+| EMP-05-C-Q04 | EMP-DEC-0214 | 추천과 정보 공개 | OWNER_APPROVED / B |
+| EMP-05-C-Q05 | EMP-DEC-0215 | 채용 예산 | OWNER_APPROVED / B |
+| EMP-05-C-Q06 | EMP-DEC-0216 | 채용 제안 | OWNER_APPROVED / B |
+| EMP-05-C-Q07 | EMP-DEC-0217 | 입사 지연 | OWNER_APPROVED / B |
+| EMP-05-C-Q08 | EMP-DEC-0218 | 후보 참여 기한 | OWNER_APPROVED / B |
+| EMP-05-D-Q01 | EMP-DEC-0219 | 기간계약 갱신 | OWNER_APPROVED / B |
+| EMP-05-D-Q02 | EMP-DEC-0220 | 만료 알림 | OWNER_APPROVED / B |
+| EMP-05-D-Q03 | EMP-DEC-0221 | 정년퇴직 | OWNER_APPROVED / B |
+| EMP-05-D-Q04 | EMP-DEC-0222 | 자진퇴사 판정 주기 | OWNER_APPROVED / B |
+| EMP-05-D-Q05 | EMP-DEC-0223 | 기본확률과 만족도 | OWNER_APPROVED / B |
+| EMP-05-D-Q06 | EMP-DEC-0224 | 통보와 종료 | OWNER_APPROVED / B |
+| EMP-05-D-Q07 | EMP-DEC-0225 | 종료 사유 경합 | OWNER_APPROVED / B |
+| EMP-05-D-Q08 | EMP-DEC-0226 | 재입사 | OWNER_APPROVED / B |
+| EMP-05-E-Q01 | EMP-DEC-0227 | 징계해고 | OWNER_APPROVED / B |
+| EMP-05-E-Q02 | EMP-DEC-0228 | 파업과 징계 | OWNER_APPROVED / B |
+| EMP-05-E-Q03 | EMP-DEC-0229 | 권고사직 | OWNER_APPROVED / B |
+| EMP-05-E-Q04 | EMP-DEC-0230 | 외부 배정 종료 | OWNER_APPROVED / B |
+| EMP-05-E-Q05 | EMP-DEC-0231 | 퇴직금 | OWNER_APPROVED / B |
+| EMP-05-E-Q06 | EMP-DEC-0232 | 권고사직 위로금·분할급여 | OWNER_APPROVED / B |
+| EMP-05-E-Q07 | EMP-DEC-0233 | 자금 부족 | OWNER_APPROVED / B |
+| EMP-05-E-Q08 | EMP-DEC-0234 | 중복 종료 정산 | OWNER_APPROVED / B |
+| EMP-05-F-Q01 | EMP-DEC-0235 | 마감 경계 | OWNER_APPROVED / B |
+| EMP-05-F-Q02 | EMP-DEC-0236 | 종료 확정 자리의 후임 | OWNER_APPROVED / B |
+| EMP-05-F-Q03 | EMP-DEC-0237 | 종료와 퇴사 판정 동시 도래 | OWNER_APPROVED / B |
+| EMP-05-F-Q04 | EMP-DEC-0238 | 단기 근속 및 자료 누락 | OWNER_APPROVED / B |
+| EMP-05-F-Q05 | EMP-DEC-0239 | 분할급여 일부 지급 | OWNER_APPROVED / B |
+| EMP-05-F-Q06 | EMP-DEC-0240 | 기존 시나리오·세이브 | OWNER_APPROVED / B |

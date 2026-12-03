@@ -47,3 +47,19 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 | [EMP-04-F](EMP-04-F_INTEGRATION_REVIEW.md) | 통합 정합성 | 9 | 34 |
 
 담당 AGT-PLN-0008, Generation 4, 등록부 기록은 INF-020. 기존 기준선 EMP-00~03의 PR #207/#213/#219/#231 병합 확인. 이번 실제 제출/병합 상태는 [PLN-042 티켓](../tasks/PLN-042_EMPLOYEE_SATISFACTION.md), [결과](../tasks/PLN-042_RESULT.md)와 원격 이력에서 확인한다. 다음 기획 대상은 EMP-05 고용·채용·해고·퇴직. EMP-04 게시와 세션 지속가능성 점검 이후 진행하며 실제 제품 적용은 별도 승인. 이전 진행 상태는 작성 당시 이력이다.
+
+## EMP-05 · PLN-043 (2026-12-03)
+
+현행 EMP-05 v1.0은 [고용·채용·해고·퇴직](EMP-05_EMPLOYMENT.md) 및 [결정 색인](EMP-05_DECISION_INDEX.md)을 따른다. 위 모듈별 진행 설명은 각 게시 당시의 이력이다.
+
+| 묶음 | 세부 정본 | 정책 | 사례 | 결정 범위 |
+|---|---|---:|---:|---|
+| EMP-05-A | [고용 관계와 최초 채용](EMP-05-A_EMPLOYMENT_RELATIONSHIPS.md) | 6 | 4 | EMP-DEC-0198~EMP-DEC-0203 |
+| EMP-05-B | [모집 방식과 채용 한도](EMP-05-B_RECRUITMENT.md) | 7 | 4 | EMP-DEC-0204~EMP-DEC-0210 |
+| EMP-05-C | [전형·선발과 입사 확정](EMP-05-C_SELECTION_AND_ENTRY.md) | 8 | 4 | EMP-DEC-0211~EMP-DEC-0218 |
+| EMP-05-D | [계약 갱신·만료, 정년과 자진퇴사](EMP-05-D_RENEWAL_AND_RETIREMENT.md) | 8 | 4 | EMP-DEC-0219~EMP-DEC-0226 |
+| EMP-05-E | [징계해고, 권고사직과 종료 정산](EMP-05-E_DISMISSAL_AND_SETTLEMENT.md) | 8 | 4 | EMP-DEC-0227~EMP-DEC-0234 |
+| EMP-05-F | [통합 정합성과 후속 적용](EMP-05-F_INTEGRATION_REVIEW.md) | 6 | 4 | EMP-DEC-0235~EMP-DEC-0240 |
+| 합계 | EMP-05 | 43 | 24 | EMP-DEC-0198~0240 |
+
+담당 AGT-PLN-0009 · [PLN-043 티켓](../tasks/PLN-043_EMPLOYEE_EMPLOYMENT.md) · [결과](../tasks/PLN-043_RESULT.md). 공식 병합 기록은 해당 PR에서 확인한다. 다음 모듈은 EMP-06 인사·승진·임금이다.
