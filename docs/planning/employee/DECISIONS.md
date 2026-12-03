@@ -287,3 +287,31 @@ EMP-04-A~F 58개 모두 B안 채택. [결정 색인](EMP-04_DECISION_INDEX.md), 
 | EMP-05-F-Q04 | EMP-DEC-0238 | 단기 근속 및 자료 누락 | OWNER_APPROVED / B |
 | EMP-05-F-Q05 | EMP-DEC-0239 | 분할급여 일부 지급 | OWNER_APPROVED / B |
 | EMP-05-F-Q06 | EMP-DEC-0240 | 기존 시나리오·세이브 | OWNER_APPROVED / B |
+
+## EMP-06 · PLN-044 (2026-12-04)
+
+| 정책 ID | 전역 ID | 항목 | OWNER 선택 | 명세 |
+|---|---|---|---|---|
+| EMP-06-A-Q01 | EMP-DEC-0241 | 기준급 산출 | B안 | [A](EMP-06-A_STARTING_PAY.md) |
+| EMP-06-A-Q02 | EMP-DEC-0242 | 초봉 제시 단위 | A안 | [A](EMP-06-A_STARTING_PAY.md) |
+| EMP-06-A-Q03 | EMP-DEC-0243 | 게시 전 기준표 개정 | B안 | [A](EMP-06-A_STARTING_PAY.md) |
+| EMP-06-B-Q01 | EMP-DEC-0244 | 표준 직급 | A안 | [B](EMP-06-B_PROMOTION.md) |
+| EMP-06-B-Q02 | EMP-DEC-0245 | 승진 심사 진입 | B안 | [B](EMP-06-B_PROMOTION.md) |
+| EMP-06-B-Q03 | EMP-DEC-0246 | 승진 후 기본급 | B안 | [B](EMP-06-B_PROMOTION.md) |
+| EMP-06-B-Q04 | EMP-DEC-0247 | 승진 효력 시각 | B안 | [B](EMP-06-B_PROMOTION.md) |
+| EMP-06-C-Q01 | EMP-DEC-0248 | 인사평가 근거 | B안 | [C](EMP-06-C_ASSESSMENT_AND_TRAINING.md) |
+| EMP-06-C-Q02 | EMP-DEC-0249 | 서면 평가와 선택 면담 | A안 | [C](EMP-06-C_ASSESSMENT_AND_TRAINING.md) |
+| EMP-06-C-Q03 | EMP-DEC-0250 | 직무경력 | A안 | [C](EMP-06-C_ASSESSMENT_AND_TRAINING.md) |
+| EMP-06-C-Q04 | EMP-DEC-0251 | 직무교육 | B안 | [C](EMP-06-C_ASSESSMENT_AND_TRAINING.md) |
+| EMP-06-C-Q05 | EMP-DEC-0252 | 비학위 지식의 최초값 | A안 | [C](EMP-06-C_ASSESSMENT_AND_TRAINING.md) |
+| EMP-06-C-Q06 | EMP-DEC-0253 | 자격별 발급 주체 | B안 | [C](EMP-06-C_ASSESSMENT_AND_TRAINING.md) |
+| EMP-06-D-Q01 | EMP-DEC-0254 | 180게임일 평가 회차 | B안 | [D](EMP-06-D_COMPENSATION.md) |
+| EMP-06-D-Q02 | EMP-DEC-0255 | 직급 공통 기준 인상률 | A안 | [D](EMP-06-D_COMPENSATION.md) |
+| EMP-06-D-Q03 | EMP-DEC-0256 | 성과 인센티브 | B안 | [D](EMP-06-D_COMPENSATION.md) |
+| EMP-06-D-Q04 | EMP-DEC-0257 | 실제 직책 대행수당 | A안 | [D](EMP-06-D_COMPENSATION.md) |
+| EMP-06-D-Q05 | EMP-DEC-0258 | 추가 보상 지급일 | B안 | [D](EMP-06-D_COMPENSATION.md) |
+| EMP-06-E-Q01 | EMP-DEC-0259 | 자율집행의 인사·재무 확인 | B안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
+| EMP-06-E-Q02 | EMP-DEC-0260 | 30일 지출과 여유자금 | B안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
+| EMP-06-E-Q03 | EMP-DEC-0261 | 예산 초과 성과급 초안 | A안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
+| EMP-06-E-Q04 | EMP-DEC-0262 | 지급기한 경과 보고 | A안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
+| EMP-06-E-Q05 | EMP-DEC-0263 | 직원 상담 | A안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
