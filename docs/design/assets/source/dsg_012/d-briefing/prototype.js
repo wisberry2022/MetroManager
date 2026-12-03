@@ -58,6 +58,8 @@ const bidCases = {
 // Recorded VP-01 P-A prediction for the exact six-station plan, from 06:00 to 24:00.
 const proposalSample = { route: operatingRoute, boarded: 4860, completed: 4852, fare: 485200, operating: 108000,
   cost: 600000, duration: 2880, permission: 800000 };
+// S01's full-service-cycle fixture includes late arrivals on the following morning.
+const planForecastSample = { completed: 4860, fare: 486000, cost: 108000, start: 360, end: 1800 };
 const constructionModes = {
   standard: { name: "표준 공사", cost: 600000, minutes: 2880, note: "표준 공기와 공사비를 적용합니다." },
   fast: { name: "빠른 공사", cost: 720000, minutes: 1440, note: "공기는 짧아지며 첫 안전 검증 결함은 수리해야 합니다." },
@@ -72,6 +74,18 @@ const constructionSteps = {
   startRequested: { phase: "build", status: "처리 대기", title: "착공을 요청했습니다", reason: "효력을 확인한 뒤 공정이 진행됩니다.",
     button: "착공 효력 보기", next: "building" },
   building: { phase: "build", status: "공사 중", title: "공사를 시작했습니다", reason: "착공 효력이 발생했습니다. 이 시점의 누적 공정과 기성은 0입니다.",
+    button: "중간 공정 보기", next: "midpoint" },
+  suspended: { phase: "build", status: "미지급 · 공정 중단", title: "기성 미지급으로 공정이 중단됐습니다",
+    reason: "미지급 기성 209 전액을 지급할 수 있어야 재개됩니다. 중단 중에는 공정이 늘지 않습니다.",
+    button: "자금 확보 사례 보기", next: "resumeReady" },
+  resumeReady: { phase: "build", status: "재개 가능", title: "미지급 기성 지급을 요청할 수 있습니다",
+    reason: "재개에 필요한 공사 재원이 확보된 예시입니다. 요청이 처리되기 전까지 미지급과 공정은 그대로입니다.",
+    button: "공정 재개 요청", next: "resumeRequested" },
+  resumeRequested: { phase: "build", status: "재개 처리 대기", title: "재개를 요청했습니다",
+    reason: "효력 시점에 미지급 기성 전액을 지급할 수 있는지 확인합니다.",
+    button: "지급·재개 효력 보기", next: "resumed" },
+  resumed: { phase: "build", status: "재개 효력", title: "미지급 기성을 지급하고 공사를 재개했습니다",
+    reason: "재개 시점의 공정은 그대로입니다. 다음 구간부터 공정이 다시 늘어납니다.",
     button: "중간 공정 보기", next: "midpoint" },
   midpoint: { phase: "build", status: "공사 중", title: "공정률 50%에 도달했습니다", reason: "진행한 공정, 발생한 기성, 실제 지급과 미지급분을 각각 확인하세요.",
     button: "완공 결과 보기", next: "completed" },
@@ -98,6 +112,11 @@ const constructionSteps = {
   opened: { phase: "open", status: "개통 완료", title: "P-A 노선이 개통됐습니다", reason: "개통 효력이 발생했습니다. 다음 업무는 영업 현황 확인입니다." },
 };
 const proposalPages = ["analysis", "submission", "review"];
+const proposalExamples = {
+  normal: "정상 허가",
+  persuasion: "보류 후 설득 성공",
+  retry: "부적합 후 신규 사실로 재접수",
+};
 const proposalReviewSteps = {
   cityRequested: { status: "접수 대기", title: "시청 심사를 요청했습니다", reason: "요청이 접수되면 심사 중으로 바뀝니다.",
     label: "시청 접수 보기", next: "cityReview" },
@@ -109,6 +128,28 @@ const proposalReviewSteps = {
     label: "정부 접수 보기", next: "governmentReview" },
   governmentReview: { status: "정부 심사 중", title: "국토교통부에서 최종 심사 중입니다", reason: "접수한 계획을 심사하는 동안 편집이 잠깁니다.",
     label: "정부 판정 보기", next: "permitted" },
+  governmentHeld: { status: "정부 보류", title: "설득을 한 번 요청할 수 있습니다", reason: "보류된 사업의 계획으로 설득을 요청합니다.",
+    label: "설득 요청", next: "persuasionRequested" },
+  persuasionRequested: { status: "설득 접수 대기", title: "설득을 요청했습니다", reason: "같은 보류 판정의 설득 기회는 한 번입니다.",
+    label: "설득 접수 보기", next: "persuasionReview" },
+  persuasionReview: { status: "설득 심사 중", title: "설득 요청이 접수됐습니다", reason: "접수한 계획으로 심사하는 동안 중복 요청이 제한됩니다.",
+    label: "설득 결과 보기", next: "permitted" },
+  governmentRejected: { status: "정부 부적합", title: "관련 신규 사실을 기다립니다", reason: "현재 심사 결과로는 같은 사업을 다시 접수할 수 없습니다.",
+    label: "신규 사실 발생 사례 보기", next: "factObserved" },
+  factObserved: { status: "신규 사실 발생", title: "변경된 수요로 예측을 다시 확인하세요", reason: "관련 수요가 바뀌어 이전 예측과 시청 승인만으로 재접수할 수 없습니다.",
+    label: "갱신 예측 확인", next: "retryForecast" },
+  retryForecast: { status: "현재 예측 확인", title: "현재 계획으로 시청 승인을 다시 받으세요", reason: "새 수요판이 적용된 예측을 재접수 근거로 사용합니다.",
+    label: "시청 재심사 요청", next: "retryCityRequested" },
+  retryCityRequested: { status: "시청 재심사 접수 대기", title: "시청 재심사를 요청했습니다", reason: "갱신한 예측을 첨부했습니다.",
+    label: "시청 재심사 접수 보기", next: "retryCityReview" },
+  retryCityReview: { status: "시청 재심사 중", title: "현재 계획으로 시청 심사 중입니다", reason: "현재 시청 승인이 있어야 정부에 재접수할 수 있습니다.",
+    label: "시청 재심사 결과 보기", next: "retryReady" },
+  retryReady: { status: "재접수 가능", title: "신규 사실로 정부에 재접수할 수 있습니다", reason: "현재 예측, 시청 승인 및 미사용 신규 사실을 확인했습니다.",
+    label: "정부 재접수 요청", next: "retryRequested" },
+  retryRequested: { status: "재접수 대기", title: "정부에 재접수를 요청했습니다", reason: "아직 실제 접수되지 않았습니다. 신규 사실은 미사용입니다.",
+    label: "정부 재접수 결과 보기", next: "retryReview" },
+  retryReview: { status: "정부 재심사 중", title: "재접수됐고 신규 사실을 한 번 사용했습니다", reason: "같은 신규 사실을 다시 사용할 수 없습니다.",
+    label: "재심사 판정 보기", next: "permitted" },
   permitted: { status: "정부 적합", title: "최종 허가를 받았습니다", reason: "정부 허가액이 정해졌습니다. 사업계약이 효력을 얻기 전에는 지급되지 않습니다.",
     label: "사업계약 요청", next: "contractRequested" },
   contractRequested: { status: "계약 처리 대기", title: "사업계약을 요청했습니다", reason: "계약 효력과 실제 지급 여부를 확인하세요.",
@@ -117,7 +158,7 @@ const proposalReviewSteps = {
 };
 function newProposalDrafts() {
   return Object.fromEntries(["P-A", "P-B"].map(slot => [slot, {
-    route: [], station: null, prediction: "uncalculated", review: null, submitted: null,
+    route: [], station: null, prediction: "uncalculated", review: null, submitted: null, example: "normal",
   }]));
 }
 const taskItems = [
@@ -137,6 +178,7 @@ if (query.get("capture") === "game") document.body.classList.add("game-capture")
 const state = {
   scenario: scenarios.includes(initialScenario) ? initialScenario : "normal", scene: initialPopup === "finance" ? "operations" : "planning",
   station: "S12", route: [...initialRoute], revision: 6, editing: false, planNotice: "", financeNotice: "",
+  planHistory: [], planForecast: { status: "idle" },
   reportVisible: initialPopup === "finance", bidCase: "normal", bidStep: "ready",
   proposalSlot: null, proposalDrafts: newProposalDrafts(),
   constructionRuns: {},
@@ -261,7 +303,7 @@ function routeOperation(operation) {
   const route = [...state.route];
   const index = route.indexOf(state.station);
   const end = route.at(-1);
-  if (operation === "add" && index === -1 && route.length < 8 && connected(end, state.station)) {
+  if (operation === "add" && index === -1 && route.length < 8 && (!end || connected(end, state.station))) {
     route.push(state.station);
   } else if (operation === "remove" && index >= 0) {
     route.splice(index, 1);
@@ -272,10 +314,56 @@ function routeOperation(operation) {
   } else {
     return false;
   }
+  state.planHistory.push(state.route);
+  updatePlanRoute(route);
+  return true;
+}
+
+function updatePlanRoute(route, undone = false) {
+  const { current, previous } = state.planForecast;
   state.route = route;
   state.revision += 1;
-  state.planNotice = `계획판 ${state.revision}에 반영했습니다.`;
-  return true;
+  state.planForecast = { status: "idle", previous: current ?? previous };
+  state.planNotice = undone ? `이전 역 순서를 복원했습니다 · 계획판 ${state.revision}`
+    : `계획판 ${state.revision}에 반영했습니다.`;
+}
+
+function isReferenceRoute(route) {
+  return route.length === operatingRoute.length && route.every((id, index) => id === operatingRoute[index]);
+}
+
+function calculatePlanForecast() {
+  if (state.scenario === "locked" || routeIssue(state.route)) return;
+  const { current, previous } = state.planForecast;
+  const status = state.scenario === "error" ? "failed" : state.scenario === "empty" || !isReferenceRoute(state.route) ? "missing" : "ready";
+  if (status === "ready") {
+    state.planForecast = { status, current: { revision: state.revision }, previous };
+  } else {
+    state.planForecast = { status, previous: current ?? previous };
+  }
+  render({ focus: panelFocus("plan", "plan-predict") });
+}
+
+function planForecastValues(result) {
+  const { completed, fare, cost, start, end } = planForecastSample;
+  return `<p class="sub">검증 예시 · 계획판 ${result.revision} · T${start}~T${end} (종료분 제외)</p>
+    ${ledgerRows([["예상 완료 통행", completed], ["예상 운임", fare], ["예상 운영비", cost]])}`;
+}
+
+function renderPlanForecast(locked, issue) {
+  const forecast = state.planForecast;
+  const status = { idle: "미계산", ready: "계산 완료", missing: "예측 자료 없음", failed: "계산 실패" }[forecast.status];
+  const reason = locked ? "계획이 잠겨 있어 새 예측을 계산할 수 없습니다." : issue ||
+    ({ idle: "현재 노선으로 예측을 확인할 수 있습니다.", ready: "금액 단위는 게임 통화입니다.",
+      missing: "이 노선과 일치하는 검증 자료가 없습니다. 기본 계획의 마지막 여울역을 푸른뜰어울림역으로 바꾼 6역 경로의 예측을 확인할 수 있습니다.",
+      failed: "예측 입력 자료를 확인할 수 없습니다. 정상 상태에서 다시 계산하세요." })[forecast.status];
+  return `<section class="ledger plan-forecast" aria-labelledby="plan-forecast-title">
+    <h2 id="plan-forecast-title">노선 예측 <span class="pill">${status}</span></h2>
+    <p class="sub" id="plan-forecast-reason">${reason}</p>
+    ${forecast.current ? planForecastValues(forecast.current) : ""}
+    ${forecast.previous ? disclosure("plan-previous-forecast", "이전 결과 · 비교용", planForecastValues(forecast.previous)) : ""}
+    ${action("plan-predict", "예측 계산", { disabled: locked || Boolean(issue), description: "plan-forecast-reason" })}
+  </section>`;
 }
 
 function action(id, label, options = {}) {
@@ -302,7 +390,7 @@ function renderPlan() {
   const error = routeIssue(state.route);
   const noAdd = index !== -1 ? "이미 계획에 포함된 역입니다."
     : state.route.length >= 8 ? "한 계획에는 최대 8역을 넣을 수 있습니다."
-    : !connected(state.route.at(-1), station.id) ? "선택한 역은 현재 종점과 바로 연결되지 않습니다." : "";
+    : state.route.length && !connected(state.route.at(-1), station.id) ? "선택한 역은 현재 종점과 바로 연결되지 않습니다." : "";
   const list = stations.map(item => `<li><button type="button" data-station="${item.id}"
     ${focusKey(`list-${item.id}`)} aria-pressed="${station.id === item.id}"><code>${item.id}</code><b>${item.name}</b></button></li>`).join("");
   const plan = state.route.map((id, i) => `<li><span>${i + 1}</span><span>${stationById.get(id).name}</span></li>`).join("");
@@ -316,17 +404,20 @@ function renderPlan() {
     ${action("up", "앞으로", { disabled: index <= 0 })}
     ${action("down", "뒤로 순서 이동", { disabled: index < 0 || index >= state.route.length - 1 })}
     ${action("remove", "계획에서 제거", { disabled: index < 0 })}
+    ${action("plan-undo", "되돌리기", { disabled: locked || !state.planHistory.length, description: "plan-undo-reason" })}
+    <span class="sr-only" id="plan-undo-reason">${state.planHistory.length ? "직전 편집을 되돌립니다." : "되돌릴 이력이 없습니다."}</span>
   </div><p id="edit-reason" class="reason">${noAdd || "선택한 역을 종점 다음에 추가할 수 있습니다."}</p>` : "";
   return {
     body: `${summary(locked ? "편집 잠금" : error ? "조건 미충족" : "계획 유효", `도시 C01 · ${state.route.length}역 · 계획판 ${state.revision}`, title, reason)}
       <section class="brief-proof"><h2>판단 근거</h2>
-        <p id="plan-reason" class="sub">${locked ? "계획 편집만 제한됩니다." : error || "서로 다른 6~8역과 연결 순서를 확인했습니다."} 노선 예측은 아직 계산하지 않았습니다.</p>
+        <p id="plan-reason" class="sub">${locked ? "역 정보와 이미 작성된 결과는 열람할 수 있습니다." : error || "서로 다른 6~8역과 연결 순서를 확인했습니다."}</p>
         <ol class="route-list" aria-label="계획 순서">${plan}</ol></section>
       <section class="current-station"><div><p class="sub">${state.editing ? "편집할 역" : "읽는 역"}</p><h2>${station.name}</h2>
         <p class="sub">${station.id} · ${station.district} 구 · ${station.ward} 동</p></div>
         <span class="pill">${index >= 0 ? `계획 ${index + 1}번째` : "후보역"}</span></section>
       ${editingActions}
       ${disclosure("stations", "후보역 전체 이름 · 12개", `<ul class="station-list" aria-label="후보역 12개">${list}</ul>`)}
+      ${renderPlanForecast(locked, error)}
       ${state.planNotice ? `<p class="sub">${state.planNotice}</p>` : ""}`,
     footer: `<p class="next-context"><b>다음 업무</b> ${next}</p>
       ${action("edit", state.editing ? "읽기 모드" : "계획 편집", { disabled: locked, description: "plan-reason" })}
@@ -475,6 +566,9 @@ function renderProposalSubmission(draft) {
       "시청은 이 노선과 현재 예측을 기준으로 사업성을 검토합니다.")}
       ${proposalProgress("submission")}
       ${proposalPrediction()}
+      <label class="proposal-station proposal-example" for="proposal-example">심사 예시
+        <select id="proposal-example" ${focusKey("proposal-example")}>${Object.entries(proposalExamples).map(([id, label]) =>
+          `<option value="${id}"${draft.example === id ? " selected" : ""}>${label}</option>`).join("")}</select></label>
       <section class="proposal-data"><h3>제안 노선</h3>${proposalRoute(draft.route)}</section>`,
     footer: `<p class="next-context">시청 승인 뒤 국토교통부 최종 심사를 요청합니다.</p>
       ${action("proposal-analysis", "교통수요 분석")}
@@ -482,29 +576,46 @@ function renderProposalSubmission(draft) {
   };
 }
 
+function proposalPermission(draft) {
+  return draft.example === "persuasion" ? 640000 : proposalSample.permission;
+}
+
 function renderProposalReview(draft) {
   const { review } = draft;
   const step = proposalReviewSteps[review];
   const permitted = ["permitted", "contractRequested", "contracted"].includes(review);
   const contracted = review === "contracted";
-  const city = { cityRequested: "접수 대기", cityReview: "심사 중" }[review] ?? "승인";
-  const government = permitted ? "적합" : { governmentRequested: "접수 대기", governmentReview: "심사 중" }[review] ?? "요청 전";
+  const city = { cityRequested: "접수 대기", cityReview: "심사 중", factObserved: "갱신 필요", retryForecast: "재승인 필요",
+    retryCityRequested: "재심사 접수 대기", retryCityReview: "재심사 중" }[review] ?? "승인";
+  const government = permitted ? (draft.example === "persuasion" ? "설득 성공 · 적합" : "적합")
+    : ({ governmentRequested: "접수 대기", governmentReview: "심사 중", governmentHeld: "보류",
+      persuasionRequested: "설득 접수 대기", persuasionReview: "설득 심사 중", retryRequested: "재접수 대기",
+      retryReview: "재심사 중" })[review] ?? (review.startsWith("retry") || review === "factObserved" || review === "governmentRejected" ? "부적합" : "요청 전");
   const contract = contracted ? "효력 발생" : review === "contractRequested" ? "처리 대기" : "요청 전";
+  const amount = proposalPermission(draft);
+  const fact = draft.example === "retry" && (review === "governmentRejected" || review === "factObserved"
+    || review.startsWith("retry") || permitted);
+  const factUsed = review === "retryReview" || permitted;
+  const headline = review === "permitted" && draft.example === "persuasion" ? "설득에 성공해 감액 허가를 받았습니다" : step.title;
   return {
     label: "회사 제안 · 심사·사업계약",
-    body: `${summary(step.status, `${state.proposalSlot} · 정상 진행 예시`, step.title, step.reason)}
+    body: `${summary(step.status, `${state.proposalSlot} · ${proposalExamples[draft.example]} 예시`, headline, step.reason)}
       ${proposalProgress("review")}
       <dl class="proposal-states"><div><dt>C01 시청</dt><dd>${city}</dd></div>
       <div><dt>국토교통부</dt><dd>${government}</dd></div><div><dt>사업계약</dt><dd>${contract}</dd></div></dl>
+      ${fact ? `<section class="proposal-data"><h3>재접수 근거 · 신규 사실 E01</h3>
+        <p class="sub">${review === "governmentRejected" ? "아직 발생하지 않았습니다."
+          : factUsed ? "실제 접수에서 한 번 사용했습니다." : "발생 · 미사용"}</p></section>` : ""}
       ${permitted ? `<section class="proposal-data"><h3>허가와 지급</h3>
-        <p><strong>정부 허가액</strong> ${format(proposalSample.permission)} · 게임 통화</p>
-        <p><strong>정부 지급</strong> ${contracted ? `${format(proposalSample.permission)} · ${state.proposalSlot} 사업 제한자금` : "아직 지급되지 않음"}</p></section>` : ""}
-      ${disclosure("proposal-snapshot", "제출 당시 노선과 예측", proposalRoute(draft.submitted) + proposalPrediction())}
+        <p><strong>정부 허가액</strong> ${format(amount)} · 게임 통화</p>
+        <p><strong>정부 지급</strong> ${contracted ? `${format(amount)} · ${state.proposalSlot} 사업 제한자금` : "아직 지급되지 않음"}</p></section>` : ""}
+      ${disclosure("proposal-snapshot", "최초 제출 노선과 예측", proposalRoute(draft.submitted) + proposalPrediction())}
       ${disclosure("proposal-other-outcomes", "다른 심사 결과와 다음 행동", `<ul class="proposal-outcomes">
         <li>시청 거부 시 초안을 수정하고 다시 제출할 수 있습니다.</li>
         <li>정부 보류 시 설득 기회가 한 번 주어지며, 성공 시 감액된 사업비로 허가됩니다.</li>
         <li>정부 부적합 또는 설득 실패 후에는 관련 신규 사실이 있을 때 재접수할 수 있습니다.</li></ul>`)}`,
     footer: `${action("proposal-analysis", "교통수요 분석")}
+      ${review === "governmentRejected" ? action("proposal-blocked-retry", "정부 재접수 요청", { disabled: true }) : ""}
       ${step.next ? action("proposal-advance", step.label, { primary: true })
         : action("open-construction", "공사·검증·개통", { primary: true })}`,
   };
@@ -617,27 +728,29 @@ function constructionMilestones(phase) {
 function constructionChoices(run) {
   return `<div class="construction-choices" role="group" aria-label="업체별 공사 조건">${Object.entries(constructionModes).map(([id, mode]) =>
     `<button type="button" data-action="construction-mode" data-mode="${id}" ${focusKey(`construction-mode-${id}`)}
-      aria-pressed="${run.mode === id}"${run.step === "choose" ? "" : " disabled"}>
+      aria-pressed="${run.mode === id}"${run.step === "choose" && mode.cost <= run.payment ? "" : " disabled"}>
       <strong>${mode.name} 업체</strong>
       <span class="construction-terms"><span>공사비 <b>${format(mode.cost)}</b></span>
         <span>공기 <b>${format(mode.minutes)}</b>게임분</span></span>
-      <small>${mode.note}</small>
+      <small>${mode.cost > run.payment ? "이 사업의 지급액을 넘는 방식에는 추가 약정 조건이 필요합니다." : mode.note}</small>
     </button>`).join("")}</div>`;
 }
 
 function constructionProgress(run, mode) {
-  const percent = { contracted: 0, startRequested: 0, building: 0, midpoint: 50 }[run.step] ?? 100;
-  const elapsed = mode.minutes * percent / 100;
-  const paid = mode.cost * percent / 100;
+  const recovery = ["suspended", "resumeReady", "resumeRequested", "resumed"].includes(run.step);
+  const percent = recovery ? 0.1 : { contracted: 0, startRequested: 0, building: 0, midpoint: 50 }[run.step] ?? 100;
+  const elapsed = recovery ? 3 : mode.minutes * percent / 100;
+  const accrued = recovery ? 625 : mode.cost * percent / 100;
+  const paid = recovery && run.step !== "resumed" ? 416 : accrued;
   return `<section class="construction-data" aria-labelledby="construction-progress">
     <div class="construction-progress-label"><h3 id="construction-progress">${mode.name} · 공정</h3>
       <strong>${percent}%</strong></div>
     <progress value="${percent}" max="100" aria-labelledby="construction-progress">${percent}%</progress>
     <p class="sub">수행 ${format(elapsed)} / ${format(mode.minutes)}게임분</p>
     <dl class="construction-values">
-      <div><dt>발생 기성</dt><dd>${format(paid)}</dd></div>
+      <div><dt>발생 기성</dt><dd>${format(accrued)}</dd></div>
       <div><dt>실제 지급</dt><dd>${format(paid)}</dd></div>
-      <div><dt>공사 미지급</dt><dd>0</dd></div>
+      <div><dt>공사 미지급</dt><dd>${format(accrued - paid)}</dd></div>
     </dl>
   </section>`;
 }
@@ -673,12 +786,16 @@ function renderConstruction(run) {
     view: "construction",
     label: "P05 · 공사·검증·개통",
     body: `<div data-construction-step="${run.step}">
-      ${summary(step.status, `P-A · ${run.source === "tender" ? "공공입찰" : "회사 제안"} 진행 예시`, step.title, step.reason)}
+      ${summary(step.status, run.paymentExample ? "P-A · 미지급 검증 사례" :
+        `P-A · ${run.source === "tender" ? "공공입찰" : "회사 제안"} 진행 예시`, step.title, step.reason)}
       ${constructionMilestones(step.phase)}
       ${currentData}${handoff}</div>`,
     footer: `${action("construction-back", returnLabel)}
       ${step.button ? action("construction-advance", step.button, { primary: true, disabled: !mode })
         : action("operation-open", "영업 현황 보기", { primary: true })}
+      ${run.step === "building" && run.mode === "standard" ? action("construction-payment-example", "미지급 사례 보기") : ""}
+      ${run.step === "suspended" ? action("construction-blocked-resume", "공정 재개 요청", { disabled: true, description: "construction-resume-reason" }) : ""}
+      ${run.step === "suspended" ? '<p id="construction-resume-reason" class="next-context">재개 불가 · 미지급 기성 전액을 지급할 수 있어야 합니다.</p>' : ""}
       ${run.step === "defect" ? action("construction-blocked-open", "개통 요청", { disabled: true, description: "construction-opening-reason" }) : ""}
       ${run.step === "defect" ? '<p id="construction-opening-reason" class="next-context">개통하려면 수리 후 안전 재시험을 통과해야 합니다.</p>' : ""}`,
   };
@@ -726,6 +843,20 @@ function operationSamplesPicker(selected) {
   </div>`;
 }
 
+function renderOperationForecast(route) {
+  const matchingRoute = isReferenceRoute(route);
+  const current = matchingRoute && isReferenceRoute(state.route) ? state.planForecast.current : null;
+  const estimate = current ? planForecastValues(current) : "<p class='sub'>현재 노선과 일치하는 S01 예측이 없습니다. 노선 계획에서 예측을 계산할 수 있습니다.</p>";
+  const reference = matchingRoute && !current ? disclosure("operation-reference", "6역 검증 예측 표본",
+    `<p class="sub">검증 표본 · T360~T1800 (종료분 제외) · 게임 통화</p>
+      ${ledgerRows([["예상 완료 통행", planForecastSample.completed], ["예상 운임", planForecastSample.fare]])}`) : "";
+  return disclosure("operation-forecast", "예측과 영업 실적", `<section class="ledger">
+    <h2>노선 예측</h2>${estimate}
+    ${reference}
+    <p class="sub">예측은 고정 기간의 값입니다. 위 영업 실적은 화면에 표시된 시점까지의 누계입니다.</p>
+  </section>`);
+}
+
 function renderOperationStatus(flow) {
   const sample = operationSamples[flow.sample];
   const isNight = flow.sample === "night";
@@ -749,6 +880,7 @@ function renderOperationStatus(flow) {
       ${unavailable ? "" : operationMetrics(sample ?? openingSample)}
       ${!unavailable && sample?.activity ? disclosure("operation-activity", "통행·서비스·만족도 상세",
         `<section class="ledger">${ledgerRows(sample.activity)}</section>`) : ""}
+      ${unavailable ? "" : renderOperationForecast(route)}
       ${disclosure("operation-source", "운영 노선과 관측 근거", `${proposalRoute(route)}
         <p class="sub">${sample ? "기록 r06-completion-game · B01-R1 · 개통 T5554 · 영업시간 06:00~24:00"
           : "개통 효력 직후 · 이 사업의 운영 노선 · 첫 집계 전"}</p>`)}
@@ -1204,7 +1336,9 @@ function handleProposalAction(action, slot) {
   if (draft.review) {
     if (action === "review") showProposalPage("review");
     if (action === "advance" && jobs.proposalPage === "review") {
-      const next = proposalReviewSteps[draft.review].next;
+      const next = draft.review === "governmentReview"
+        ? { normal: "permitted", persuasion: "governmentHeld", retry: "governmentRejected" }[draft.example]
+        : proposalReviewSteps[draft.review].next;
       if (!next) return;
       draft.review = next;
       showProposalPage("review");
@@ -1223,8 +1357,7 @@ function handleProposalAction(action, slot) {
   if (action === "submission" && draft.prediction === "ready") {
     showProposalPage("submission");
   } else if (action === "predict" && !routeIssue(draft.route)) {
-    const matchesSample = state.proposalSlot === "P-A" && draft.route.every((id, i) => id === proposalSample.route[i])
-      && draft.route.length === proposalSample.route.length;
+    const matchesSample = state.proposalSlot === "P-A" && isReferenceRoute(draft.route);
     draft.prediction = matchesSample ? "ready" : "missing";
     render({ focus: panelFocus("jobs", matchesSample ? "proposal-submission" : "proposal-predict") });
     live.textContent = matchesSample ? "현재 노선의 예측을 확인했습니다." : "이 노선의 예측 자료가 공급되지 않았습니다.";
@@ -1279,7 +1412,7 @@ function openConstruction() {
   const source = fromTender ? "tender" : "proposal";
   state.constructionRuns[source] ??= {
     source, step: "choose", mode: null, repairPaid: 0,
-    payment: fromTender ? tenderTerms.government : proposalSample.permission,
+    payment: fromTender ? tenderTerms.government : proposalPermission(draft),
     route: [...(fromTender ? tenders.B01.stations : draft.submitted)],
   };
   const body = preview.querySelector("#popup-jobs .popup-body");
@@ -1306,8 +1439,15 @@ function handleConstructionAction(action, mode) {
   }
   const run = state.constructionRuns[saved.source];
   if (action === "construction-mode" && run.step === "choose" && Object.hasOwn(constructionModes, mode)) {
+    if (constructionModes[mode].cost > run.payment) return;
     run.mode = mode;
     render({ focus: panelFocus("jobs", `construction-mode-${mode}`) });
+    return;
+  }
+  if (action === "construction-payment-example" && run.step === "building" && run.mode === "standard") {
+    run.paymentExample = true;
+    run.step = "suspended";
+    showConstructionStep();
     return;
   }
   if (action !== "construction-advance" || !run.mode) return;
@@ -1453,6 +1593,13 @@ preview.addEventListener("click", event => {
     case "add": case "remove": case "up": case "down":
       if (state.editing && state.scenario !== "locked" && routeOperation(selected)) render();
       break;
+    case "plan-undo":
+      if (state.editing && state.scenario !== "locked" && state.planHistory.length) {
+        updatePlanRoute(state.planHistory.pop(), true);
+        render({ focus: panelFocus("plan", state.planHistory.length ? "plan-undo" : "edit") });
+      }
+      break;
+    case "plan-predict": calculatePlanForecast(); break;
     case "next-plan": if (!routeIssue(state.route)) followToJobs(panelFocus("plan", selected)); break;
     case "query": if (state.reportVisible && !["empty", "error"].includes(state.scenario)) followToJobs(panelFocus("finance", selected)); break;
     case "first-report":
@@ -1523,6 +1670,10 @@ preview.addEventListener("change", event => {
     draft.station = stationById.has(event.target.value) ? event.target.value : null;
     render({ focus: panelFocus("jobs", "proposal-station") });
   }
+  if (event.target.id === "proposal-example" && Object.hasOwn(proposalExamples, event.target.value)) {
+    const draft = state.proposalDrafts[state.proposalSlot];
+    if (draft && !draft.review && openPanels.get("jobs").proposalPage === "submission") draft.example = event.target.value;
+  }
 });
 scenarioControl.addEventListener("change", () => {
   const selected = scenarioControl.value;
@@ -1552,6 +1703,7 @@ scenarioControl.addEventListener("change", () => {
 document.querySelector("#reset").addEventListener("click", () => {
   Object.assign(state, { scenario: "normal", station: "S12", route: [...initialRoute], revision: 6,
     editing: false, planNotice: "", financeNotice: "", reportVisible: false, bidCase: "normal", bidStep: "ready",
+    planHistory: [], planForecast: { status: "idle" },
     proposalSlot: null, proposalDrafts: newProposalDrafts(), constructionRuns: {} });
   if (openPanels.has("jobs")) {
     const jobs = openPanels.get("jobs");
