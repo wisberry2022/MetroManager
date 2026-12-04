@@ -5,6 +5,8 @@ Design Track A / AGT-DSG-0005 · PM-027 DR-02 · 2026-12-03 KST · DEV·Planning
 
 Owner가 채택한 목업을 공통 요소의 기준으로 삼는다. [방향 선택 전 초안](https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7277629759)의 역할과 승인된 의미를 재사용한다. 아래 수치는 D안 소스에서 확인한 CSS 기준값이다. DEV가 지정 Windows PC의 실제 Godot 논리 크기와 화면 배율에 대응시키고, Design이 대상 화면에서 최종 확인한다. [Owner 채택 기록](https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549) · [D안 정본](https://github.com/wisberry2022/MetroManager/blob/a90e8594fd52af577fced1bdaf782d4dcbed2460/docs/design/tasks/DSG-012_D_BRIEFING.md)
 
+공통 규격의 최종 기준과 DR-03 인계값은 [DR-02 공통 디자인 요소 v1.0](DSG-012_D_DR02_COMMON_ELEMENTS_V1_0.md)과 [인계 JSON](../assets/source/dsg_012/d-briefing/dr02-v1-0-handoff.json)에 있다.
+
 ## 화면 공통 규격
 
 | 항목 | D안 기준값 | 적용 규칙 |

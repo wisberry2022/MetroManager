@@ -2,89 +2,51 @@
   "schema_version": 1,
   "task_id": "DSG-012",
   "primary_agent_id": "AGT-DSG-0005",
-  "base_sha": "9302b8f646530f963a3a027b7860cfc758060654",
-  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/9302b8f646530f963a3a027b7860cfc758060654/docs/design/tasks/DSG-012_PROVENANCE.json",
+  "base_sha": "fe1c38ec537a57c69bf00ef0c9009383dc0f0dbf",
+  "previous_manifest": "https://github.com/wisberry2022/MetroManager/blob/fe1c38ec537a57c69bf00ef0c9009383dc0f0dbf/docs/design/tasks/DSG-012_PROVENANCE.json",
   "artifacts": [
     {
       "path": "docs/design/tasks/DSG-012_D_DR02_COMMON_ELEMENTS.md",
-      "change_type": "add",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
-        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
-        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
-        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
-      ],
-      "blob_sha": "e436d288910cced5d5389416499078097ba49f7e"
-    },
-    {
-      "path": "docs/design/tasks/DSG-012_D_DR03_DESIGN_SYSTEM.md",
-      "change_type": "add",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
-        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
-        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
-        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
-      ],
-      "blob_sha": "bfc44eb9790dc1ab10ff1fa2c72bf3a26b66ee41"
-    },
-    {
-      "path": "docs/design/assets/source/dsg_012/d-briefing/dr03-catalog.json",
-      "change_type": "add",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
-        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
-        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
-        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
-      ],
-      "blob_sha": "9f13c90de9b7948b3d4437d72f98ca09aa163a90"
-    },
-    {
-      "path": "docs/design/assets/source/dsg_012/d-briefing/dr23-review-evidence.json",
-      "change_type": "add",
-      "agent_id": "AGT-DSG-0005",
-      "modified_by": "AGT-DSG-0005",
-      "created_by": "AGT-DSG-0005",
-      "contributors": [],
-      "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
-        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
-        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
-        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
-      ],
-      "blob_sha": "8b59c557dd3b4d676832d78742159ca50ec142d1"
-    },
-    {
-      "path": "docs/design/tasks/DSG-012_D_BRIEFING.md",
       "change_type": "modify",
       "agent_id": "AGT-DSG-0005",
       "modified_by": "AGT-DSG-0005",
       "created_by": "AGT-DSG-0005",
       "contributors": [],
       "source_refs": [
-        "docs/hq/requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md",
-        "https://github.com/wisberry2022/MetroManager/issues/223#issuecomment-7376784549",
-        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7377100525",
-        "https://github.com/wisberry2022/MetroManager/issues/225#issuecomment-7377108656",
-        "docs/design/assets/source/dsg_012/d-briefing/review-check.json"
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7426428044",
+        "https://github.com/wisberry2022/MetroManager/blob/eeb394569b8b3ace54a81131f294c163fb045323/docs/design/tasks/DSG-012_D_DR02_COMMON_ELEMENTS.md",
+        "https://github.com/wisberry2022/MetroManager/blob/eeb394569b8b3ace54a81131f294c163fb045323/docs/design/assets/source/dsg_012/d-briefing/dr23-review-evidence.json"
       ],
-      "old_blob_sha": "223afb169bd1508d90e7634d7af21581d95f0828",
-      "blob_sha": "28c6388ff3b8fdbde1cbb7db8880fa0e6c37a6d6"
+      "old_blob_sha": "e436d288910cced5d5389416499078097ba49f7e",
+      "blob_sha": "74ac87d6fcbfb60032e7b6175e83cb20ec2b47ed"
+    },
+    {
+      "path": "docs/design/tasks/DSG-012_D_DR02_COMMON_ELEMENTS_V1_0.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7426428044",
+        "https://github.com/wisberry2022/MetroManager/blob/eeb394569b8b3ace54a81131f294c163fb045323/docs/design/tasks/DSG-012_D_DR02_COMMON_ELEMENTS.md",
+        "https://github.com/wisberry2022/MetroManager/blob/eeb394569b8b3ace54a81131f294c163fb045323/docs/design/assets/source/dsg_012/d-briefing/dr23-review-evidence.json"
+      ],
+      "blob_sha": "fb9c25911aa02b969b3b03d2c576b7a99ad2a097"
+    },
+    {
+      "path": "docs/design/assets/source/dsg_012/d-briefing/dr02-v1-0-handoff.json",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0005",
+      "modified_by": "AGT-DSG-0005",
+      "created_by": "AGT-DSG-0005",
+      "contributors": [],
+      "source_refs": [
+        "https://github.com/wisberry2022/MetroManager/issues/224#issuecomment-7426428044",
+        "https://github.com/wisberry2022/MetroManager/blob/eeb394569b8b3ace54a81131f294c163fb045323/docs/design/tasks/DSG-012_D_DR02_COMMON_ELEMENTS.md",
+        "https://github.com/wisberry2022/MetroManager/blob/eeb394569b8b3ace54a81131f294c163fb045323/docs/design/assets/source/dsg_012/d-briefing/dr23-review-evidence.json"
+      ],
+      "blob_sha": "57800c78af4f1ec77403142074b3feca91b99932"
     }
   ]
 }
