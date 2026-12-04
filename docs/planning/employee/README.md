@@ -76,3 +76,16 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 | [EMP-06-D · 인센티브·수당과 기본급 평가](EMP-06-D_COMPENSATION.md) | 5 | 6 | B · A · B · A · B |
 | [EMP-06-E · 보상 위임·계약 이행과 인사상담](EMP-06-E_DELEGATION_AND_COUNSELING.md) | 5 | 6 | B · B · A · A · A |
 | [EMP-06-F · 통합 정합성 검토](EMP-06-F_INTEGRATION_REVIEW.md) | 0 | 7 | 통합 검토 |
+
+## EMP-07 · PLN-045 직원 복지
+
+[통합 명세](EMP-07_EMPLOYEE_WELFARE.md) · [정책·검증 색인](EMP-07_DECISION_INDEX.md) · [작업 티켓](../tasks/PLN-045_EMPLOYEE_WELFARE.md) · [정적 검토 결과](../tasks/PLN-045_RESULT.md). 정책 17건, 기대 사례 39건. EMP-00~07 누적 정책 280건, 기대 사례 604건. 다음 기획 모듈은 EMP-08 노사관계다.
+
+| 세부 명세 | 정책 | 기대 사례 | OWNER 선택 순서 |
+| --- | --- | --- | --- |
+| [EMP-07-A · 복지 기대 수준과 구내식당](EMP-07-A_CAFETERIA.md) | 3 | 6 | A · B · B |
+| [EMP-07-B · 현장 시설·교대 편성과 제휴 매점](EMP-07-B_ONSITE_FACILITIES.md) | 3 | 6 | B · A · B |
+| [EMP-07-C · 통근버스·관사·주거비](EMP-07-C_COMMUTE_AND_HOUSING.md) | 3 | 6 | B · A · B |
+| [EMP-07-D · 가족 지원·휴양·안식월·해외 교류](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) | 5 | 7 | A · B · B · B · A |
+| [EMP-07-E · 공동 부담·외주 배치·복지 예산](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) | 3 | 6 | B · A · B |
+| [EMP-07-F · 통합 정합성 검토](EMP-07-F_INTEGRATION_REVIEW.md) | 0 | 8 | 통합 검토 |
