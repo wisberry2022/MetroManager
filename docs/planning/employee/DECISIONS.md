@@ -315,3 +315,27 @@ EMP-04-A~F 58개 모두 B안 채택. [결정 색인](EMP-04_DECISION_INDEX.md), 
 | EMP-06-E-Q03 | EMP-DEC-0261 | 예산 초과 성과급 초안 | A안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
 | EMP-06-E-Q04 | EMP-DEC-0262 | 지급기한 경과 보고 | A안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
 | EMP-06-E-Q05 | EMP-DEC-0263 | 직원 상담 | A안 | [E](EMP-06-E_DELEGATION_AND_COUNSELING.md) |
+
+## EMP-07 · PLN-045
+
+[정책·검증 색인](EMP-07_DECISION_INDEX.md). 전역 ID EMP-DEC-0264~0280은 A~E 승인 순서다. F는 통합 검토다.
+
+| 정책 ID | 전역 ID | 정책 | OWNER 선택 | 명세 |
+| --- | --- | --- | --- | --- |
+| EMP-07-A-Q01 | EMP-DEC-0264 | 직접고용 직원의 기대 수준 | A안 | [A](EMP-07-A_CAFETERIA.md) |
+| EMP-07-A-Q02 | EMP-DEC-0265 | 식사 지원의 수혜량 | B안 | [A](EMP-07-A_CAFETERIA.md) |
+| EMP-07-A-Q03 | EMP-DEC-0266 | 회차별 준비량 | B안 | [A](EMP-07-A_CAFETERIA.md) |
+| EMP-07-B-Q01 | EMP-DEC-0267 | 건강·휴식·여가 시설 | B안 | [B](EMP-07-B_ONSITE_FACILITIES.md) |
+| EMP-07-B-Q02 | EMP-DEC-0268 | 사업장별 운영 회차 | A안 | [B](EMP-07-B_ONSITE_FACILITIES.md) |
+| EMP-07-B-Q03 | EMP-DEC-0269 | 제휴 매점 할인 | B안 | [B](EMP-07-B_ONSITE_FACILITIES.md) |
+| EMP-07-C-Q01 | EMP-DEC-0270 | 통근버스 편도 계약 | B안 | [C](EMP-07-C_COMMUTE_AND_HOUSING.md) |
+| EMP-07-C-Q02 | EMP-DEC-0271 | 관사 입주 순서 | A안 | [C](EMP-07-C_COMMUTE_AND_HOUSING.md) |
+| EMP-07-C-Q03 | EMP-DEC-0272 | 임대료 및 주택대출 이자 | B안 | [C](EMP-07-C_COMMUTE_AND_HOUSING.md) |
+| EMP-07-D-Q01 | EMP-DEC-0273 | 어린이집 정원 초과 배정 | A안 | [D](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) |
+| EMP-07-D-Q02 | EMP-DEC-0274 | 자녀 장학금 | B안 | [D](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) |
+| EMP-07-D-Q03 | EMP-DEC-0275 | 휴양 포인트 | B안 | [D](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) |
+| EMP-07-D-Q04 | EMP-DEC-0276 | 유급 안식월 | B안 | [D](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) |
+| EMP-07-D-Q05 | EMP-DEC-0277 | 우수직원 해외 교류 | A안 | [D](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) |
+| EMP-07-E-Q01 | EMP-DEC-0278 | 동일 식사의 비용 분담 | B안 | [E](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) |
+| EMP-07-E-Q02 | EMP-DEC-0279 | 외주 직원의 현장 복지 | A안 | [E](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) |
+| EMP-07-E-Q03 | EMP-DEC-0280 | 복지 예산의 신규 약속 | B안 | [E](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) |
