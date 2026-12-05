@@ -147,3 +147,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-056 관제 직원 권고사직과 후임 배치·종료 정산 대조
 
 [명세 v1.0](C01_EMP_DISPATCHER_SEPARATION.md) · [정책·기대 검증 색인](C01_EMP_DISPATCHER_SEPARATION_DECISION_INDEX.md) · [PLN 티켓](../tasks/PLN-056_C01_DISPATCHER_SEPARATION.md) · [검토 결과](../tasks/PLN-056_RESULT.md). OWNER 승인 6건(V=A, W=ABB, X=BA). 채택 범위 기대 사례 16건과 징계해고 대안 비교 이력 1건을 구분한다.
+
+## C01 · PLN-058 지정 관제 직원의 징계해고·독립 검토 및 처분 결과 대조
+
+[명세 v1.0](C01_EMP_DISPATCHER_DISMISSAL.md) · [결정·검증 색인](C01_EMP_DISPATCHER_DISMISSAL_DECISION_INDEX.md) · [티켓](../tasks/PLN-058_C01_DISPATCHER_DISMISSAL.md) · [검토 결과](../tasks/PLN-058_RESULT.md). 승인 정책 5건(Y=A, Z=AA, AA=AB), 기대 사례 13건. C01 A~AA 누적 정책 54건. C01 기획 종료 확인은 별도다.
