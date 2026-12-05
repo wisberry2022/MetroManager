@@ -4,7 +4,10 @@ extends VBoxContainer
 signal command_requested(id: String, action: String, confirmed: Dictionary)
 signal refresh_requested
 signal exit_requested
+signal operations_requested
 signal focus_region_requested(region: Control)
+
+const Operations = preload("res://scripts/ui/operations_view.gd")
 
 const ACTIONS := {
 	"contract": "공사 계약 요청",
@@ -20,7 +23,7 @@ const STATES := {
 	"BUILDING": "공사 진행 중",
 	"SUSPENDED": "미지급 기성으로 공정 중단",
 	"COMPLETED": "공사 완공 · 검증/개통과 별도",
-	"OPEN": "개통 유효 · 실제 영업 기능은 W06 후속",
+	"OPEN": "개통 유효 · 같은 사업의 운영 관측을 확인할 수 있습니다",
 	"NOT_STARTED": "미시작",
 	"RUNNING": "진행 중",
 	"PASSED": "통과",
@@ -52,6 +55,7 @@ var labels: Dictionary = {}
 var shown: Dictionary = {}
 var selected_id: String = ""
 var _modes: OptionButton
+var _vendors: GridContainer
 var _history: Dictionary = {}
 var _view_revision: int = -1
 var _snapshot_revision: int = -1
@@ -64,7 +68,7 @@ var _focus_signature: String = ""
 
 func _ready() -> void:
 	_label("title")
-	var navigation := HBoxContainer.new()
+	var navigation := HFlowContainer.new()
 	add_child(navigation)
 	_button(navigation, "back", "사업 인계로 복귀", func() -> void: exit_requested.emit())
 	_button(navigation, "refresh", "재조회", func() -> void: refresh_requested.emit())
@@ -75,6 +79,10 @@ func _ready() -> void:
 	_modes.add_item("표준 공사", 0)
 	_modes.add_item("빠른 공사", 1)
 	_modes.item_selected.connect(func(_index: int) -> void: _render())
+	_vendors = GridContainer.new()
+	add_child(_vendors)
+	for mode: String in ["STANDARD", "FAST"]:
+		_label("vendor_" + mode, _vendors)
 	add_child(_modes)
 	controls["mode"] = _modes
 	_focus_regions["mode"] = _modes
@@ -84,6 +92,10 @@ func _ready() -> void:
 		add_child(row)
 		_button(row, action, ACTIONS[action], _request.bind(action))
 		_label(action + "_reason", row)
+	_button(self, "operations", "같은 사업 운영 현황", _request_operations)
+	controls.operations.disabled = true
+	controls.operations.hide()
+	_vendors.hide()
 	_label("history")
 	_render()
 
@@ -108,8 +120,37 @@ func _button(parent: Node, id: String, text: String, callback: Callable) -> void
 	button.focus_entered.connect(_request_focus_visibility)
 
 
+func set_compact(compact: bool) -> void:
+	_vendors.columns = 1 if compact else 2
+
+
+func can_open_operations(state: Dictionary) -> bool:
+	var project := _selected("projects")
+	var operation := Operations.operation(state)
+	if project.get("status") != "OPEN" or not operation.get("service_ready", false):
+		return false
+	var source: Dictionary = operation.source
+	return (
+		source.get("project_id") == selected_id
+		and source.get("construction_contract_id") == project.construction_contract_id
+	)
+
+
+func refresh_operations(state: Dictionary) -> void:
+	var ready := can_open_operations(state)
+	controls.operations.disabled = not ready
+	controls.operations.visible = _selected("projects").get("status") == "OPEN"
+	controls.operations.tooltip_text = "" if ready else "같은 사업의 유효한 개통·운영 관측 필요"
+
+
+func _request_operations() -> void:
+	if not controls.operations.disabled:
+		operations_requested.emit()
+
+
 func select_project(id: String) -> void:
 	selected_id = id
+	controls.operations.disabled = true
 	_render()
 
 
@@ -277,6 +318,14 @@ func _render_state() -> void:
 	)
 	var project := _selected("projects")
 	var candidate := _selected("contract_candidates")
+	_vendors.visible = project.is_empty() and not candidate.is_empty()
+	if _vendors.visible:
+		for mode: String in ["STANDARD", "FAST"]:
+			var terms: Array = candidate.modes[mode]
+			var title := "표준 공사" if mode == "STANDARD" else "빠른 공사"
+			labels["vendor_" + mode].text = (
+				"%s\n공사비 %s · 공기 %d게임분" % [title, str(terms[0]), terms[1]]
+			)
 	if project.is_empty() and candidate.is_empty():
 		labels.status.text = "이 사업의 공사 계약/유효 인계 자료 없음"
 		return

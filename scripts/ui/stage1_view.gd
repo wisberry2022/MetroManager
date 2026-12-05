@@ -13,7 +13,7 @@ const Operations = preload("res://scripts/ui/operations_view.gd")
 const MapView = preload("res://scripts/ui/stage1_map.gd")
 const ReadingScroll = preload("res://scripts/ui/stage1_reading_scroll.gd")
 const WorkPanel = preload("res://scripts/ui/work_panel.gd")
-const WorkPanelScene = preload("res://scenes/ui/work_panel.tscn")
+const Workspace = preload("res://scripts/ui/stage1_workspace.gd")
 const SharedTheme = preload("res://assets/ui/metro_manager_theme.tres")
 
 var session: Session
@@ -29,9 +29,11 @@ var operations_view: VBoxContainer
 var finance_view: VBoxContainer
 var proposal_view: VBoxContainer
 var _construction_return: Dictionary = {}
+var _business_pages: Dictionary = {}
 var _proposal_candidates: bool = false
 var _screen_history: Array[Dictionary] = []
 var _report_return: Dictionary = {}
+var _finance_origin: Dictionary = {}
 var _labels: Dictionary = {}
 var _sequence: int = 0
 var _displayed_revision: int = -1
@@ -42,11 +44,12 @@ var _candidates: GridContainer
 var _list_stops: Array = []
 var _focus_feedback: String = ""
 var _scroll: ReadingScroll
-var _legacy_backdrop: ColorRect
+var _desktop := Workspace.new()
+var _business_window: WorkPanel
+var _chooser_page: VBoxContainer
 var _plan_window: WorkPanel
 var _finance_window: WorkPanel
 var _active_window: WorkPanel
-var _plan_open: bool = true
 var _screen: String = "plan"
 var _previous_disclosure: Button
 
@@ -67,49 +70,42 @@ func _ready() -> void:
 	_observation = Contract.inspect(null, _scope, -1)
 	for side: String in ["left", "right", "top", "bottom"]:
 		add_theme_constant_override("margin_" + side, 12)
-	_scroll = $Shell/Reading
-	_scroll.resized.connect(_focus_resized)
-	var root: VBoxContainer = $Shell/Reading/Content
-	var header: VBoxContainer = $Shell/Reading/Content/Header
-	header.resized.connect(func() -> void: _workspace.offset_top = header.size.y + 6)
-	_label(header, "title", "MetroManager")
-	_labels.title.theme_type_variation = &"WindowTitle"
-	var hud := HFlowContainer.new()
-	header.add_child(hud)
-	for action: String in ["pause", "resume"]:
-		_button(hud, action, "정지" if action == "pause" else "재개", action)
-	for speed: int in [1, 2, 4]:
-		_button(hud, "speed%d" % speed, "%d×" % speed, "speed", {"value": speed})
-	_label(hud, "clock", "게임 시간 확인 중")
-	_labels.clock.theme_type_variation = &"ValueText"
-	_label(hud, "asset", "총 자산 — · 자산 평가 자료 미공급")
-	_labels.asset.theme_type_variation = &"StatusText"
-	var reading := HFlowContainer.new()
-	header.add_child(reading)
-	Operations.add_action(reading, controls, "open_plan", "노선 계획", _toggle_plan)
-	var navigation := Button.new()
-	navigation.name = "OpenTenders"
-	navigation.text = "공공입찰 목록 열기"
-	navigation.pressed.connect(_open_tenders)
-	reading.add_child(navigation)
-	controls["open_tenders"] = navigation
-	for screen: String in ["operations", "finance"]:
-		var caption := "운영 현황" if screen == "operations" else "재무·보고"
-		var action := _open_reading.bind(screen) if screen == "operations" else _toggle_finance
-		Operations.add_action(reading, controls, "open_" + screen, caption, action)
-	Operations.add_action(reading, controls, "open_proposals", "회사 제안", _open_proposals)
+	_desktop.setup(_workspace)
+	var header: VBoxContainer = $Shell/HeaderSurface/Header
+	$Shell/HeaderSurface.resized.connect(_fit_header)
+	_desktop.build_header(header, controls, _labels, _toggle_work, _act)
 	map_view = MapView.new()
 	map_view.use_station_reading = true
 	map_view.theme = SharedTheme
 	map_view.station_read_requested.connect(_read_station)
-	_workspace.add_child(map_view)
+	$Shell/MapLayer.add_child(map_view)
 	map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_legacy_backdrop = ColorRect.new()
-	_legacy_backdrop.color = Color("#243246")
-	_legacy_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_workspace.add_child(_legacy_backdrop)
-	_legacy_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_plan_window = _make_window("plan")
+	_finance_window = _make_window("finance")
+	_business_window = _make_window("business")
+	_make_window("company")
+	_make_window("assets")
+	_scroll = _business_window.scroll
+	_scroll.resized.connect(_focus_resized)
+	var root := _business_window.body
+	_chooser_page = VBoxContainer.new()
+	root.add_child(_chooser_page)
+	_desktop.build_chooser(
+		_chooser_page,
+		controls,
+		{
+			"open_tenders": ["공공입찰", _open_tenders],
+			"open_proposals": ["교통수요 분석 · 회사 제안", _open_proposals],
+			"open_operations": ["운영 현황", _open_reading.bind("operations")]
+		}
+	)
+	_desktop.build_company(_open_reading.bind("finance"))
+	Operations.add_action(
+		_business_window.footer, controls, "query_proposals", "조회한 회사 제안", _open_proposals
+	)
+	_business_window.footer.move_child(controls.query_proposals, 0)
+	controls.query_proposals.hide()
 	proposal_view = ProposalPanel.instantiate()
 	root.add_child(proposal_view)
 	proposal_view.hide()
@@ -130,19 +126,20 @@ func _ready() -> void:
 	tender_view.exit_requested.connect(_close_tenders)
 	tender_view.construction_requested.connect(_open_construction)
 	root.add_child(tender_view)
+	tender_view.bind_scroll(_scroll)
 	construction_view = ConstructionPanel.instantiate()
 	construction_view.hide()
 	construction_view.command_requested.connect(_construction_requested)
 	construction_view.refresh_requested.connect(_refresh_construction)
 	construction_view.exit_requested.connect(_close_construction)
 	construction_view.focus_region_requested.connect(_ensure_focus_region)
+	construction_view.operations_requested.connect(_open_project_operations)
 	root.add_child(construction_view)
 	operations_view = OperationsPanel.instantiate()
 	finance_view = FinancePanel.instantiate()
-	_plan_window = _make_window("PlanWindow", _toggle_plan)
-	_finance_window = _make_window("FinanceWindow", _return_reading)
 	root.add_child(operations_view)
 	_finance_window.body.add_child(finance_view)
+	finance_view.mount_actions(_finance_window.footer)
 	for panel: VBoxContainer in [operations_view, finance_view]:
 		panel.hide()
 		panel.exit_requested.connect(_return_reading)
@@ -152,6 +149,12 @@ func _ready() -> void:
 	finance_view.query_requested.connect(_query_business)
 	finance_view.refresh_requested.connect(_refresh_finance)
 	var right := _plan_window.body
+	_label(right, "validation", "계획 확인 중")
+	_label(right, "connections", "")
+	_label(right, "prediction", "예측: 미계산")
+	Operations.add_action(
+		right, controls, "business_from_plan", "사업 유형 확인", _show_reading.bind("business")
+	)
 	_label(right, "candidates_title", "후보역 · 읽을 역을 선택하세요")
 	_candidates = GridContainer.new()
 	_candidates.columns = 2
@@ -172,14 +175,14 @@ func _ready() -> void:
 	Operations.add_action(_plan_window.footer, controls, "add", "계획에 추가", _add_station)
 	_plan_window.footer.move_child(controls.add, 0)
 	controls.add.theme_type_variation = &"PrimaryAction"
-	_button(edit, "up", "위로", "reorder", {"direction": -1})
-	_button(edit, "down", "아래로", "reorder", {"direction": 1})
-	_button(edit, "remove", "제거", "remove")
-	_button(edit, "undo", "되돌리기", "undo")
-	_button(edit, "predict", "예측 계산", "predict")
-	_label(right, "validation", "계획 확인 중")
-	_label(right, "connections", "")
-	_label(right, "prediction", "예측: 미계산")
+	for action: Array in [
+		["up", "위로", "reorder", {"direction": -1}],
+		["down", "아래로", "reorder", {"direction": 1}],
+		["remove", "제거", "remove", {}],
+		["undo", "되돌리기", "undo", {}],
+		["predict", "예측 계산", "predict", {}]
+	]:
+		Operations.add_action(edit, controls, action[0], action[1], _act.bind(action[2], action[3]))
 	_previous_disclosure = Button.new()
 	_previous_disclosure.text = "이전 예측"
 	_previous_disclosure.toggle_mode = true
@@ -193,28 +196,34 @@ func _ready() -> void:
 	_label(right, "feedback", "후보역을 선택해 노선을 편집하세요.")
 	_label(right, "operations_summary", "")
 	_labels.validation.theme_type_variation = &"StatusText"
-	_plan_window.geometry_changed.connect(
-		func() -> void: _candidates.columns = 1 if _plan_window.size.x < 390 else 2
-	)
+	right.resized.connect(func() -> void: _candidates.columns = 1 if right.size.x <= 370 else 2)
 	operations_view.bind_session(session)
 	finance_view.bind_session(session)
 	_labels.title.focus_mode = Control.FOCUS_ALL
 	session.enable_tender_ui()
 	session.enable_construction_ui()
 	_last_usec = Time.get_ticks_usec()
+	_fit_header()
 	_show_reading("plan")
-	# 첫 레이아웃 이후의 실제 작업 영역에서 기본 창을 배치한다.
 	_workspace.resized.connect(_fit_map_input)
+	_business_window.geometry_changed.connect(_fit_business)
 
 
-func _make_window(name_value: String, on_close: Callable) -> WorkPanel:
-	var window: WorkPanel = WorkPanelScene.instantiate()
-	window.name = name_value
-	_workspace.add_child(window)
-	window.hide()
-	window.close_requested.connect(on_close)
-	window.geometry_changed.connect(_fit_map_input)
-	return window
+func _make_window(key: String) -> WorkPanel:
+	return _desktop.create_panel(key, _close_work.bind(key), _fit_map_input)
+
+
+func _fit_business() -> void:
+	var compact := _business_window.size.x <= 415
+	construction_view.set_compact(compact)
+	operations_view.set_compact(compact)
+
+
+func _fit_header() -> void:
+	var top: float = $Shell/HeaderSurface.size.y + 6
+	_workspace.offset_top = top
+	$Shell/MapLayer.offset_top = top
+	_fit_map_input()
 
 
 func _session_observation() -> Dictionary:
@@ -233,12 +242,6 @@ func _process(_delta: float) -> void:
 	if _refresh_usec >= 200000:
 		_refresh_usec = 0
 		present(_session_observation())
-
-
-func _button(
-	parent: Node, id: String, text: String, action: String, payload: Dictionary = {}
-) -> void:
-	Operations.add_action(parent, controls, id, text, _act.bind(action, payload))
 
 
 func _label(parent: Node, id: String, text: String) -> void:
@@ -260,8 +263,10 @@ func _read_station(id: String, on_map: bool) -> void:
 		return
 	if not _plan_window.visible or not candidate_buttons.has(id):
 		return
-	if on_map and not map_view.marker_accessible(id):
-		return
+	if on_map:
+		if not map_view.marker_accessible(id):
+			return
+		_activate_window(_plan_window)
 	if not on_map and not _station_reading_context():
 		return
 	station_reader.read_station(id)
@@ -296,7 +301,10 @@ func _act(action: String, payload: Dictionary = {}) -> void:
 		return
 	if action == "speed" and payload.get("value") not in shown.allowed_actions.speed:
 		return
-	if action in ["select", "remove", "reorder", "undo", "predict"] and not _plan_window.visible:
+	if (
+		action in ["select", "remove", "reorder", "undo", "predict"]
+		and _active_window != _plan_window
+	):
 		return
 	_focus_feedback = ""
 	_sequence += 1
@@ -333,7 +341,7 @@ func present(state: Variant) -> bool:
 	var region: Dictionary = check.regions
 	var owner := get_viewport().gui_get_focus_owner()
 	var owned_focus := owner != null and is_ancestor_of(owner)
-	_render_clock(region.clock)
+	_desktop.present_clock(shown, region, _labels, controls)
 	_render_children(region)
 	if region.plan:
 		_render_plan(shown)
@@ -346,6 +354,7 @@ func present(state: Variant) -> bool:
 		_labels.selection.text = "선택 정보 확인 중"
 		_labels.connections.text = ""
 		_disable_plan()
+	_desktop.present_company(shown, region.funds)
 	var finance_text := Finance.summary_text(shown, region)
 	for key: String in finance_text:
 		_labels[key].text = finance_text[key]
@@ -433,9 +442,7 @@ func reset_observation() -> void:
 func _open_tenders() -> void:
 	if not _binding_valid() or not _observation.regions.tender_ui:
 		return
-	tender_view.controls.exit.text = (
-		"재무·보고로 돌아가기" if not _report_return.is_empty() else "S01 노선 계획으로"
-	)
+	tender_view.controls.exit.text = ("재무·보고로 돌아가기" if not _report_return.is_empty() else "사업 유형으로")
 	_show_reading("tenders")
 	tender_view.controls.refresh.grab_focus()
 
@@ -444,34 +451,36 @@ func _close_tenders() -> void:
 	if not _binding_valid():
 		return
 	if not _report_return.is_empty():
-		var previous := _report_return
+		var report := _report_return
 		_report_return = {}
 		_proposal_candidates = false
-		_restore_reading(previous)
+		tender_view.restore_context(report.tender)
+		_business_pages = report.pages
+		_set_business_page(report.business.screen)
+		_business_window.visible = report.business_open
+		if report.business.screen == "proposal":
+			proposal_view.restore_context(report.business.proposal)
+		_restore_reading(report)
+		_desktop.restore_scroll(
+			_scroll, report.business, func() -> int: return _navigation_generation
+		)
 		return
-	_show_reading("plan")
+	_show_reading("business")
 	controls.open_tenders.grab_focus()
-	_ensure_focus_region(controls.open_tenders)
 
 
 func _open_proposals() -> void:
-	if not _binding_valid() or not proposal_view.available or proposal_view.visible:
+	if not _binding_valid() or not proposal_view.available:
 		return
-	if not _report_return.is_empty():
-		if not _proposal_candidates:
-			return
-		_screen_history.append(_report_return)
-		_report_return = {}
-		_proposal_candidates = false
-	else:
-		_screen_history.append(_reading_context())
+	if not _report_return.is_empty() and not _proposal_candidates:
+		return
 	_show_reading("proposal")
 	proposal_view.controls["P-A"].grab_focus()
 	_ensure_focus_region(proposal_view.controls["P-A"])
 
 
 func _proposal_requested(command: Dictionary) -> void:
-	if not _binding_valid() or not proposal_view.visible or not proposal_view.available:
+	if not _binding_valid() or _screen != "proposal" or not proposal_view.available:
 		return
 	var result := session.request_proposal(command)
 	present(_session_observation())
@@ -479,14 +488,14 @@ func _proposal_requested(command: Dictionary) -> void:
 
 
 func _bid_requested(id: String, tender_id: String, confirmed: Dictionary) -> void:
-	if not _binding_valid() or not tender_view.visible or not _observation.regions.tender_ui:
+	if not _binding_valid() or _screen != "tenders" or not _observation.regions.tender_ui:
 		return
 	session.request_bid(id, tender_id, confirmed)
 	present(_session_observation())
 
 
 func _refresh_tenders() -> void:
-	if not _binding_valid() or not tender_view.visible or not _observation.regions.tender_ui:
+	if not _binding_valid() or _screen != "tenders" or not _observation.regions.tender_ui:
 		return
 	session.refresh_tenders()
 	present(_session_observation())
@@ -497,7 +506,8 @@ func _open_construction(project_id: String) -> void:
 		return
 	_construction_return = _reading_context()
 	construction_view.select_project(project_id)
-	_show_reading("construction")
+	_show_reading("construction", false)
+	_scroll.scroll_vertical = 0
 	construction_view.controls.back.text = (
 		"회사 제안으로 돌아가기" if _construction_return.screen == "proposal" else "입찰로 돌아가기"
 	)
@@ -507,17 +517,26 @@ func _open_construction(project_id: String) -> void:
 func _close_construction() -> void:
 	if not _binding_valid():
 		return
-	if _construction_return.get("screen") == "proposal":
-		_restore_reading(_construction_return)
+	if _construction_return.get("screen") == "tenders":
+		_construction_return.focus = tender_view.controls.construction
+		_construction_return.reveal_focus = true
+	if _construction_return.is_empty():
+		_open_business()
 	else:
-		_show_reading("tenders")
-		tender_view.controls.construction.grab_focus()
-		_ensure_focus_region(tender_view.controls.construction)
+		_restore_reading(_construction_return)
+
+
+func _open_project_operations() -> void:
+	if _screen == "construction" and construction_view.can_open_operations(shown):
+		_open_reading("operations")
 
 
 func _construction_requested(id: String, action: String, confirmed: Dictionary) -> void:
-	var panel := construction_view
-	if not _binding_valid() or not panel.visible or not _observation.regions.construction_ui:
+	if (
+		not _binding_valid()
+		or _screen != "construction"
+		or not _observation.regions.construction_ui
+	):
 		return
 	session.request_construction(id, action, confirmed)
 	present(_session_observation())
@@ -526,7 +545,7 @@ func _construction_requested(id: String, action: String, confirmed: Dictionary) 
 func _refresh_construction() -> void:
 	if (
 		not _binding_valid()
-		or not construction_view.visible
+		or _screen != "construction"
 		or not _observation.regions.construction_ui
 	):
 		return
@@ -587,62 +606,27 @@ static func read_construction_key(
 func _input(event: InputEvent) -> void:
 	if not _binding_valid() or ReadingScroll.is_wheel(event):
 		return
+	if _active_window != null and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if not _active_window.cancel_open_menu():
+			_active_window.close_requested.emit()
+		return
 	if event is InputEventMouseButton and event.pressed:
-		_activate_at(event.position)
-	var proposal := proposal_view
-	if proposal.visible and event is InputEventKey and event.pressed and event.keycode == KEY_TAB:
-		var buttons: Array = proposal.controls.values() + proposal.station_buttons.values()
-		buttons.append_array(proposal.map_view.markers.values())
-		for button: BaseButton in buttons:
-			button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
-		var list: ItemList = proposal.plan_list
-		list.focus_mode = Control.FOCUS_ALL if list.item_count > 0 else Control.FOCUS_NONE
-	# 읽기 키는 ScrollContainer보다 먼저 처리하고 Tab/마우스는 포커스 추적만 복구한다.
-	var panel: Control = _active_window
-	if panel == null:
-		match _screen:
-			"construction":
-				panel = construction_view
-			"operations":
-				panel = operations_view
-			"proposal":
-				panel = proposal_view
-	if panel == null:
-		return
-	var scroll := _reading_scroll(_screen)
-	var before := scroll.scroll_vertical
-	if read_construction_key(scroll, panel, event):
-		if scroll.scroll_vertical != before:
-			scroll.mark_reading_move()
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not _binding_valid() or _active_window == null:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if (
-			_active_window.settings.get_popup().visible
-			or station_reader.picker.get_popup().visible
-			or finance_view.controls.day.get_popup().visible
-		):
-			return
-		get_viewport().set_input_as_handled()
-		_active_window.close_requested.emit()
-
-
-func _activate_at(point: Vector2) -> void:
-	var hit := WorkPanel.window_at(_workspace, point) as WorkPanel
-	if hit != null and hit != _active_window:
-		_activate_window(hit)
+		var hit := WorkPanel.window_at(_workspace, event.position) as WorkPanel
+		if hit != null and hit != _active_window:
+			_activate_window(hit)
+	if _active_window != null:
+		_desktop.read_input(_active_window, proposal_view if _screen == "proposal" else null, event)
 
 
 func _activate_window(window: WorkPanel) -> void:
+	if _active_window != window:
+		_navigation_generation += 1
 	_active_window = window
-	for item: WorkPanel in [_plan_window, _finance_window]:
-		item.set_tab_active(item == window)
-	if window != null and window.get_index() != _workspace.get_child_count() - 1:
-		_workspace.move_child(window, -1)
+	_screen = "plan" if window == null else window.name.trim_suffix("Window").to_lower()
+	if window == _business_window:
+		_screen = _desktop.business_page
+	_desktop.activate(window)
 	if window != _plan_window:
 		station_reader.cancel_open_picker()
 	if window != _finance_window:
@@ -651,123 +635,152 @@ func _activate_window(window: WorkPanel) -> void:
 
 
 func _fit_map_input() -> void:
-	if _plan_window == null or _finance_window == null:
+	if map_view != null and _finance_window != null:
+		_desktop.cover_map(map_view, $Shell/HeaderSurface, _active_window)
+
+
+func _toggle_work(key: String) -> void:
+	if not _binding_valid():
 		return
-	map_view.set_reading_coverage(_active_window == _plan_window, [_plan_window, _finance_window])
+	if _desktop.panels[key].visible:
+		_close_work(key)
+	elif key == "business":
+		_open_business()
+	else:
+		_open_reading(key)
 
 
-func _toggle_plan() -> void:
-	if not _binding_valid() or _screen not in ["plan", "finance"]:
+func _close_work(key: String) -> void:
+	if not _binding_valid():
 		return
-	_plan_open = not _plan_open
-	_navigation_generation += 1
-	if _plan_open:
-		_plan_window.open_window("노선 계획 · S01", 454, true)
-		_activate_window(_plan_window)
-		_plan_window.close_button.grab_focus()
-	else:
-		_plan_window.hide()
-		var next := _finance_window if _finance_window.visible else null
-		_activate_window(next)
-		controls.open_plan.grab_focus()
-	_update_workbar()
+	if key == "business" and not _report_return.is_empty():
+		_close_tenders()
+		return
+	if key == "finance":
+		_close_finance()
+		return
+	_desktop.panels[key].hide()
+	_activate_window(_desktop.front_panel())
+	var button: Button = controls.open_assets if key == "assets" else _desktop.buttons[key]
+	_desktop.focus_opener(key, button)
 
 
-func _toggle_finance() -> void:
-	if _screen == "finance":
-		_return_reading()
-	else:
-		_open_reading("finance")
-
-
-func _update_workbar() -> void:
-	controls.open_plan.text = "노선 계획 · 열림" if _plan_window.visible else "노선 계획"
-	controls.open_finance.text = "재무·보고 · 열림" if _finance_window.visible else "재무·보고"
+func _open_business() -> void:
+	_show_reading(_desktop.business_page)
+	var target := _fallback(_screen)
+	if target != null:
+		target.grab_focus()
 
 
 func _reading_scroll(screen: String) -> ReadingScroll:
-	if screen == "finance" and _active_window != _plan_window:
-		return _finance_window.scroll
-	if screen == "plan" or (screen == "finance" and _active_window == _plan_window):
-		return _plan_window.scroll
+	if _desktop.panels.has(screen) and screen != "business":
+		return _desktop.panels[screen].scroll
 	return _scroll
 
 
-func _reading_context() -> Dictionary:
+func _reading_context(screen: String = "") -> Dictionary:
+	if screen.is_empty():
+		screen = _screen
+	var scroll := _reading_scroll(screen)
 	return {
 		"scope": _scope,
-		"screen": _screen,
+		"screen": screen,
 		"focus": get_viewport().gui_get_focus_owner(),
-		"scroll": _reading_scroll(_screen).scroll_vertical,
-		"proposal": proposal_view.reading_context(),
-		"report": finance_view.reading_context() if _screen == "finance" else {}
+		"scroll": scroll.scroll_vertical,
+		"proposal": proposal_view.reading_context() if screen == "proposal" else {},
+		"report": finance_view.reading_context() if screen == "finance" else {}
 	}
 
 
-func _show_reading(screen: String) -> void:
+func _set_business_page(screen: String) -> void:
+	var page: Control = {
+		"business": _chooser_page,
+		"tenders": tender_view,
+		"proposal": proposal_view,
+		"construction": construction_view,
+		"operations": operations_view
+	}[screen]
+	_desktop.select_business(screen, page)
+	controls.query_proposals.visible = screen == "tenders" and _proposal_candidates
+
+
+func _show_reading(screen: String, restore_saved: bool = true) -> void:
 	if not _binding_valid():
 		return
 	_navigation_generation += 1
-	_screen = screen
 	_suspended_child = ""
-	var common := screen in ["plan", "finance"]
-	_legacy_backdrop.visible = not common
-	_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE if common else Control.MOUSE_FILTER_STOP
-	if common:
-		_scroll.scroll_vertical = 0
-	_plan_window.visible = common and _plan_open
-	_finance_window.visible = screen == "finance"
-	if _plan_window.visible:
-		_plan_window.open_window("노선 계획 · S01", 454, true)
-	if _finance_window.visible:
-		_finance_window.open_window("재무·보고 · P07", 548, false)
-	var active: WorkPanel = null
-	if _finance_window.visible:
-		active = _finance_window
-	elif _plan_window.visible:
-		active = _plan_window
-	_activate_window(active)
-	tender_view.visible = screen == "tenders"
-	construction_view.visible = screen == "construction"
-	operations_view.visible = screen == "operations"
-	finance_view.visible = screen == "finance"
-	proposal_view.visible = screen == "proposal"
-	controls.open_plan.visible = common
-	controls.open_proposals.visible = (
-		screen == "plan" or (screen == "tenders" and _proposal_candidates)
-	)
-	controls.open_tenders.visible = screen == "plan"
+	if _desktop.panels.has(screen) and screen != "business":
+		var panel := _desktop.open_panel(screen)
+		if screen == "finance":
+			finance_view.show()
+		_activate_window(panel)
+	else:
+		var changed := _desktop.business_page != screen
+		if changed:
+			_business_pages[_desktop.business_page] = _scroll.scroll_vertical
+		_set_business_page(screen)
+		_activate_window(_business_window)
+		if changed and restore_saved:
+			_desktop.restore_scroll(
+				_scroll,
+				{"screen": screen, "scroll": _business_pages.get(screen, 0)},
+				func() -> int: return _navigation_generation
+			)
 	_reading_scroll(screen).follow_focus = true
-	_update_workbar()
 	present(_session_observation())
 
 
 func _open_reading(screen: String) -> void:
-	if not _binding_valid() or not _observation.regions.get(screen + "_ui", false):
+	if not _binding_valid():
 		return
-	if _screen == screen:
+	if screen in ["operations", "finance"] and not _observation.regions[screen + "_ui"]:
 		return
-	_screen_history.append(_reading_context())
+	if screen == "operations" and _screen != screen:
+		_screen_history.append(_reading_context())
+	if screen == "finance" and not _finance_window.visible:
+		_finance_origin = _reading_context()
 	_show_reading(screen)
-	var target: Control = (
-		operations_view.controls.finance if screen == "operations" else finance_view.controls.first
-	)
-	if not Contract.focus_valid(target):
-		target = _fallback(screen)
-	if target == null:
-		return
-	target.grab_focus()
-	_ensure_focus_region(target)
+	var target := _fallback(screen)
+	if screen == "operations" and not operations_view.controls.finance.disabled:
+		target = operations_view.controls.finance
+	if target != null:
+		target.grab_focus()
+		_ensure_focus_region(target)
+
+
+func _close_finance() -> void:
+	_finance_window.hide()
+	finance_view.hide()
+	if not _report_return.is_empty():
+		_report_return = {}
+		_proposal_candidates = false
+		tender_view.controls.exit.text = "사업 유형으로"
+		controls.query_proposals.hide()
+	var previous := _finance_origin
+	_finance_origin = {}
+	var next := _desktop.front_panel()
+	_activate_window(next)
+	if next != null and _screen == previous.get("screen"):
+		_restore_reading(previous)
+	else:
+		_desktop.focus_opener("finance", controls.open_finance)
 
 
 func _return_reading() -> void:
 	if not _binding_valid():
 		return
-	if _screen_history.is_empty():
-		if _screen != "plan":
+	match _screen:
+		"finance":
+			_close_finance()
+		"proposal":
+			_close_tenders()
+		"operations":
+			if _screen_history.is_empty():
+				_open_business()
+			else:
+				_restore_reading(_screen_history.pop_back())
+		_:
 			_show_reading("plan")
-		return
-	_restore_reading(_screen_history.pop_back())
 
 
 func _restore_reading(context: Dictionary) -> void:
@@ -775,37 +788,24 @@ func _restore_reading(context: Dictionary) -> void:
 		return
 	if context.screen == "proposal":
 		proposal_view.restore_context(context.get("proposal", {}))
-	_show_reading(context.screen)
+	_show_reading(context.screen, false)
 	var scroll := _reading_scroll(context.screen)
 	var same_report: bool = (
 		context.screen != "finance" or finance_view.restore_context(context.get("report", {}))
 	)
-	var generation := _navigation_generation
-	var owner := get_viewport().gui_get_focus_owner()
-	var reading_generation := scroll.reading_generation
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not _binding_valid() or generation != _navigation_generation:
-		return
-	# 실제 읽기 이동 이후에는 오래된 저장 복원을 적용하지 않는다.
-	if reading_generation != scroll.reading_generation:
-		return
-	if _screen != context.screen or get_viewport().gui_get_focus_owner() != owner:
-		return
-	var target: Variant = context.focus
-	if not same_report or not Contract.focus_valid(target):
-		target = _fallback(context.screen)
-	if target != null and is_ancestor_of(target):
-		target.grab_focus()
-	if same_report:
-		scroll.follow_focus = false
-		scroll.scroll_vertical = context.scroll
+	var current := func() -> bool: return _binding_valid() and _screen == context.screen
+	_desktop.restore_focus(
+		scroll,
+		context,
+		same_report,
+		current,
+		func() -> int: return _navigation_generation,
+		_fallback.bind(context.screen)
+	)
 
 
 func _select_report(day: int) -> void:
-	if not finance_view.day_allowed(day):
-		return
-	if not _binding_valid() or not finance_view.visible or not _observation.regions.finance_ui:
+	if not _binding_valid() or _screen != "finance" or not finance_view.day_allowed(day):
 		return
 	var result := session.select_finance_report(day)
 	present(_session_observation())
@@ -814,7 +814,7 @@ func _select_report(day: int) -> void:
 
 
 func _refresh_finance() -> void:
-	if not _binding_valid() or not finance_view.visible or not _observation.regions.finance_ui:
+	if not _binding_valid() or _screen != "finance" or not _observation.regions.finance_ui:
 		return
 	present(_session_observation())
 	finance_view.show_result({"accepted": true})
@@ -822,7 +822,12 @@ func _refresh_finance() -> void:
 
 
 func _query_business(confirmed: Dictionary) -> void:
-	if not _binding_valid() or not finance_view.visible or _active_window != _finance_window:
+	if (
+		not _binding_valid()
+		or not finance_view.visible
+		or _active_window != _finance_window
+		or not _report_return.is_empty()
+	):
 		return
 	if not finance_view.confirmation_current(confirmed):
 		finance_view.labels.feedback.text = "표시한 보고와 현재 허용 행동을 다시 확인해 주세요"
@@ -833,8 +838,12 @@ func _query_business(confirmed: Dictionary) -> void:
 	_log_reading("QUERY", result)
 	if result.get("accepted", false):
 		_report_return = _reading_context()
+		_report_return.business_open = _business_window.visible
+		_report_return.business = _reading_context(_desktop.business_page)
+		_report_return.pages = _business_pages.duplicate()
+		_report_return.tender = tender_view.reading_context()
 		_proposal_candidates = result.get("proposals", {}).get("available", false)
-		tender_view.page = "P01"
+		tender_view.show_list()
 		_open_tenders()
 
 
@@ -872,7 +881,6 @@ func retire() -> void:
 	_navigation_generation += 1
 	set_process(false)
 	set_process_input(false)
-	set_process_unhandled_key_input(false)
 	hide()
 	for panel: Node in [
 		map_view, tender_view, construction_view, operations_view, finance_view, proposal_view
@@ -891,36 +899,6 @@ func _binding_valid() -> bool:
 		and _bound_session != null
 		and session == _bound_session
 	)
-
-
-func _render_clock(valid: bool) -> void:
-	var fixture: Variant = shown.get("fixture_label", "")
-	_labels.title.text = "MetroManager"
-	if fixture is String and not fixture.is_empty():
-		_labels.title.text += " · 검증 전용: " + fixture
-	_labels.clock.text = "게임 시간 확인 중 · 자료 없음"
-	if valid:
-		var clock: Dictionary = shown.clock
-		_labels.clock.text = (
-			"게임일 %d %02d:%02d · %s · %d×"
-			% [
-				clock.day_id,
-				(clock.simulation_minute / 60) % 24,
-				clock.simulation_minute % 60,
-				"일시정지" if clock.paused else "진행 중",
-				clock.speed
-			]
-		)
-	for action: String in ["pause", "resume"]:
-		controls[action].disabled = not Contract.action_allowed(shown, _observation.regions, action)
-	for speed: int in [1, 2, 4]:
-		var enabled := Contract.action_allowed(shown, _observation.regions, "speed")
-		controls["speed%d" % speed].disabled = (
-			not enabled or speed not in shown.allowed_actions.speed
-		)
-		controls["speed%d" % speed].text = (
-			("[%d×]" if valid and shown.clock.speed == speed else "%d×") % speed
-		)
 
 
 func _render_children(region: Dictionary) -> void:
@@ -946,6 +924,7 @@ func _render_children(region: Dictionary) -> void:
 	proposal_view.present(shown)
 	controls.open_proposals.disabled = not proposal_view.available
 	operations_view.present(shown)
+	construction_view.refresh_operations(shown if region.construction_ui else {})
 	finance_view.present(shown)
 	_labels.operations_summary.text = "운행 흐름(대표 표시)\n" + Operations.summary(shown)
 
@@ -979,12 +958,14 @@ func _render_result(valid: bool) -> void:
 func _fallback(screen: String) -> Control:
 	var options: Array
 	match screen:
+		"business":
+			options = [controls.open_tenders, controls.open_proposals, controls.open_operations]
+		"company", "assets":
+			options = [_desktop.panels[screen].close_button]
 		"operations":
 			options = [operations_view.controls.back, operations_view.labels.title]
 		"finance":
-			options = [
-				finance_view.controls.day, finance_view.controls.refresh, finance_view.labels.title
-			]
+			options = [finance_view.labels.title, finance_view.controls.refresh]
 		"proposal":
 			var panel: Control = proposal_view
 			options = [panel.controls["P-A"], panel.controls.back, panel.labels.title]
@@ -997,4 +978,5 @@ func _fallback(screen: String) -> Control:
 			options.append_array(candidate_buttons.values())
 			options.append(_labels.title)
 			options.append(controls.open_plan)
+	options.append(_active_window.close_button if _active_window != null else controls.open_plan)
 	return Contract.focus_fallback(self, options)

@@ -15,6 +15,7 @@ var _requested_position := Vector2.ZERO
 var _requested_size := Vector2.ZERO
 var _initialized := false
 var _default_width := 0.0
+var _default_height := 0.0
 var _align_right := false
 var _tab_disabled: Dictionary[Control, int] = {}
 var _dragging := false
@@ -34,6 +35,8 @@ var _transparency := 0
 func _ready() -> void:
 	_surface = get_theme_stylebox("panel").duplicate()
 	add_theme_stylebox_override("panel", _surface)
+	title_label.clip_text = false
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	close_button.pressed.connect(func() -> void: close_requested.emit())
 	$Inset/Stack/Header.gui_input.connect(_drag.bind(false))
 	$Inset/Stack/Footer/Resize.gui_input.connect(_drag.bind(true))
@@ -51,9 +54,12 @@ func _ready() -> void:
 	visibility_changed.connect(_reset_drag)
 
 
-func open_window(title: String, default_width: float, align_right: bool) -> void:
+func open_window(
+	title: String, default_width: float, align_right: bool, default_height: float = 0.0
+) -> void:
 	title_label.text = title
 	_default_width = default_width
+	_default_height = default_height
 	_align_right = align_right
 	fit_workspace()
 	show()
@@ -65,7 +71,8 @@ func fit_workspace() -> void:
 		return
 	if not _initialized:
 		_initialized = true
-		_requested_size = Vector2(_default_width, maxf(MIN_SIZE.y, workspace.y - 2 * INSET))
+		var height := _default_height if _default_height > 0 else workspace.y - 2 * INSET
+		_requested_size = Vector2(_default_width, maxf(MIN_SIZE.y, height))
 		_requested_position = Vector2(
 			workspace.x - _default_width - INSET if _align_right else INSET, INSET
 		)
@@ -81,6 +88,30 @@ static func window_at(workspace: Control, point: Vector2) -> Control:
 		var child: Control = workspace.get_child(index)
 		if child is Panel and child.visible and child.get_global_rect().has_point(point):
 			return child
+	return null
+
+
+func has_open_menu() -> bool:
+	return _visible_menu(self) != null
+
+
+func cancel_open_menu() -> bool:
+	var menu := _visible_menu(self)
+	if menu == null:
+		return false
+	menu.hide()
+	return true
+
+
+func _visible_menu(parent: Node) -> PopupMenu:
+	for child: Node in parent.get_children():
+		if child is PopupMenu and child.visible:
+			return child
+		if (child is OptionButton or child is MenuButton) and child.get_popup().visible:
+			return child.get_popup()
+		var nested := _visible_menu(child)
+		if nested != null:
+			return nested
 	return null
 
 

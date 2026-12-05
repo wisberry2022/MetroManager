@@ -48,7 +48,7 @@ func _run() -> void:
 		_test_observations()
 		_test_command_boundaries()
 		_test_speeds()
-		_test_host()
+		await _test_host()
 		_expect("all_required_cases_completed", _cases.size(), 10)
 		_expect("assertions_executed", _checks > 100, true)
 		_write_evidence()
@@ -153,7 +153,10 @@ func _test_complete(mode: String) -> void:
 	_expect("safety_passed", FX.row(session).safety_status, "PASSED")
 	_step(session, panel, "open")
 	_expect("open_effective", FX.row(session).service_ready, true)
-	_expect("open_not_operations", "W06 후속" in panel.labels.status.text, true)
+	_expect("opened_construction_status", "개통 유효" in panel.labels.status.text, true)
+	_expect(
+		"isolated_construction_cannot_open_operations", panel.controls.operations.disabled, true
+	)
 	_expect("open_duplicate_disabled", panel.controls.open.disabled, true)
 	_record(mode + "_CONTROL_E2E", initial, session)
 	panel.free()
@@ -317,15 +320,11 @@ func _test_host() -> void:
 	host.session = session
 	root.add_child(host)
 	host.set_process(false)
+	host.controls.open_business.pressed.emit()
 	host.controls.open_tenders.pressed.emit()
 	var tender = host.tender_view
-	(
-		tender
-		. get_children()
-		. filter(func(n: Node) -> bool: return n is ItemList)[0]
-		. item_selected
-		. emit(0)
-	)
+	tender._list.get_root().get_child(0).select(0)
+	tender._list.item_selected.emit()
 	tender.controls.detail.pressed.emit()
 	_expect("R01_actual_start_copy", "실제 착공 효력부터" in tender.labels.summary.text, true)
 	tender.controls.handoff.pressed.emit()
@@ -341,9 +340,11 @@ func _test_host() -> void:
 	_expect("return_selection", tender.selected_id, "B01")
 	_expect("return_page", tender.page, "P05")
 	_expect("no_static_NOT_CREATED_override", "NOT_CREATED" in tender.labels.handoff.text, false)
+	await _layout_frames()
 	_expect("return_focus", tender.controls.construction.has_focus(), true)
 	tender.controls.exit.pressed.emit()
-	_expect("return_S01", host.controls.open_tenders.visible, true)
+	_expect("return_business_choices", host.controls.open_tenders.is_visible_in_tree(), true)
+	_expect("independent_plan_window", host._plan_window.visible, true)
 	host.free()
 
 
@@ -425,6 +426,7 @@ func _test_focus_visibility(baseline: bool) -> void:
 			host.session = session
 			root.add_child(host)
 			host.set_process(false)
+			host.controls.open_business.pressed.emit()
 			host.controls.open_tenders.pressed.emit()
 			host.tender_view.selected_id = "B01"
 			host.tender_view.page = "P05"
@@ -432,7 +434,7 @@ func _test_focus_visibility(baseline: bool) -> void:
 			host.tender_view.controls.construction.pressed.emit()
 			await _layout_frames()
 			var panel: View = host.construction_view
-			var scroll: ScrollContainer = host.get_children()[0]
+			var scroll: ScrollContainer = host._business_window.scroll
 			var observations: Array[Dictionary] = []
 			for action: String in [
 				"back",
@@ -461,7 +463,18 @@ func _test_focus_visibility(baseline: bool) -> void:
 					var focus := root.gui_get_focus_owner()
 					_expect("keyboard_has_focus", focus != null, true)
 					if not baseline and focus != null:
-						_expect("keyboard_focus_visible", _inside_scroll(scroll, focus), true)
+						var window: Panel = host._business_window
+						var header: Control = host.get_node("Shell/HeaderSurface")
+						var layer := window if window.is_ancestor_of(focus) else header
+						var visible := (
+							_inside_scroll(scroll, focus)
+							if scroll.is_ancestor_of(focus)
+							else (
+								layer.is_ancestor_of(focus)
+								and layer.get_global_rect().encloses(focus.get_global_rect())
+							)
+						)
+						_expect("keyboard_focus_visible", visible, true)
 			var before: Dictionary = session.snapshot().construction_ui
 			panel.controls.refresh.pressed.emit()
 			host.present(session.snapshot())
@@ -855,7 +868,7 @@ func _q12_read_keys(host: Control, snapshot: Dictionary, id: String) -> void:
 		native.grab_focus()
 		_expect(id + "_native_ignored", host.read_construction_key(scroll, panel, rejected), false)
 		native.free()
-	host.controls.open_tenders.grab_focus()
+	host.controls.open_business.grab_focus()
 	_expect(id + "_hud_ignored", host.read_construction_key(scroll, panel, rejected), false)
 	panel.controls.open.grab_focus()
 

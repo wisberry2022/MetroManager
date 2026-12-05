@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=8 format=3]
+[gd_resource type="Theme" load_steps=16 format=3]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(1, 0.988235, 0.964706, 1)
@@ -74,6 +74,51 @@ content_margin_right = 8.0
 content_margin_top = 8.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="Hud"]
+bg_color = Color(0.113725, 0.180392, 0.282353, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+
+[sub_resource type="StyleBoxFlat" id="HudFocus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.811765, 0.921569, 1, 1)
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="OpenWork"]
+bg_color = Color(0.913725, 0.933333, 0.960784, 1)
+border_width_bottom = 3
+border_color = Color(0.113725, 0.388235, 0.678431, 1)
+
+[sub_resource type="StyleBoxEmpty" id="TooltipText"]
+
+[sub_resource type="StyleBoxFlat" id="ClosingSummary"]
+bg_color = Color(0.980392, 0.964706, 0.921569, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="FinanceActions"]
+bg_color = Color(0.952941, 0.933333, 0.890196, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="ActionMessage"]
+bg_color = Color(1, 0.988235, 0.964706, 1)
+content_margin_left = 4.0
+content_margin_right = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="ClosingText"]
+
 [resource]
 resource_name = "metromanager-ui@0.1.0-draft.4"
 default_font_size = 14
@@ -128,5 +173,45 @@ ValueText/base_type = &"Label"
 ValueText/font_sizes/font_size = 18
 WindowTitle/base_type = &"Label"
 WindowTitle/font_sizes/font_size = 20
+HudSurface/base_type = &"PanelContainer"
+HudSurface/styles/panel = SubResource("Hud")
+HudText/base_type = &"Label"
+HudText/colors/font_color = Color(0.843137, 0.886275, 0.937255, 1)
+HudText/styles/normal = SubResource("Hud")
+WorkbarHint/base_type = &"HudText"
+WorkbarHint/font_sizes/font_size = 12
+WorkbarButton/base_type = &"Button"
+WorkbarButton/styles/focus = SubResource("HudFocus")
+WorkbarButton/styles/pressed = SubResource("OpenWork")
+WorkbarButton/styles/hover_pressed = SubResource("OpenWork")
+TooltipPanel/styles/panel = SubResource("Hud")
+TooltipLabel/colors/font_color = Color(1, 1, 1, 1)
+TooltipLabel/font_sizes/font_size = 12
+TooltipLabel/styles/normal = SubResource("TooltipText")
+Tree/colors/font_color = Color(0.098039, 0.160784, 0.25098, 1)
+Tree/colors/font_hovered_color = Color(0.098039, 0.160784, 0.25098, 1)
+Tree/colors/font_hovered_selected_color = Color(0.098039, 0.160784, 0.25098, 1)
+Tree/colors/font_selected_color = Color(0.098039, 0.160784, 0.25098, 1)
+Tree/colors/title_button_color = Color(0.098039, 0.160784, 0.25098, 1)
+Tree/styles/focus = SubResource("Focus")
+Tree/styles/hovered = SubResource("Selection")
+Tree/styles/hovered_selected = SubResource("Selection")
+Tree/styles/panel = SubResource("Button")
+Tree/styles/selected = SubResource("Selection")
+Tree/styles/selected_focus = SubResource("Selection")
+Tree/styles/title_button_hover = SubResource("Selection")
+Tree/styles/title_button_normal = SubResource("Button")
+Tree/styles/title_button_pressed = SubResource("Selection")
 HBoxContainer/constants/separation = 6
 VBoxContainer/constants/separation = 6
+ClosingSummary/base_type = &"PanelContainer"
+ClosingSummary/styles/panel = SubResource("ClosingSummary")
+ClosingHeading/base_type = &"Label"
+ClosingHeading/font_sizes/font_size = 16
+ClosingHeading/styles/normal = SubResource("ClosingText")
+ClosingText/base_type = &"Label"
+ClosingText/styles/normal = SubResource("ClosingText")
+FinanceActions/base_type = &"PanelContainer"
+FinanceActions/styles/panel = SubResource("FinanceActions")
+FinanceActionMessage/base_type = &"StatusText"
+FinanceActionMessage/styles/normal = SubResource("ActionMessage")

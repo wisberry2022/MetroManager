@@ -52,10 +52,14 @@ func _ready() -> void:
 	add_child(slots)
 	for slot: String in ["P-A", "P-B"]:
 		_button(slots, slot, "제안 슬롯 " + slot, _select_slot.bind(slot))
+	Operations.add_text(self, labels, "plan_section", "노선 초안 · 역 읽기와 편집")
+	labels.plan_section.theme_type_variation = &"WindowTitle"
 	Operations.add_text(self, labels, "names", "역 ID / 소속 동 표시 · 실제 역명 자료 미공급")
 	map_view = MapView.new()
 	map_view.station_requested.connect(_select_station)
 	add_child(map_view)
+	# 별도 지도는 좁은 사업 창의 가용 폭을 사용한다.
+	map_view.custom_minimum_size.x = 0
 	_station_box = HFlowContainer.new()
 	add_child(_station_box)
 	Operations.add_text(self, labels, "selection", "읽을 역을 선택하세요 (노선 변경 없음)")
@@ -70,14 +74,18 @@ func _ready() -> void:
 	name_input.name = "ProposalName"
 	name_input.placeholder_text = "제안 이름 · 적용 버튼으로 변경"
 	name_input.text_changed.connect(func(_text: String) -> void: _name_dirty = true)
-	name_input.custom_minimum_size.x = 280
+	name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	editor.add_child(name_input)
 	for entry: Array in [
 		["add", "역 추가"], ["remove", "역 제거"], ["up", "위로"], ["down", "아래로"], ["name", "이름 적용"]
 	]:
 		_button(editor, entry[0], entry[1], _edit.bind(entry[0]))
 	_button(editor, "predict", "예측 계산", _request.bind("predict_proposal"))
-	for id: String in ["validation", "prediction", "review", "requests", "decisions", "contract"]:
+	for id: String in ["validation", "prediction"]:
+		Operations.add_text(self, labels, id, "")
+	Operations.add_text(self, labels, "review_section", "심사와 계약 · 실제 상태 및 가능한 행동")
+	labels.review_section.theme_type_variation = &"WindowTitle"
+	for id: String in ["review", "requests", "decisions", "contract"]:
 		Operations.add_text(self, labels, id, "")
 	for action: String in Text.ACTIONS:
 		_button(self, action, Text.ACTIONS[action], _request.bind(action))

@@ -1,8 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/stage1_view.gd" id="1_view"]
 [ext_resource type="Theme" path="res://assets/ui/metro_manager_theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/ui/stage1_reading_scroll.gd" id="3_scroll"]
 
 [node name="Stage1" type="MarginContainer"]
 anchors_preset = 15
@@ -16,28 +15,27 @@ script = ExtResource("1_view")
 layout_mode = 2
 mouse_filter = 2
 
+[node name="MapLayer" type="Control" parent="Shell"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HeaderSurface" type="PanelContainer" parent="Shell"]
+layout_mode = 1
+anchor_right = 1.0
+theme = ExtResource("2_theme")
+theme_type_variation = &"HudSurface"
+
+[node name="Header" type="VBoxContainer" parent="Shell/HeaderSurface"]
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Workspace" type="Control" parent="Shell"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 clip_contents = true
-mouse_filter = 2
-
-[node name="Reading" type="ScrollContainer" parent="Shell"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-horizontal_scroll_mode = 0
-script = ExtResource("3_scroll")
-
-[node name="Content" type="VBoxContainer" parent="Shell/Reading"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="Header" type="VBoxContainer" parent="Shell/Reading/Content"]
-layout_mode = 2
-theme = ExtResource("2_theme")
 mouse_filter = 2

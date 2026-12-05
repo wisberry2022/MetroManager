@@ -282,8 +282,26 @@ func _reports_and_children() -> void:
 	_expect("supply_activity_missing_not_zero", partial_supply.current_activity.is_empty(), true)
 	_view._open_reading("finance")
 	_expect("fixed_day_is_not_root_previous", state.report.day_id, 2)
-	_expect("fixed_day_report", _view.finance_view.labels.report.text.contains("마감일 1"), true)
-	var report_text: String = _view.finance_view.labels.report.text
+	var finance: Control = _view.finance_view
+	await process_frame
+	await process_frame
+	_expect("p07_opens_with_summary_focus", root.gui_get_focus_owner(), finance.labels.title)
+	_expect("p07_opens_at_summary_top", _view._finance_window.scroll.scroll_vertical, 0)
+	_expect("fixed_day_report", finance.labels.title.text.begins_with("마감일 1"), true)
+	_expect(
+		"p07_closing_zero_is_available",
+		finance.labels.closing_amounts.text.contains("도착 운임 0"),
+		true
+	)
+	_expect("p07_initial_detail_collapsed", finance.labels.report.visible, false)
+	finance.controls.detail.button_pressed = true
+	_view.present(state)
+	_expect("p07_same_report_keeps_detail_open", finance.labels.report.visible, true)
+	_expect(
+		"p07_current_timestamp", finance.labels.activity.text.contains("게임일 3 / 게임분 2880"), true
+	)
+	var report_text: String = finance.labels.report.text
+	var summary: String = finance.labels.closing_amounts.text
 	var before := FX.effects(value)
 	for field: String in ["display_key", "day_id", "value"]:
 		var invalid := state.duplicate(true)
@@ -312,11 +330,23 @@ func _reports_and_children() -> void:
 	FX.Ops.advance_to(value, 4320)
 	value.pipeline.clock.paused = true
 	_view.present(value.snapshot())
-	_expect("fixed_day_after_midnight", _view.finance_view.labels.report.text, report_text)
+	_expect("fixed_day_after_midnight", finance.labels.report.text, report_text)
+	_expect("p07_summary_frozen_after_midnight", finance.labels.closing_amounts.text, summary)
+	_expect(
+		"p07_current_timestamp_advances",
+		finance.labels.activity.text.contains("게임일 4 / 게임분 4320"),
+		true
+	)
 	value.report_error = "FIXTURE_FAILURE"
 	_view.present(value.snapshot())
 	_expect("real_failed_report_hidden", _view._labels.report.text.contains("조회 실패"), true)
-	_expect("failed_p07_hidden", _view.finance_view.labels.report.text.contains("고정 과거 보고"), false)
+	_expect("failed_p07_hidden", finance.labels.report.visible, false)
+	_expect("p07_failed_summary_visible", finance.labels.closing_amounts.is_visible_in_tree(), true)
+	_expect(
+		"p07_failed_summary_reason",
+		finance.labels.closing_amounts.text.contains("FIXTURE_FAILURE"),
+		true
+	)
 	value.report_error = ""
 	_view.present(value.snapshot())
 	_expect("failed_report_recovery", _view.finance_view.labels.report.text, report_text)
@@ -429,9 +459,11 @@ func _station_name_observations() -> void:
 		true
 	)
 	picker.get_popup().about_to_popup.emit()
-	_view._open_tenders()
+	_view.controls.open_business.pressed.emit()
+	_view.controls.open_tenders.pressed.emit()
 	picker.item_selected.emit(0)
-	_view._close_tenders()
+	_expect("DR05/plan_keeps_reading_window", _view._plan_window.visible, true)
+	_view.controls.open_business.pressed.emit()
 	_expect("F03/hidden_input_discarded", reader.selected_id, "S01")
 	_expect("F03/retained_s01_reading", reader.detail.text.contains("아주 길게"), true)
 	var plan_scroll: ScrollContainer = _view._plan_window.scroll
@@ -531,22 +563,36 @@ func _query() -> void:
 	_view._select_report(1)
 	_view._query_business(confirmed)
 	_expect("old_confirmation_no_navigation", _view.finance_view.visible, true)
+	var finance: Control = _view.finance_view
+	_expect("p07_wrong_day_reason", finance.labels.query.text.contains("마감일 4"), true)
+	_expect("p07_wrong_day_reason_visible", finance.labels.query.is_visible_in_tree(), true)
+	var old_context: Dictionary = finance.reading_context()
 	_expect("old_confirmation_no_effect", FX.effects(value), before)
 	_view._select_report(4)
-	var correct: Dictionary = _view.finance_view._confirmed.duplicate(true)
+	var correct: Dictionary = finance._confirmed.duplicate(true)
+	_expect("p07_correct_report_reason_hidden", finance.labels.query.visible, false)
+	_expect("p07_other_report_context_rejected", finance.restore_context(old_context), false)
+	_expect("p07_different_report_collapsed", finance.labels.report.visible, false)
 	_view._query_business(correct)
 	_expect("valid_query_catalog", _view.tender_view.visible, true)
 	_expect("valid_query_no_ledger_time_effect", FX.effects(value), before)
-	_view._close_tenders()
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	root.push_input(escape)
 	await process_frame
 	await process_frame
 	await process_frame
 	_expect("same_run_report_return", _view.finance_view.visible, true)
+	_expect("DR05/temporary_catalog_closes_on_return", _view._business_window.visible, false)
+	_expect("DR05/plan_survives_catalog_roundtrip", _view._plan_window.visible, true)
 	_expect("same_run_fixed_day_return", _view.finance_view.shown.finance_ui.report.day_id, 4)
 	var invalid := value.snapshot()
 	invalid.erase("next_business_ui")
 	_view.present(invalid)
-	_expect("missing_query_clears_confirmation", _view.finance_view._confirmed.is_empty(), true)
+	_expect("missing_query_clears_confirmation", finance._confirmed.is_empty(), true)
+	_expect("p07_missing_query_reason_visible", finance.labels.query.is_visible_in_tree(), true)
+	_expect("p07_missing_query_keeps_summary", finance.labels.title.text.begins_with("마감일 4"), true)
 	_view._query_business(correct)
 	_expect("missing_query_callback_no_effect", FX.effects(value), before)
 	await _view_snapshot_without_trace(value)
