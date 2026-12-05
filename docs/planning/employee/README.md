@@ -143,3 +143,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-055 누적 미지급 임금의 일자별 정산 대조
 
 [명세 v1.0](C01_EMP_PAYROLL_ARREARS.md) · [결정·검증 색인](C01_EMP_PAYROLL_ARREARS_DECISION_INDEX.md) · [티켓](../tasks/PLN-055_C01_PAYROLL_ARREARS.md) · [검토 결과](../tasks/PLN-055_RESULT.md). OWNER가 S~U 정책 6건을 승인했다. 기대 사례 19건(통합 4건 포함)으로 두 회차의 실제 지급 누계와 마지막 미지급 잔액, 원래 발생일별 증빙 복구를 대조한다.
+
+## C01 · PLN-056 관제 직원 권고사직과 후임 배치·종료 정산 대조
+
+[명세 v1.0](C01_EMP_DISPATCHER_SEPARATION.md) · [정책·기대 검증 색인](C01_EMP_DISPATCHER_SEPARATION_DECISION_INDEX.md) · [PLN 티켓](../tasks/PLN-056_C01_DISPATCHER_SEPARATION.md) · [검토 결과](../tasks/PLN-056_RESULT.md). OWNER 승인 6건(V=A, W=ABB, X=BA). 채택 범위 기대 사례 16건과 징계해고 대안 비교 이력 1건을 구분한다.
