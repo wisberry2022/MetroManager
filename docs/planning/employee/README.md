@@ -139,3 +139,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-054 회사 하루 마감과 첫 정기 임금 지급 대조
 
 [명세 v1.0](C01_EMP_DAY_CLOSE_PAYROLL.md) · [결정·검증 색인](C01_EMP_DAY_CLOSE_DECISION_INDEX.md) · [티켓](../tasks/PLN-054_C01_DAY_CLOSE_PAYROLL.md) · [검토 결과](../tasks/PLN-054_RESULT.md). OWNER가 P~R 정책 6건을 승인했다. 채택 검증 17건(통합 4건 포함)과 누적 미지급 정산의 대안 비교 이력 1건을 구분한다.
+
+## C01 · PLN-055 누적 미지급 임금의 일자별 정산 대조
+
+[명세 v1.0](C01_EMP_PAYROLL_ARREARS.md) · [결정·검증 색인](C01_EMP_PAYROLL_ARREARS_DECISION_INDEX.md) · [티켓](../tasks/PLN-055_C01_PAYROLL_ARREARS.md) · [검토 결과](../tasks/PLN-055_RESULT.md). OWNER가 S~U 정책 6건을 승인했다. 기대 사례 19건(통합 4건 포함)으로 두 회차의 실제 지급 누계와 마지막 미지급 잔액, 원래 발생일별 증빙 복구를 대조한다.
