@@ -29,6 +29,7 @@ var _kind: String = "MODEL_CHAIN_SETUP"
 var _case_id: String = "first_report"
 var _capture_index: int = 0
 var _capture_run: String = str(Time.get_unix_time_from_system()).replace(".", "-")
+var _dr04_capture_dir: String = ""
 
 
 func _initialize() -> void:
@@ -44,10 +45,16 @@ func _run() -> void:
 	root.size = (
 		Vector2i(800, 600) if "--small" in OS.get_cmdline_user_args() else Vector2i(1100, 900)
 	)
+	if "--dr04-windowed" in OS.get_cmdline_user_args():
+		root.size = Vector2i(1280, 720)
 	root.title = "MetroManager · DEV023 TEST_ONLY"
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--case="):
 			_case_id = arg.trim_prefix("--case=")
+		if arg.begins_with("--dr04-capture-dir="):
+			_dr04_capture_dir = arg.trim_prefix("--dr04-capture-dir=")
+	if "--dr04-maximized" in OS.get_cmdline_user_args():
+		root.mode = Window.MODE_MAXIMIZED
 	if "--verify-failure-exit" in OS.get_cmdline_user_args():
 		_expect("intentional_failure", false, true)
 		_finish()
@@ -108,6 +115,8 @@ func _automatic() -> void:
 	await process_frame
 	await process_frame
 	_expect("U01_w04b_back_plan", product.map_view.is_visible_in_tree(), true)
+	await _common_windows(product)
+	await _tender_focus_return(product)
 	main.queue_free()
 	await process_frame
 	_session = FX.opened().session
@@ -147,20 +156,23 @@ func _automatic() -> void:
 	_expect("U13_display_confirmed", _host.finance_view.controls.query.disabled, false)
 	_host.finance_view.controls.query.grab_focus()
 	await process_frame
+	var report_scroll: ScrollContainer = _host._finance_window.scroll
 	var reading := InputEventKey.new()
 	reading.pressed = true
 	reading.keycode = KEY_END
 	_host._input(reading)
-	_expect("U18_End_reads", _host._scroll.scroll_vertical > 0, true)
+	_expect("U18_End_reads", report_scroll.scroll_vertical > 0, true)
 	reading.keycode = KEY_HOME
 	_host._input(reading)
-	_expect("U18_Home_reads", _host._scroll.scroll_vertical, 0)
+	_expect("U18_Home_reads", report_scroll.scroll_vertical, 0)
 	reading.keycode = KEY_END
 	_host._input(reading)
 	var report_before: String = _host.finance_view.labels.report.text
 	var report_packet: Dictionary = _host.shown.finance_ui.report.duplicate(true)
 	var confirmed: Dictionary = _host.finance_view._confirmed.duplicate(true)
-	var scroll_before: int = _host._scroll.scroll_vertical
+	var scroll_before := report_scroll.scroll_vertical
+	var report_window_geometry: Rect2 = _host._finance_window.get_rect()
+	var disclosed: bool = _host.finance_view.controls.detail.button_pressed
 	_rejected_queries(confirmed, effects)
 	_host.finance_view.controls.query.pressed.emit()
 	_expect("U14_query_P01", _host.tender_view.visible, true)
@@ -185,8 +197,29 @@ func _automatic() -> void:
 	_expect("V05_report_packet_preserved", _host.shown.finance_ui.report, report_packet)
 	_expect("V05_confirmed_preserved", _host.finance_view._confirmed, confirmed)
 	_expect("V05_return_consumed", _host._report_return.is_empty(), true)
+	await _capture_dr04("P07_report_return")
+
 	_expect("U17_focus_restored", root.gui_get_focus_owner(), _host.finance_view.controls.query)
-	_expect("U17_scroll_restored", _host._scroll.scroll_vertical, scroll_before)
+	_expect("U17_scroll_restored", report_scroll.scroll_vertical, scroll_before)
+	_expect(
+		"DR04/window_geometry_preserved", _host._finance_window.get_rect(), report_window_geometry
+	)
+	_expect(
+		"DR04/report_disclosure_preserved",
+		_host.finance_view.controls.detail.button_pressed,
+		disclosed
+	)
+	_expect(
+		"DR04/current_asset_unavailable",
+		_host.finance_view.labels.current_asset.text.contains("자료 미공급"),
+		true
+	)
+	_expect(
+		"DR04/closed_asset_unavailable",
+		_host.finance_view.labels.closed_asset.text.contains("자료 미공급"),
+		true
+	)
+	await _finance_amounts()
 	for index: int in 3:
 		_host.finance_view.controls.refresh.pressed.emit()
 	_expect("U12_read_only", FX.effects(_session), effects)
@@ -232,6 +265,249 @@ func _automatic() -> void:
 	_map_cases()
 	_host.queue_free()
 	await process_frame
+
+
+func _common_windows(host: Control) -> void:
+	var before: Dictionary = host.session.snapshot()
+	var plan: Panel = host._plan_window
+	var finance: Panel = host._finance_window
+	var map_bounds: Rect2 = host.map_view.get_global_rect()
+	_expect("DR04/same_theme_resource", plan.theme == finance.theme, true)
+	_expect("DR04/same_panel_scene", plan.scene_file_path, finance.scene_file_path)
+	await _capture_dr04("S01_initial")
+	var title: Control = plan.title_label
+	var original_position := plan.position
+	var original_size := plan.size
+	_drag_panel(title.get_global_rect().get_center(), Vector2(-50, 0), false)
+	_expect("DR04/drag_moves_window", plan.position.x < original_position.x, true)
+	var handle: Control = plan.get_node("Inset/Stack/Footer/Resize")
+	_drag_panel(handle.get_global_rect().get_center(), Vector2(-40, -54))
+	_expect("DR04/resize_changes_window", plan.size.x < original_size.x, true)
+	_expect("DR04/resize_preserves_map", host.map_view.get_global_rect(), map_bounds)
+	plan._apply_setting(1)
+	host.controls.open_finance.pressed.emit()
+	await process_frame
+	_expect("DR04/windows_independent", plan.visible and finance.visible, true)
+	_expect("DR04/stable_map_rect", host.map_view.get_global_rect(), map_bounds)
+	_theme_states(host, plan, finance)
+	_expect(
+		"DR04/background_window_skipped_by_tab", plan.close_button.focus_mode, Control.FOCUS_CLICK
+	)
+	_expect("DR04/front_window_tab_reachable", finance.close_button.focus_mode, Control.FOCUS_ALL)
+	finance._apply_setting(1)
+	finance._apply_setting(19)
+	_expect("DR04/overlap", plan.get_global_rect().intersects(finance.get_global_rect()), true)
+	var background: StyleBoxFlat = finance.get_theme_stylebox("panel")
+	_expect("DR04/background_transparency", is_equal_approx(background.bg_color.a, 0.55), true)
+	_expect("DR04/content_remains_opaque", finance.body.modulate.a, 1.0)
+	var covered := ""
+	for id: String in host.map_view.markers:
+		var marker: Button = host.map_view.markers[id]
+		_expect("DR04/map_hit_size:" + id, marker.size, Vector2(32, 32))
+		if finance.get_global_rect().encloses(marker.get_global_rect()):
+			covered = id
+	_expect("DR04/covered_station_fixture", not covered.is_empty(), true)
+	if not covered.is_empty():
+		_expect(
+			"DR04/covered_station_blocks_focus",
+			host.map_view.markers[covered].focus_mode,
+			Control.FOCUS_NONE
+		)
+		var selected: String = host._selected_id
+		host._read_station(covered, true)
+		_expect("DR04/covered_station_blocks_read", host._selected_id, selected)
+	await _capture_dr04("S01_P07_overlap")
+	await _overlapping_settings_menu(plan, finance)
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	root.push_input(escape)
+	await process_frame
+	_expect("DR04/escape_closes_active_window_only", plan.visible and not finance.visible, true)
+	_expect("DR04/window_reads_no_effect", host.session.snapshot(), before)
+
+
+func _overlapping_settings_menu(plan: Panel, finance: Panel) -> void:
+	var settings: MenuButton = finance.settings
+	_expect("DR04/settings_background_drawn", settings.flat, false)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var surface: StyleBoxFlat = settings.get_theme_stylebox(state)
+		_expect("DR04/settings_opaque_" + state, surface.bg_color.a, 1.0)
+		_expect(
+			"DR04/settings_theme_" + state, surface, finance.close_button.get_theme_stylebox(state)
+		)
+	finance._apply_setting(2)
+	await process_frame
+	var rear_title: Label = plan.title_label
+	var rear_text_left := rear_title.get_global_rect().position.x + 24.0
+	var shift := rear_text_left - settings.get_global_rect().get_center().x
+	_drag_panel(finance.title_label.get_global_rect().get_center(), Vector2(shift, 0))
+	await process_frame
+	_expect("DR04/settings_window_width", finance.size.x, 354.0)
+	var position := settings.get_global_rect()
+	_expect(
+		"DR04/settings_overlaps_rear_title", position.intersects(rear_title.get_global_rect()), true
+	)
+	await _capture_dr04("P07_settings_overlap_45")
+	finance._apply_setting(10)
+	await process_frame
+	_expect("DR04/settings_0_retains_position", settings.get_global_rect(), position)
+	await _capture_dr04("P07_settings_overlap_0")
+
+	finance._apply_setting(19)
+	var mouse := InputEventMouseMotion.new()
+	mouse.position = position.get_center()
+	mouse.global_position = mouse.position
+	root.push_input(mouse, true)
+	finance.close_button.grab_focus()
+	var previous_item := InputEventKey.new()
+	previous_item.keycode = KEY_TAB
+	previous_item.shift_pressed = true
+	previous_item.pressed = true
+	root.push_input(previous_item)
+	await process_frame
+	_expect("DR04/settings_hovered", settings.is_hovered(), true)
+	_expect("DR04/settings_shift_tab_focus", root.gui_get_focus_owner(), settings)
+	await _capture_dr04("P07_settings_overlap_focus")
+	var open_menu := InputEventKey.new()
+	open_menu.keycode = KEY_ENTER
+	open_menu.pressed = true
+	root.push_input(open_menu)
+	var popup := settings.get_popup()
+	await process_frame
+	_expect("DR04/settings_popup_opens", popup.visible, true)
+	_expect(
+		"DR04/settings_opacity_menu_retained", popup.is_item_checked(popup.get_item_index(19)), true
+	)
+	popup.hide()
+	await process_frame
+
+
+func _theme_states(host: Control, plan: Panel, finance: Panel) -> void:
+	var panel_style: StyleBoxFlat = plan.get_theme_stylebox("panel")
+	var candidate: Button = host.candidate_buttons["S12"]
+	var detail: Button = host.finance_view.controls.detail
+	for button: Button in [candidate, detail]:
+		var ink := button.get_theme_color("font_hover_pressed_color")
+		var hovered_selection: StyleBoxFlat = button.get_theme_stylebox("hover_pressed")
+		_expect("DR04/toggle_ink_" + button.name, ink.is_equal_approx(Color("192940")), true)
+		_expect(
+			"DR04/toggle_background_" + button.name,
+			hovered_selection.bg_color.is_equal_approx(Color("E9EEF5")),
+			true
+		)
+		_expect("DR04/toggle_square_" + button.name, hovered_selection.corner_radius_top_left, 0)
+	var focus: StyleBoxFlat = finance.close_button.get_theme_stylebox("focus")
+	var primary: StyleBoxFlat = host.finance_view.controls.query.get_theme_stylebox("normal")
+	for side: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_expect("DR04/focus_width_" + str(side), focus.get_border_width(side), 3)
+		_expect("DR04/primary_focus_separation_" + str(side), primary.get_border_width(side), 2)
+	_expect("DR04/panel_square", panel_style.corner_radius_top_left, 0)
+	_expect("DR04/primary_square", primary.corner_radius_top_left, 0)
+
+
+func _tender_focus_return(host: Control) -> void:
+	var plan_scroll: ScrollContainer = host._plan_window.scroll
+	plan_scroll.scroll_vertical = int(plan_scroll.get_v_scroll_bar().max_value)
+	var plan_offset := plan_scroll.scroll_vertical
+	var entry: Button = host.controls.open_tenders
+	entry.pressed.emit()
+	host.tender_view._list.item_selected.emit(0)
+	host.tender_view.controls.detail.pressed.emit()
+	_expect("DR04/p02_return_precondition", host.tender_view.page, "P02")
+	await process_frame
+	await process_frame
+	var focus_sequence: int = host._focus_sequence
+	host.tender_view.controls.exit.pressed.emit()
+	await process_frame
+	await process_frame
+	_expect("DR04/p02_return_focus", root.gui_get_focus_owner(), entry)
+	_expect("DR04/p02_return_scroll_preserved", plan_scroll.scroll_vertical, plan_offset)
+	_expect("DR04/p02_return_no_foreign_scroll", host._focus_sequence, focus_sequence)
+	await _capture_dr04("S01_return_from_P02")
+
+
+func _finance_amounts() -> void:
+	var finance: Control = _host.finance_view
+	var window: Panel = _host._finance_window
+	var positive := Finance.amount_text(123456789012)
+	var negative := Finance.amount_text(-123456789012)
+	_expect("DR04/amount_positive", positive, "123,456,789,012")
+	_expect("DR04/amount_negative", negative, "−123,456,789,012")
+	_expect("DR04/amount_zero", Finance.amount_text(0), "0")
+	_expect(
+		"DR04/amount_exact_int_min",
+		Finance.amount_text(-9223372036854775807 - 1),
+		"−9,223,372,036,854,775,808"
+	)
+	var closing: Dictionary = _host.shown.finance_ui.report.value.closing_funds
+	var current: Dictionary = _host.shown.finance_ui.current_funds
+	_expect(
+		"DR04/current_funds_formatted",
+		finance.labels.current.text.contains("총현금 " + Finance.amount_text(current.cash)),
+		true
+	)
+	_expect(
+		"DR04/closing_funds_formatted",
+		finance.labels.report.text.contains("총현금 " + Finance.amount_text(closing.cash)),
+		true
+	)
+	window._apply_setting(2)
+	await process_frame
+	await process_frame
+	_expect("DR04/amount_window_width", window.size.x, 354.0)
+	var label: Label = finance.labels.current
+	var original_text := label.text
+	label.text = "TEST_ONLY · 게임 통화 단위\n" + positive + "\n" + negative
+	await process_frame
+	await process_frame
+	_expect("DR04/full_signed_amount_lines", label.get_line_count(), 3)
+	window.scroll.scroll_vertical = 0
+	await _capture_dr04("P07_signed_amounts_354")
+	label.text = original_text
+
+
+func _drag_panel(origin: Vector2, delta: Vector2, send_motion: bool = true) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = origin
+	press.global_position = origin
+	press.pressed = true
+	root.push_input(press, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = origin + delta
+	motion.global_position = origin + delta
+	motion.relative = delta
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	if send_motion:
+		root.push_input(motion, true)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.position = motion.position
+	release.global_position = motion.global_position
+	root.push_input(release, true)
+
+
+func _capture_dr04(id: String) -> void:
+	if _dr04_capture_dir.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	var path := _dr04_capture_dir.path_join(id + ".png")
+	_expect("DR04/capture:" + id, image.save_png(path), OK)
+	print(
+		"DR04_GUI ",
+		JSON.stringify(
+			{
+				"id": id,
+				"window_size": str(root.size),
+				"viewport_size": str(root.get_visible_rect().size),
+				"window_mode": root.mode,
+				"dpi": DisplayServer.screen_get_dpi(root.current_screen),
+				"renderer": RenderingServer.get_current_rendering_driver_name()
+			}
+		)
+	)
 
 
 func _enter_p05() -> void:
@@ -488,6 +764,8 @@ func _expect(label: String, actual: Variant, expected: Variant) -> void:
 
 func _finish() -> void:
 	var path := "res://.local/validation/dev023-ui-integration.json"
+	if not _dr04_capture_dir.is_empty():
+		path = _dr04_capture_dir.path_join("automatic-checks.json")
 	if "--verify-failure-exit" in OS.get_cmdline_user_args():
 		path = "res://.local/validation/dev023-ui-integration-failure.json"
 	var file := FileAccess.open(path, FileAccess.WRITE)

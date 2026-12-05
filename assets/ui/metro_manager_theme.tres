@@ -1,0 +1,132 @@
+[gd_resource type="Theme" load_steps=8 format=3]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(1, 0.988235, 0.964706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.407843, 0.470588, 0.529412, 1)
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(1, 0.988235, 0.964706, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+bg_color = Color(1, 0.988235, 0.964706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.407843, 0.470588, 0.529412, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Selection"]
+bg_color = Color(0.913725, 0.933333, 0.960784, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.317647, 0.4, 0.490196, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+bg_color = Color(0.12549, 0.243137, 0.415686, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.811765, 0.921569, 1, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.113725, 0.388235, 0.678431, 1)
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+bg_color = Color(0.92549, 0.933333, 0.913725, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[resource]
+resource_name = "metromanager-ui@0.1.0-draft.4"
+default_font_size = 14
+Button/colors/font_color = Color(0.098039, 0.160784, 0.25098, 1)
+Button/colors/font_disabled_color = Color(0.309804, 0.372549, 0.45098, 1)
+Button/colors/font_focus_color = Color(0.098039, 0.160784, 0.25098, 1)
+Button/colors/font_hover_color = Color(0.098039, 0.160784, 0.25098, 1)
+Button/colors/font_hover_pressed_color = Color(0.098039, 0.160784, 0.25098, 1)
+Button/colors/font_pressed_color = Color(0.098039, 0.160784, 0.25098, 1)
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Selection")
+Button/styles/hover_pressed = SubResource("Selection")
+Button/styles/normal = SubResource("Button")
+Button/styles/pressed = SubResource("Selection")
+ItemList/colors/font_color = Color(0.098039, 0.160784, 0.25098, 1)
+ItemList/colors/font_selected_color = Color(0.098039, 0.160784, 0.25098, 1)
+ItemList/styles/focus = SubResource("Focus")
+ItemList/styles/panel = SubResource("Button")
+ItemList/styles/selected = SubResource("Selection")
+ItemList/styles/selected_focus = SubResource("Selection")
+Label/colors/font_color = Color(0.098039, 0.160784, 0.25098, 1)
+Label/styles/normal = SubResource("Paper")
+OptionButton/colors/font_color = Color(0.098039, 0.160784, 0.25098, 1)
+OptionButton/colors/font_disabled_color = Color(0.309804, 0.372549, 0.45098, 1)
+OptionButton/colors/font_focus_color = Color(0.098039, 0.160784, 0.25098, 1)
+OptionButton/colors/font_hover_color = Color(0.098039, 0.160784, 0.25098, 1)
+OptionButton/colors/font_hover_pressed_color = Color(0.098039, 0.160784, 0.25098, 1)
+OptionButton/colors/font_pressed_color = Color(0.098039, 0.160784, 0.25098, 1)
+OptionButton/constants/modulate_arrow = 1
+OptionButton/styles/disabled = SubResource("Disabled")
+OptionButton/styles/focus = SubResource("Focus")
+OptionButton/styles/hover = SubResource("Selection")
+OptionButton/styles/hover_pressed = SubResource("Selection")
+OptionButton/styles/normal = SubResource("Button")
+OptionButton/styles/pressed = SubResource("Selection")
+Panel/styles/panel = SubResource("Panel")
+PanelContainer/styles/panel = SubResource("Paper")
+PrimaryAction/base_type = &"Button"
+PrimaryAction/colors/font_color = Color(1, 1, 1, 1)
+PrimaryAction/colors/font_focus_color = Color(1, 1, 1, 1)
+PrimaryAction/colors/font_hover_color = Color(1, 1, 1, 1)
+PrimaryAction/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+PrimaryAction/colors/font_pressed_color = Color(1, 1, 1, 1)
+PrimaryAction/styles/hover = SubResource("Primary")
+PrimaryAction/styles/hover_pressed = SubResource("Primary")
+PrimaryAction/styles/normal = SubResource("Primary")
+PrimaryAction/styles/pressed = SubResource("Primary")
+StatusText/base_type = &"Label"
+StatusText/colors/font_color = Color(0.309804, 0.372549, 0.45098, 1)
+ValueText/base_type = &"Label"
+ValueText/font_sizes/font_size = 18
+WindowTitle/base_type = &"Label"
+WindowTitle/font_sizes/font_size = 20
+HBoxContainer/constants/separation = 6
+VBoxContainer/constants/separation = 6

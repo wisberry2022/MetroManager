@@ -121,7 +121,7 @@ func _root_and_regions() -> void:
 	_view.present(cycle)
 	_expect("map_cycle_rejected", _view.map_view.markers.is_empty(), true)
 	_expect("map_cycle_funds_kept", _view._observation.regions.funds, true)
-	_view._select_station("S01")
+	_view._read_station("S01", false)
 	_expect("map_cycle_callback_no_effect", FX.effects(value), before)
 	for key: String in Contract.DAILY:
 		for bad: Variant in [null, "0", true, -1]:
@@ -434,18 +434,19 @@ func _station_name_observations() -> void:
 	_view._close_tenders()
 	_expect("F03/hidden_input_discarded", reader.selected_id, "S01")
 	_expect("F03/retained_s01_reading", reader.detail.text.contains("아주 길게"), true)
-	_view._scroll.follow_focus = false
+	var plan_scroll: ScrollContainer = _view._plan_window.scroll
+	plan_scroll.follow_focus = false
 	picker.grab_focus()
 	await process_frame
-	_view._scroll.scroll_vertical = 80
-	var reading_scroll: int = _view._scroll.scroll_vertical
+	plan_scroll.scroll_vertical = 80
+	var reading_scroll := plan_scroll.scroll_vertical
 	_view._open_reading("finance")
 	_view._return_reading()
 	await process_frame
 	await process_frame
 	await process_frame
 	_expect("F03/reading_roundtrip_focus", root.gui_get_focus_owner(), picker)
-	_expect("F03/reading_roundtrip_scroll", _view._scroll.scroll_vertical, reading_scroll)
+	_expect("F03/reading_roundtrip_scroll", plan_scroll.scroll_vertical, reading_scroll)
 	_expect("F03/reading_roundtrip_keeps_name", reader.detail.text.contains("아주 길게"), true)
 	picker.get_popup().about_to_popup.emit()
 	picker.item_selected.emit(0)
