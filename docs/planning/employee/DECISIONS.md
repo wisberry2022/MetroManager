@@ -339,3 +339,29 @@ EMP-04-A~F 58개 모두 B안 채택. [결정 색인](EMP-04_DECISION_INDEX.md), 
 | EMP-07-E-Q01 | EMP-DEC-0278 | 동일 식사의 비용 분담 | B안 | [E](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) |
 | EMP-07-E-Q02 | EMP-DEC-0279 | 외주 직원의 현장 복지 | A안 | [E](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) |
 | EMP-07-E-Q03 | EMP-DEC-0280 | 복지 예산의 신규 약속 | B안 | [E](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) |
+
+## EMP-08 · PLN-046 노사관계
+
+[정책·검증 색인](EMP-08_DECISION_INDEX.md). 중복 제출한 동일 결정은 한 번 집계했다.
+
+| 정책 ID | 전역 ID | 정책 | OWNER 선택 | 명세 |
+| --- | --- | --- | --- | --- |
+| EMP-08-A-Q01 | EMP-DEC-0281 | 신규 회사의 최초 노조 상태 | A안 | [A](EMP-08-A_UNION_PETITION.md) |
+| EMP-08-A-Q02 | EMP-DEC-0282 | 집계 대상과 유효한 요청 | A안 | [A](EMP-08-A_UNION_PETITION.md) |
+| EMP-08-A-Q03 | EMP-DEC-0283 | 설치 안건 접수 | B안 | [A](EMP-08-A_UNION_PETITION.md) |
+| EMP-08-B-Q01 | EMP-DEC-0284 | 접수 후 투표 일정 | B안 | [B](EMP-08-B_VOTING_AND_DISSOLUTION.md) |
+| EMP-08-B-Q02 | EMP-DEC-0285 | 설치 투표의 선거인과 가결 | B안 | [B](EMP-08-B_VOTING_AND_DISSOLUTION.md) |
+| EMP-08-B-Q03 | EMP-DEC-0286 | 노조 해산 | A안 | [B](EMP-08-B_VOTING_AND_DISSOLUTION.md) |
+| EMP-08-B-Q04 | EMP-DEC-0287 | 상시 유지비 | A안 | [B](EMP-08-B_VOTING_AND_DISSOLUTION.md) |
+| EMP-08-C-Q01 | EMP-DEC-0288 | 정기 교섭 일정과 개시 비용 | B안 | [C](EMP-08-C_COLLECTIVE_BARGAINING.md) |
+| EMP-08-C-Q02 | EMP-DEC-0289 | 교섭 의제의 우선순위 | A안 | [C](EMP-08-C_COLLECTIVE_BARGAINING.md) |
+| EMP-08-C-Q03 | EMP-DEC-0290 | 안건별 수락·부분 수락·거절 | B안 | [C](EMP-08-C_COLLECTIVE_BARGAINING.md) |
+| EMP-08-C-Q04 | EMP-DEC-0291 | 공개와 검증된 이행 | B안 | [C](EMP-08-C_COLLECTIVE_BARGAINING.md) |
+| EMP-08-D-Q01 | EMP-DEC-0292 | 시위 제안 자격과 근거 | B안 | [D](EMP-08-D_COLLECTIVE_ACTION.md) |
+| EMP-08-D-Q02 | EMP-DEC-0293 | 파업 제안 시각과 회차별 참여 | B안 | [D](EMP-08-D_COLLECTIVE_ACTION.md) |
+| EMP-08-D-Q03 | EMP-DEC-0294 | 출발편별 실제 결원 판정 | A안 | [D](EMP-08-D_COLLECTIVE_ACTION.md) |
+| EMP-08-D-Q04 | EMP-DEC-0295 | 복귀와 분쟁 종료 | B안 | [D](EMP-08-D_COLLECTIVE_ACTION.md) |
+| EMP-08-E-Q01 | EMP-DEC-0296 | 합의 후 행동과 잔여 의무 | B안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
+| EMP-08-E-Q02 | EMP-DEC-0297 | 파업 참여자 해고의 경영 결정 | B안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
+| EMP-08-E-Q03 | EMP-DEC-0298 | 행정기관의 중재 | A안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
+| EMP-08-E-Q04 | EMP-DEC-0299 | 장기화와 회사 평가 입력 | B안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
