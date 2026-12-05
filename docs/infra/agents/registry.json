@@ -570,6 +570,56 @@
       ],
       "record_version": 1,
       "notes": "INF-021: fifth employee/HR planning generation, succeeding AGT-PLN-0008. Owner confirmed AGT-PLN-0009 and both retirement/start at 2026-12-02T20:37:58+09:00. Preserve EMP-00 through EMP-04 approved baselines and plan EMP-05 through EMP-09. The work-start time is Owner-confirmed; direct successor acknowledgement time is NOT_RECORDED and direct confirmation of actual execution is NOT_VERIFIED. Do not invent or backdate either. session_kind remains UNCONFIRMED. Existing company-state AGT-PLN-0007 assignment and its separate INF-019 registration follow-up are preserved. Closed ticket Git permissions do not transfer to new work. ACTIVE is lifecycle status, not identity or approval authentication."
+    },
+    {
+      "agent_id": "AGT-PLN-0010",
+      "department": "PLN",
+      "generation": 1,
+      "status": "RETIRED",
+      "role": "Game Designer / Region and Regional Information planning",
+      "session_scope": "PLANNING-REGION-RIF",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": null,
+      "activated_at": "2026-12-05T19:38:00+09:00",
+      "retired_at": "2026-12-05T20:56:00+09:00",
+      "role_observed_on": "2026-12-05",
+      "role_retirement_observed_on": "2026-12-05",
+      "owner_approval_ref": "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#owner-assignment",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#owner-assignment",
+      "handoff_ref": null,
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#owner-assignment",
+        "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/planning/tasks/PLN-052_REG00_FOUNDATION.md",
+        "https://github.com/wisberry2022/MetroManager/pull/254"
+      ],
+      "record_version": 1,
+      "notes": "INF-022 backfills an already appointed independent Region (REG) and Regional Information (RIF) planning role. Owner explicitly confirmed initial effective activation at 2026-12-05T19:38:00+09:00 and retirement at 2026-12-05T20:56:00+09:00. The later Agent-ID confirmation is distinct from initial role effectiveness. First registry record is RETIRED with record_version=1; there was no previously registered ACTIVE row to revise. PLN-052 / PR 254 authorship and approvals are preserved. This is an independent first generation, not a successor to employee/HR AGT-PLN-0009; chat version labels do not determine generation. No earlier Agent-ID is inferred. session_kind remains UNCONFIRMED; exact actual work-start time is NOT_RECORDED. Completed PLN-052 Git authority does not authorize new work."
+    },
+    {
+      "agent_id": "AGT-PLN-0011",
+      "department": "PLN",
+      "generation": 2,
+      "status": "ACTIVE",
+      "role": "Game Designer / Region and Regional Information planning",
+      "session_scope": "PLANNING-REGION-RIF",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0010",
+      "activated_at": "2026-12-05T20:56:00+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-05",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#owner-transfer",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#owner-transfer",
+      "handoff_ref": "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#handoff-record",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#owner-transfer",
+        "docs/infra/tasks/INF-022_REGION_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/planning/tasks/PLN-052_REG00_FOUNDATION.md",
+        "https://github.com/wisberry2022/MetroManager/pull/254"
+      ],
+      "record_version": 1,
+      "notes": "INF-022 records the Owner-appointed second-generation Region (REG) and Regional Information (RIF) successor to AGT-PLN-0010, effective 2026-12-05T20:56:00+09:00. Preserve REG-00 v1.0 and continue the approved regional-planning scope; existing MVP, C01, EMP and company-state approvals remain separate. The successor reported reading the handoff; the recorded reply metadata is separate from effective activation and actual execution. Actual work-start time is NOT_RECORDED and is not backdated to the effective time. session_kind remains UNCONFIRMED. Completed PLN-052 Git permissions do not transfer to new work. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication."
     }
   ],
   "unresolved_identity_checks": [
