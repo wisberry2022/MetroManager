@@ -131,3 +131,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-051 관제 결원 보충과 채용 결과 조회
 
 [명세 v1.0](C01_EMP_DISPATCHER_REPLACEMENT.md) · [결정·기대 검증 색인](C01_EMP_DISPATCHER_REPLACEMENT_DECISION_INDEX.md) · [티켓](../tasks/PLN-051_C01_DISPATCHER_REPLACEMENT.md) · [검토 결과](../tasks/PLN-051_RESULT.md). OWNER가 J~L 정책 6건을 승인했다. 기대 사례 20건에는 통합 4건이 포함된다. 관제 자리별 채용·배치 결과와 같은 결원에 대한 후속 대응을 연결한다.
+
+## C01 · PLN-053 직원 점심 교대의 배치·임금·식사 기록 통합 검증
+
+[명세 v1.0](C01_EMP_LUNCH_SHIFT_VERIFICATION.md) · [결정·기대 검증 색인](C01_EMP_LUNCH_SHIFT_DECISION_INDEX.md) · [티켓](../tasks/PLN-053_C01_EMPLOYEE_LUNCH_SHIFT_VERIFICATION.md) · [검토 결과](../tasks/PLN-053_RESULT.md). OWNER가 M~O 정책 6건을 승인했다. 점심 교대 검증 사례 18건(통합 4건 포함)과 회사 마감안 비교 이력 1건을 구분한다.
