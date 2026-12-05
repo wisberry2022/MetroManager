@@ -365,3 +365,26 @@ EMP-04-A~F 58개 모두 B안 채택. [결정 색인](EMP-04_DECISION_INDEX.md), 
 | EMP-08-E-Q02 | EMP-DEC-0297 | 파업 참여자 해고의 경영 결정 | B안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
 | EMP-08-E-Q03 | EMP-DEC-0298 | 행정기관의 중재 | A안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
 | EMP-08-E-Q04 | EMP-DEC-0299 | 장기화와 회사 평가 입력 | B안 | [E](EMP-08-E_RESOLUTION_AND_IMPACT.md) |
+
+## EMP-09 · PLN-047 통합과 장기 밸런스
+
+[상세 결정·검증 색인](EMP-09_DECISION_INDEX.md). EMP-DEC-0300~0315는 A~E에서 승인한 순서다.
+
+| 정책 ID | 전역 ID | 정책 | OWNER 선택 | 명세 |
+| --- | --- | --- | --- | --- |
+| EMP-09-A-Q01 | EMP-DEC-0300 | 기능 묶음별 도입 | B안 | [A](EMP-09-A_SCENARIO_TRANSITION.md) |
+| EMP-09-A-Q02 | EMP-DEC-0301 | 기존 세이브의 전환 시각 | A안 | [A](EMP-09-A_SCENARIO_TRANSITION.md) |
+| EMP-09-A-Q03 | EMP-DEC-0302 | 진행 중인 건의 승계 | A안 | [A](EMP-09-A_SCENARIO_TRANSITION.md) |
+| EMP-09-B-Q01 | EMP-DEC-0303 | 동순위 선택 지출의 경합 | B안 | [B](EMP-09-B_EVENT_RECOVERY.md) |
+| EMP-09-B-Q02 | EMP-DEC-0304 | 확인된 효과부터 복구 | A안 | [B](EMP-09-B_EVENT_RECOVERY.md) |
+| EMP-09-B-Q03 | EMP-DEC-0305 | 마감 후 정정본 | B안 | [B](EMP-09-B_EVENT_RECOVERY.md) |
+| EMP-09-C-Q01 | EMP-DEC-0306 | 제안 기회와 유효기간 | A안 | [C](EMP-09-C_NPC_COLLECTIVE_ACTION.md) |
+| EMP-09-C-Q02 | EMP-DEC-0307 | 기회당 제안 의사 | B안 | [C](EMP-09-C_NPC_COLLECTIVE_ACTION.md) |
+| EMP-09-C-Q03 | EMP-DEC-0308 | 회차별 개인 참여 | B안 | [C](EMP-09-C_NPC_COLLECTIVE_ACTION.md) |
+| EMP-09-D-Q01 | EMP-DEC-0309 | 해고 결정을 인지한 직원의 처우 | B안 | [D](EMP-09-D_LABOR_IMPACT.md) |
+| EMP-09-D-Q02 | EMP-DEC-0310 | 공개된 노사 사례의 사회적 책임 평가 | B안 | [D](EMP-09-D_LABOR_IMPACT.md) |
+| EMP-09-D-Q03 | EMP-DEC-0311 | 이용자 신뢰의 원인 연결 | A안 | [D](EMP-09-D_LABOR_IMPACT.md) |
+| EMP-09-E-Q01 | EMP-DEC-0312 | 장기 이탈 추적 | B안 | [E](EMP-09-E_LONG_TERM_BALANCE.md) |
+| EMP-09-E-Q02 | EMP-DEC-0313 | 복지 경제 효율 | B안 | [E](EMP-09-E_LONG_TERM_BALANCE.md) |
+| EMP-09-E-Q03 | EMP-DEC-0314 | 규모별 민감도 | A안 | [E](EMP-09-E_LONG_TERM_BALANCE.md) |
+| EMP-09-E-Q04 | EMP-DEC-0315 | 처리할 일의 통지 | B안 | [E](EMP-09-E_LONG_TERM_BALANCE.md) |

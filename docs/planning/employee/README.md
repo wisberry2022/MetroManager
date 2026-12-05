@@ -102,3 +102,16 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 | [EMP-08-D · 시위·파업 참여와 운행 영향](EMP-08-D_COLLECTIVE_ACTION.md) | 4 | 8 | B · B · A · B |
 | [EMP-08-E · 분쟁 해결·중재와 장기 영향](EMP-08-E_RESOLUTION_AND_IMPACT.md) | 4 | 8 | B · B · A · B |
 | [EMP-08-F · 통합 정합성 검토](EMP-08-F_INTEGRATION_REVIEW.md) | 0 | 8 | 통합 검토 |
+
+## EMP-09 · PLN-047 통합과 장기 밸런스
+
+[통합 명세](EMP-09_INTEGRATION_AND_BALANCE.md) · [정책·검증 색인](EMP-09_DECISION_INDEX.md) · [PLN 티켓](../tasks/PLN-047_EMPLOYEE_INTEGRATION_AND_BALANCE.md) · [검토 결과](../tasks/PLN-047_RESULT.md). 정책 16건, 기대 사례 49건. EMP-00~09 누적 승인 정책 315건, 기대 사례 699건. EMP-08의 미결 두 건은 C·D에서 결정했다. 시나리오별 적용 및 제품 검증은 별도다.
+
+| 세부 명세 | 정책 | 기대 사례 | OWNER 선택 순서 |
+| --- | --- | --- | --- |
+| [EMP-09-A · 시나리오 적용과 세이브 전환](EMP-09-A_SCENARIO_TRANSITION.md) | 3 | 6 | B · A · A |
+| [EMP-09-B · 동시 사건·복구와 보고 정정](EMP-09-B_EVENT_RECOVERY.md) | 3 | 8 | B · A · B |
+| [EMP-09-C · NPC의 집단행동 제안·참여](EMP-09-C_NPC_COLLECTIVE_ACTION.md) | 3 | 7 | A · B · B |
+| [EMP-09-D · 노사 사건의 만족도·회사 평가 연계](EMP-09-D_LABOR_IMPACT.md) | 3 | 8 | B · B · A |
+| [EMP-09-E · 장기 밸런스 검증과 관리 알림](EMP-09-E_LONG_TERM_BALANCE.md) | 4 | 8 | B · B · A · B |
+| [EMP-09-F · 통합 정합성 검토](EMP-09-F_INTEGRATION_REVIEW.md) | 0 | 12 | 통합 검토 |
