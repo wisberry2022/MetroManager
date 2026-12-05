@@ -10,6 +10,7 @@ const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
+var _metrics: GridContainer
 var _binding: RefCounted
 var _scope: String = ""
 var _floor_revision: int = -1
@@ -26,11 +27,13 @@ func _ready() -> void:
 	labels.title.focus_mode = Control.FOCUS_ALL
 	add_text(self, labels, "status", "")
 	add_text(self, labels, "source", "")
-	add_text(self, labels, "totals", "")
-	add_text(self, labels, "satisfaction", "")
+	_metrics = GridContainer.new()
+	add_child(_metrics)
+	add_text(_metrics, labels, "totals", "")
+	add_text(_metrics, labels, "satisfaction", "")
 	add_text(self, labels, "prediction", "")
 	add_text(self, labels, "notice", "운행 흐름은 대표 표시이며 실제 열차·시민 수와 같지 않습니다.")
-	add_action(self, controls, "finance", "재무 상세", func() -> void: finance_requested.emit())
+	add_action(self, controls, "finance", "재무·보고 (P07)", func() -> void: finance_requested.emit())
 	add_action(self, controls, "back", "뒤로", func() -> void: exit_requested.emit())
 	for button: Button in controls.values():
 		button.focus_entered.connect(func() -> void: focus_region_requested.emit(button))
@@ -38,6 +41,10 @@ func _ready() -> void:
 		labels[id].name = "P06_" + id
 	for id: String in controls:
 		controls[id].name = "P06_" + id
+
+
+func set_compact(compact: bool) -> void:
+	_metrics.columns = 1 if compact else 2
 
 
 func present(state: Variant) -> bool:
@@ -288,7 +295,7 @@ static func prediction_text(value: Dictionary) -> String:
 		return "예측 · 자료 없음 / 계획 화면에서 예측 계산 (현재 실적과 별도)"
 	var data: Dictionary = current.value
 	return (
-		"예측 · 계획판 %s / 입력판 %s\n기간 [%s, %s) 게임분 · 생성 %s\n예상 완료 %s통행 / 운임 %s (실적 아님)"
+		"S01 현재 예측 · 계획판 %s / 입력판 %s\n기간 [%s, %s) 게임분 · 생성 %s\n예상 완료 %s통행 / 운임 %s (실적 아님)"
 		% [
 			str(value.get("plan_revision")),
 			str(current.get("input_revision")),

@@ -89,6 +89,7 @@ func _run() -> void:
 	if _kind == "CONSUMER_FIXTURE":
 		_host.set_process(false)
 	await process_frame
+	_host.controls.open_business.pressed.emit()
 	_host.controls.open_operations.pressed.emit()
 	_host.finance_view.controls.query.pressed.connect(_capture.bind("QUERY_RESULT"))
 	_host.tender_view.controls.exit.pressed.connect(_capture.bind("TENDER_EXIT"))
@@ -107,7 +108,10 @@ func _automatic() -> void:
 	_expect("U01_preopen", product.operations_view.labels.status.text.contains("개통 전"), true)
 	_expect("U01_w04b_opt_in", product.session.snapshot().proposal_ui.available, true)
 	var initial: Dictionary = product.session.snapshot()
-	product.controls.open_proposals.pressed.emit()
+	await _workbar_navigation(product)
+	product.controls.open_business.pressed.emit()
+	_key_activate(product.controls.open_proposals)
+	await process_frame
 	_expect("U01_w04b_real_view", product.proposal_view.visible, true)
 	_expect("U01_w04b_selection_empty", product.proposal_view.selected_slot, "")
 	_expect("U01_w04b_entry_no_effect", product.session.snapshot(), initial)
@@ -142,26 +146,33 @@ func _automatic() -> void:
 	_expect(
 		"U04_fixed_transit", _host.finance_view.labels.report.text.contains("마감 시점 이동 중 5통행"), true
 	)
-	_host.controls.open_operations.grab_focus()
-	_host.controls.open_operations.pressed.emit()
+	_key_activate(_host.construction_view.controls.operations)
 	_expect("U17_open_P06", _host.operations_view.visible, true)
 	_host.operations_view.controls.finance.pressed.emit()
 	_expect("U17_open_P07", _host.finance_view.visible, true)
-	_expect("U17_hidden_P06", _host.operations_view.visible, false)
+	var operations_open: bool = _host.operations_view.is_visible_in_tree()
+	_expect("DR05/operations_remains_open_under_report", operations_open, true)
+	_expect("DR05/report_is_active", _host._active_window, _host._finance_window)
 	_host.finance_view.report_requested.emit(1)
 	_expect("U09_selected", _session.snapshot().finance_ui.report.day_id, 1)
 	_expect("U13_other_report_blocks_query", _host.finance_view.controls.query.disabled, true)
 	_host.finance_view.controls.first.pressed.emit()
 	_expect("U13_first_report", _session.snapshot().finance_ui.report.day_id, 4)
 	_expect("U13_display_confirmed", _host.finance_view.controls.query.disabled, false)
-	_host.finance_view.controls.query.grab_focus()
-	await process_frame
+	var finance: Control = _host.finance_view
 	var report_scroll: ScrollContainer = _host._finance_window.scroll
+	var query: Button = finance.controls.query
+	_expect("P07/initial_detail_collapsed", finance.labels.report.visible, false)
+	finance.controls.detail.button_pressed = true
+	query.grab_focus()
+	await process_frame
+	var query_position := query.global_position
 	var reading := InputEventKey.new()
 	reading.pressed = true
 	reading.keycode = KEY_END
 	_host._input(reading)
 	_expect("U18_End_reads", report_scroll.scroll_vertical > 0, true)
+	_expect("P07/query_fixed_on_scroll", query.global_position, query_position)
 	reading.keycode = KEY_HOME
 	_host._input(reading)
 	_expect("U18_Home_reads", report_scroll.scroll_vertical, 0)
@@ -186,13 +197,16 @@ func _automatic() -> void:
 	_expect("V05_selected_tender_kept", _host.tender_view.selected_id, tender_id)
 	_expect("V05_history_kept", _host.tender_view._history, history)
 	_expect("V05_query_no_effect", FX.effects(_session), effects)
-	_expect("U14_hidden_finance", _host.finance_view.visible, false)
+	_expect("DR05/report_remains_open_under_catalog", _host.finance_view.is_visible_in_tree(), true)
+	_expect("DR05/catalog_is_active", _host._active_window, _host._business_window)
 	_host.finance_view.query_requested.emit(confirmed)
 	_expect("V05_hidden_report_no_effect", FX.effects(_session), effects)
-	_host.tender_view.exit_requested.emit()
+	_key(KEY_ESCAPE)
 	for index: int in 4:
 		await process_frame
 	_expect("U17_return_report", _host.finance_view.visible, true)
+	_expect("DR05/business_page_after_query", _host._desktop.business_page, "operations")
+	_expect("DR05/report_is_front_after_catalog", _host._active_window, _host._finance_window)
 	_expect("U17_report_preserved", _host.finance_view.labels.report.text, report_before)
 	_expect("V05_report_packet_preserved", _host.shown.finance_ui.report, report_packet)
 	_expect("V05_confirmed_preserved", _host.finance_view._confirmed, confirmed)
@@ -201,24 +215,12 @@ func _automatic() -> void:
 
 	_expect("U17_focus_restored", root.gui_get_focus_owner(), _host.finance_view.controls.query)
 	_expect("U17_scroll_restored", report_scroll.scroll_vertical, scroll_before)
-	_expect(
-		"DR04/window_geometry_preserved", _host._finance_window.get_rect(), report_window_geometry
-	)
-	_expect(
-		"DR04/report_disclosure_preserved",
-		_host.finance_view.controls.detail.button_pressed,
-		disclosed
-	)
-	_expect(
-		"DR04/current_asset_unavailable",
-		_host.finance_view.labels.current_asset.text.contains("자료 미공급"),
-		true
-	)
-	_expect(
-		"DR04/closed_asset_unavailable",
-		_host.finance_view.labels.closed_asset.text.contains("자료 미공급"),
-		true
-	)
+	var restored_geometry: Rect2 = _host._finance_window.get_rect()
+	_expect("DR04/window_geometry_preserved", restored_geometry, report_window_geometry)
+	_expect("DR04/report_disclosure_preserved", finance.controls.detail.button_pressed, disclosed)
+	for key: String in ["current", "closed"]:
+		var unavailable: bool = finance.labels[key + "_asset"].text.contains("자료 미공급")
+		_expect("DR04/" + key + "_asset_unavailable", unavailable, true)
 	await _finance_amounts()
 	for index: int in 3:
 		_host.finance_view.controls.refresh.pressed.emit()
@@ -248,15 +250,23 @@ func _automatic() -> void:
 	_expect("V05_ordinary_open_keeps_P05", _host.tender_view.page, "P05")
 	_host.tender_view.controls.construction.pressed.emit()
 	_expect("U17_P05_entry", _host.construction_view.visible, true)
+	_host._business_window._apply_setting(2)
+	await _capture_dr04("DR05_p05_354")
 	var project_before: Dictionary = _host.construction_view.shown.duplicate(true)
-	_host.controls.open_operations.grab_focus()
-	_host.controls.open_operations.pressed.emit()
+	var go: Button = _host.construction_view.controls.operations
+	_expect("DR05/open_operations_same_contract", go.disabled, false)
+	_key_activate(go)
+	_expect(
+		"DR05/operations_stays_in_business_window",
+		_host._business_window.is_ancestor_of(_host.operations_view),
+		true
+	)
 	_host.operations_view.controls.back.pressed.emit()
 	for index: int in 4:
 		await process_frame
 	_expect("U17_P05_return", _host.construction_view.visible, true)
 	_expect("U17_P05_preserved", _host.construction_view.shown, project_before)
-	_expect("U17_P05_focus", root.gui_get_focus_owner(), _host.controls.open_operations)
+	_expect("U17_P05_focus", root.gui_get_focus_owner(), go)
 	_expect("U12_P05_no_effect", FX.effects(_session), effects)
 	_host.construction_view.controls.back.pressed.emit()
 	_expect("V05_construction_back_keeps_P05", _host.tender_view.page, "P05")
@@ -410,21 +420,157 @@ func _tender_focus_return(host: Control) -> void:
 	var plan_scroll: ScrollContainer = host._plan_window.scroll
 	plan_scroll.scroll_vertical = int(plan_scroll.get_v_scroll_bar().max_value)
 	var plan_offset := plan_scroll.scroll_vertical
+	if not host._business_window.visible:
+		host.controls.open_business.pressed.emit()
+	var window: Panel = host._business_window
+	window._apply_setting(2)
+	window._apply_setting(1)
+	var geometry := window.get_global_rect()
+	_expect("DR05/business_preset_width", is_equal_approx(geometry.size.x, 354.0), true)
+	_expect("DR05/business_choices_stack", host._desktop.chooser.columns, 1)
+	_key_activate(host.controls.open_proposals)
+	await process_frame
+	_key_activate(host.proposal_view.controls["P-B"])
+	await process_frame
+	_expect(
+		"DR05/proposal_354_fits",
+		window.scroll.get_global_rect().encloses(
+			Rect2(host.proposal_view.global_position, Vector2(host.proposal_view.size.x, 1))
+		),
+		true
+	)
+	_expect(
+		"DR05/proposal_354_close_visible",
+		window.get_global_rect().encloses(window.close_button.get_global_rect()),
+		true
+	)
+	await _capture_dr04("DR05_proposal_354")
+	_key(KEY_ESCAPE)
+	_expect("DR05/proposal_escape_closes", window.visible, false)
+	host.controls.open_business.pressed.emit()
+	host.proposal_view.controls.back.pressed.emit()
 	var entry: Button = host.controls.open_tenders
-	entry.pressed.emit()
-	host.tender_view._list.item_selected.emit(0)
+	_key_activate(entry)
+	await process_frame
+	var catalog: Tree = host.tender_view._list
+	_expect("DR05/compact_catalog_one_column", catalog.columns, 1)
+	for index: int in 2:
+		var id := "B%02d" % (index + 1)
+		var display := catalog.get_root().get_child(index).get_text(0)
+		for field: String in [id + "-R1", "사업 P-" + ["A", "B"][index], "발주기관", "마감 게임분", "상태"]:
+			_expect("DR05/catalog_field:" + id + ":" + field, field in display, true)
+	await _capture_dr04("DR05_catalog_354")
+	catalog.get_root().get_child(0).select(0)
+	catalog.item_selected.emit()
+	host.tender_view.controls.detail.pressed.emit()
+	host.tender_view.controls.back.pressed.emit()
+	await process_frame
+	_expect("DR05/P01_restore_selected", catalog.get_selected().get_metadata(0), "B01")
+	_expect("DR05/P01_restore_focus", root.gui_get_focus_owner(), catalog)
 	host.tender_view.controls.detail.pressed.emit()
 	_expect("DR04/p02_return_precondition", host.tender_view.page, "P02")
+	_expect("DR05/P02_geometry", window.get_global_rect(), geometry)
+	var active := root.gui_get_focus_owner()
+	if active != null:
+		active.release_focus()
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	root.push_input(tab)
+	await process_frame
+	var body: ScrollContainer = window.scroll
+	var restored := root.gui_get_focus_owner()
+	_expect(
+		"DR05/business_tab_without_owner", restored != null and body.is_ancestor_of(restored), true
+	)
 	await process_frame
 	await process_frame
+	for index: int in 40:
+		if root.gui_get_focus_owner() == host.controls.open_finance:
+			break
+		_key(KEY_TAB)
+	_expect(
+		"DR05/workbar_reachable_from_business",
+		root.gui_get_focus_owner(),
+		host.controls.open_finance
+	)
 	var focus_sequence: int = host._focus_sequence
 	host.tender_view.controls.exit.pressed.emit()
 	await process_frame
 	await process_frame
 	_expect("DR04/p02_return_focus", root.gui_get_focus_owner(), entry)
+	_expect("DR05/after_tender_geometry", window.get_global_rect(), geometry)
+	host.controls.open_business.pressed.emit()
+	host.controls.open_business.pressed.emit()
+	_expect("DR05/after_toggle_geometry", window.get_global_rect(), geometry)
+	_key_activate(entry)
+	host.tender_view.controls.detail.pressed.emit()
+	_key(KEY_ESCAPE)
+	_expect("DR05/P02_escape_closes", window.visible, false)
 	_expect("DR04/p02_return_scroll_preserved", plan_scroll.scroll_vertical, plan_offset)
 	_expect("DR04/p02_return_no_foreign_scroll", host._focus_sequence, focus_sequence)
 	await _capture_dr04("S01_return_from_P02")
+
+
+func _key(code: Key, reverse: bool = false) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.shift_pressed = reverse
+		event.pressed = pressed
+		root.push_input(event)
+
+
+func _key_activate(button: Button) -> void:
+	button.grab_focus()
+	_key(KEY_ENTER)
+
+
+func _workbar_navigation(host: Control) -> void:
+	var initial: Dictionary = host.session.snapshot()
+	var work: Dictionary = host._desktop.buttons
+	_expect("DR05/workbar_four_actions", work.size(), 4)
+	for id: String in work:
+		_expect("DR05/workbar_hit_width:" + id, work[id].size.x >= 42, true)
+		_expect("DR05/workbar_name:" + id, not work[id].accessibility_name.is_empty(), true)
+	_key_activate(host.controls.open_company)
+	_expect("DR05/company_window", host._desktop.panels.company.visible, true)
+	_key_activate(host.controls.open_assets)
+	await process_frame
+	var assets: Panel = host._desktop.panels.assets
+	_expect(
+		"DR05/assets_help_independent",
+		assets.visible and host._desktop.panels.company.visible,
+		true
+	)
+	_expect("DR05/assets_missing", assets.body.get_child(0).text.contains("자료 미공급"), true)
+	_expect(
+		"DR05/read_funds",
+		host._desktop.panels.company.body.get_child(2).text.contains("1,000,000"),
+		true
+	)
+	assets.settings.grab_focus()
+	_key(KEY_ENTER)
+	await process_frame
+	var menu: PopupMenu = assets.settings.get_popup()
+	_expect("DR05/assets_menu_open", menu.visible, true)
+	# Modal native windows handle Escape before Viewport.push_input. Exercise the host path here.
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	host._input(escape)
+	_expect(
+		"DR05/escape_menu_only", assets.visible and not assets.settings.get_popup().visible, true
+	)
+	_key(KEY_TAB)
+	_key(KEY_TAB, true)
+	_key(KEY_ESCAPE)
+	_expect(
+		"DR05/escape_only_help", not assets.visible and host._desktop.panels.company.visible, true
+	)
+	_expect("DR05/help_focus_return", root.gui_get_focus_owner(), host.controls.open_assets)
+	_key_activate(host.controls.open_company)
+	_expect("DR05/workbar_reads_no_effect", host.session.snapshot(), initial)
 
 
 func _finance_amounts() -> void:
@@ -456,15 +602,25 @@ func _finance_amounts() -> void:
 	await process_frame
 	await process_frame
 	_expect("DR04/amount_window_width", window.size.x, 354.0)
-	var label: Label = finance.labels.current
+	var label: Label = finance.labels.closing_amounts
 	var original_text := label.text
 	label.text = "TEST_ONLY · 게임 통화 단위\n" + positive + "\n" + negative
 	await process_frame
 	await process_frame
 	_expect("DR04/full_signed_amount_lines", label.get_line_count(), 3)
 	window.scroll.scroll_vertical = 0
+	var footer: Control = window.footer
+	for id: String in ["query", "back"]:
+		var button: Button = finance.controls[id]
+		_expect("P07/fixed_" + id, footer.is_ancestor_of(button), true)
+		_expect(
+			"P07/reachable_" + id, window.get_global_rect().encloses(button.get_global_rect()), true
+		)
+		_expect("P07/target_" + id, button.size.x >= 32.0 and button.size.y >= 32.0, true)
 	await _capture_dr04("P07_signed_amounts_354")
 	label.text = original_text
+	finance.controls.detail.button_pressed = false
+	await _capture_dr04("P07_closing_summary_354")
 
 
 func _drag_panel(origin: Vector2, delta: Vector2, send_motion: bool = true) -> void:
@@ -512,7 +668,8 @@ func _capture_dr04(id: String) -> void:
 
 func _enter_p05() -> void:
 	_host.controls.open_tenders.pressed.emit()
-	_host.tender_view._list.item_selected.emit(0)
+	_host.tender_view._list.get_root().get_child(0).select(0)
+	_host.tender_view._list.item_selected.emit()
 	_host.tender_view.controls.detail.pressed.emit()
 	_expect("V05_detail_precondition", _host.tender_view.page, "P02")
 	_host.tender_view.controls.handoff.pressed.emit()

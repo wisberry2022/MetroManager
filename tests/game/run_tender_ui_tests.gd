@@ -70,13 +70,9 @@ func _panel(session: FX.Session) -> View:
 
 
 func _choose(panel: View, index: int = 0) -> void:
-	(
-		panel
-		. get_children()
-		. filter(func(node: Node) -> bool: return node is ItemList)[0]
-		. item_selected
-		. emit(index)
-	)
+	var list: Tree = panel._list
+	list.get_root().get_child(index).select(0)
+	list.item_selected.emit()
 	panel.controls.detail.pressed.emit()
 
 
@@ -353,6 +349,12 @@ func _test_host() -> void:
 	host.session = session
 	root.add_child(host)
 	await process_frame
+	host.controls.open_business.pressed.emit()
+	_expect(
+		"DR05/public_bid_visible_in_business_picker",
+		host.controls.open_tenders.is_visible_in_tree(),
+		true
+	)
 	host.controls.open_tenders.pressed.emit()
 	_expect("host_opens", host.tender_view.visible, true)
 	host.tender_view.controls.exit.pressed.emit()

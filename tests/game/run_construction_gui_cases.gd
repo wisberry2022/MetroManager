@@ -390,6 +390,7 @@ func _build_q12() -> void:
 		_q12_host.session = _session
 		root.add_child(_q12_host)
 		_q12_host.set_process(false)
+		_q12_host.controls.open_business.pressed.emit()
 		_q12_host.controls.open_tenders.pressed.emit()
 		_q12_host._open_construction("P-A")
 		_panel = _q12_host.construction_view
