@@ -119,3 +119,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-048 임금 지급·미지급 대조와 직원 이의 처리
 
 [첫 시나리오 명세 v1.0](C01_EMP_PAY_AND_OBJECTIONS.md) · [결정·기대 검증 색인](C01_EMP_DECISION_INDEX.md) · [티켓](../tasks/PLN-048_C01_EMPLOYEE_PAY_REVIEW.md) · [검토 결과](../tasks/PLN-048_RESULT.md). OWNER가 A~C 7건을 승인했다. EMP-00~09 범용 정책과 별도로 집계한다.
+
+## C01 · PLN-049 운행·관제 배치 대조 및 업무 인계
+
+[명세 v1.0](C01_EMP_SHIFT_AND_HANDOVER.md) · [결정·검증 색인](C01_EMP_SHIFT_DECISION_INDEX.md) · [티켓](../tasks/PLN-049_C01_EMPLOYEE_SHIFT_HANDOVER.md) · [검토 결과](../tasks/PLN-049_RESULT.md). OWNER가 D~F 6건을 승인했다. 기대 사례 16건에는 통합 3건과 구내식당 후보 비교 1건이 포함된다.
