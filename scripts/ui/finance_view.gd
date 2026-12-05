@@ -15,7 +15,7 @@ const FUND_NAMES = {
 	"free_cash": "자유현금",
 	"reserved": "예약금",
 	"available_cash": "신규약정 가용금",
-	"unpaid": "미지급금"
+	"unpaid": "미지급 운영비"
 }
 const FLOW_NAMES = {
 	"operating_cost": "운영비 발생",
@@ -37,6 +37,10 @@ var _first_day: int = -1
 var _binding: RefCounted
 var _scope: String = ""
 var _floor_revision: int = -1
+var _report_key: String = ""
+var _detail: Button
+var _columns: GridContainer
+var _day_menu_current: bool = false
 
 
 func bind_session(value: RefCounted) -> void:
@@ -48,23 +52,38 @@ func bind_session(value: RefCounted) -> void:
 func _ready() -> void:
 	Format.add_text(self, labels, "title", "재무·보고 · P07")
 	labels.title.focus_mode = Control.FOCUS_ALL
-	Format.add_text(self, labels, "current", "")
-	Format.add_text(self, labels, "activity", "")
-	Format.add_text(self, labels, "selection", "마감 보고일 선택")
+	labels.title.theme_type_variation = &"WindowTitle"
+	_columns = GridContainer.new()
+	add_child(_columns)
+	var current := _column()
+	var closed := _column()
+	Format.add_text(current, labels, "current", "")
+	Format.add_text(current, labels, "activity", "")
+	Format.add_text(current, labels, "current_asset", "현재 총 자산 — · 자산 평가 자료 미공급")
+	Format.add_text(closed, labels, "selection", "마감 보고일 선택")
+	resized.connect(_resize_columns)
 	_days = OptionButton.new()
 	_days.name = "ReportDay"
-	_days.item_selected.connect(
-		func(index: int) -> void:
-			if index >= 0 and index < _days.item_count and day_allowed(_days.get_item_id(index)):
-				report_requested.emit(_days.get_item_id(index))
-	)
-	add_child(_days)
+	_days.get_popup().about_to_popup.connect(func() -> void: _day_menu_current = not _days.disabled)
+	_days.item_selected.connect(_select_day)
+	closed.add_child(_days)
 	controls["day"] = _days
-	Format.add_action(self, controls, "first", "첫 실적 보고 보기", _select_first)
-	Format.add_text(self, labels, "report", "")
+	Format.add_action(closed, controls, "first", "첫 실적 보고 보기", _select_first)
+	_detail = Button.new()
+	_detail.text = "마감 보고 상세"
+	_detail.toggle_mode = true
+	_detail.set_pressed_no_signal(true)
+	_detail.toggled.connect(_show_detail)
+	closed.add_child(_detail)
+	controls["detail"] = _detail
+	Format.add_text(closed, labels, "report", "")
+	Format.add_text(closed, labels, "closed_asset", "마감 총 자산 — · 자산 평가 자료 미공급")
+	for asset: Label in [labels.current_asset, labels.closed_asset]:
+		asset.theme_type_variation = &"StatusText"
 	Format.add_text(self, labels, "query", "")
 	Format.add_text(self, labels, "feedback", "")
 	Format.add_action(self, controls, "query", "공고 조회", _query)
+	controls.query.theme_type_variation = &"PrimaryAction"
 	Format.add_action(
 		self, controls, "refresh", "자료 다시 확인", func() -> void: refresh_requested.emit()
 	)
@@ -75,6 +94,52 @@ func _ready() -> void:
 		labels[id].name = "P07_" + id
 	for id: String in controls:
 		controls[id].name = "P07_" + id
+	visibility_changed.connect(_close_day_menu_if_hidden)
+
+
+func _column() -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_columns.add_child(column)
+	return column
+
+
+func _resize_columns() -> void:
+	_columns.columns = 2 if size.x >= 620 else 1
+
+
+func _close_day_menu_if_hidden() -> void:
+	if not is_visible_in_tree():
+		cancel_day_menu()
+
+
+func cancel_day_menu() -> void:
+	_day_menu_current = false
+	_days.get_popup().hide()
+
+
+func _select_day(index: int) -> void:
+	if not _day_menu_current or index < 0 or index >= _days.item_count:
+		return
+	_day_menu_current = false
+	var day := _days.get_item_id(index)
+	if day_allowed(day):
+		report_requested.emit(day)
+
+
+func reading_context() -> Dictionary:
+	return {"key": _report_key, "expanded": _detail.button_pressed}
+
+
+func restore_context(context: Dictionary) -> bool:
+	if _report_key.is_empty() or _report_key != context.get("key"):
+		return false
+	_detail.button_pressed = context.get("expanded", true)
+	return true
+
+
+func _show_detail(open: bool) -> void:
+	labels.report.visible = _report_key.is_empty() or open
 
 
 func present(state: Variant) -> bool:
@@ -109,6 +174,12 @@ func present(state: Variant) -> bool:
 		):
 			labels.activity.text = "당일 재무 자료의 관측 시점을 확인 중입니다"
 	labels.report.text = report_text(report)
+	var key: String = report.get("display_key", "") if report.get("available") == true else ""
+	if key != _report_key:
+		_report_key = key
+		_detail.set_pressed_no_signal(true)
+	_detail.visible = not _report_key.is_empty()
+	_show_detail(_detail.button_pressed)
 	_update_days(outer, report)
 	_update_query(Format.packet(state, "next_business_ui"), report)
 	controls.refresh.disabled = not check.global_current_valid
@@ -135,6 +206,7 @@ func _update_days(outer: Dictionary, report: Dictionary) -> void:
 	if not last is int or last < 0:
 		last = 0
 	if last != _range_last:
+		cancel_day_menu()
 		_range_last = last
 		_days.clear()
 		for day: int in range(1, last + 1):
@@ -216,12 +288,23 @@ func confirmation_current(value: Dictionary) -> bool:
 	)
 
 
+static func amount_text(value: int) -> String:
+	var negative := value < 0
+	var amount := str(value)
+	if negative:
+		amount = "−" + amount.substr(1)
+	var first_digit := 1 if negative else 0
+	for index: int in range(amount.length() - 3, first_digit, -3):
+		amount = amount.insert(index, ",")
+	return amount
+
+
 static func funds_text(value: Dictionary) -> String:
 	if not Format.numbers(value, FUND_NAMES.keys()):
 		return "재무 자료를 확인할 수 없습니다"
 	var rows: Array[String] = []
 	for key: String in FUND_NAMES:
-		rows.append("%s %d" % [FUND_NAMES[key], value[key]])
+		rows.append("%s %s" % [FUND_NAMES[key], amount_text(value[key])])
 	for key: String in ["restricted_by_project", "reserved_by_project"]:
 		var buckets := Format.dictionary(value.get(key))
 		for id: Variant in buckets:
@@ -234,7 +317,7 @@ static func funds_text(value: Dictionary) -> String:
 					% [
 						"사업별 제한현금" if key == "restricted_by_project" else "사업별 예약금",
 						id,
-						str(buckets[id])
+						amount_text(buckets[id])
 					]
 				)
 			)
@@ -246,9 +329,9 @@ static func activity_text(value: Dictionary) -> String:
 		return "재무 자료를 확인할 수 없습니다"
 	var rows: Array[String] = []
 	for key: String in FLOW_NAMES:
-		rows.append("%s %d" % [FLOW_NAMES[key], value[key]])
+		rows.append("%s %s" % [FLOW_NAMES[key], amount_text(value[key])])
 	if value.payment <= 9223372036854775807 - value.debt_payment:
-		rows.append("운영비 지급 합계 %d" % (value.payment + value.debt_payment))
+		rows.append("운영비 지급 합계 " + amount_text(value.payment + value.debt_payment))
 	return "게임 통화 단위\n" + "\n".join(rows)
 
 
@@ -281,3 +364,58 @@ static func report_text(report: Dictionary) -> String:
 			]
 		)
 	return text
+
+
+static func summary_text(state: Dictionary, region: Dictionary) -> Dictionary:
+	var labels := {}
+	labels.funds = "현재 자금의 기준 시각을 확인 중입니다 · 자료 없음"
+	if region.funds:
+		var funds: Dictionary = state.current.funds
+		labels.funds = (
+			"현재 자금 · 게임분 %d · 게임 통화 단위\nC 총현금 %d / R 제한 %d / F 자유 %d / K 예약 %d / A 신규약정 가용 %d / B 미지급 %d"
+			% [
+				state.current.simulation_minute,
+				funds.cash,
+				funds.restricted,
+				funds.free_cash,
+				funds.reserved,
+				funds.available_cash,
+				funds.unpaid
+			]
+		)
+	labels.report = "보고의 조회 대상을 확인 중입니다 · 자료 없음"
+	if region.report:
+		var report: Dictionary = state.report
+		if report.available:
+			var value: Dictionary = report.value
+			labels.report = (
+				"확정 과거 보고 · 마감일 %d · %s\n운영비 %d / 지급 %d / 운임 %d / 마감 현금 %d"
+				% [
+					report.day_id,
+					report.display_key,
+					value.operating_cost,
+					value.payment,
+					value.fare,
+					value.closing_funds.cash
+				]
+			)
+		elif report.status == "FAILED":
+			labels.report = ("과거 보고 조회 실패 · " + Format.reason_text(str(report.get("reason", ""))))
+		else:
+			labels.report = "확정 보고 자료 없음"
+			if state.clock.day_id == 1 and report.day_id == 0:
+				labels.report += " (첫 마감 전)"
+	labels.activity = _summary_activity(state, region.daily)
+	return labels
+
+
+static func _summary_activity(state: Dictionary, same_time: bool) -> String:
+	var daily := Contract.dictionary(state.get("daily_activity"))
+	if not Contract.integers(daily, Contract.DAILY):
+		return "당일 운영비 확인 실패: 자료 없음/오류"
+	if not same_time:
+		return "당일 운영비 확인 중: 관측 시점 불일치"
+	return (
+		"당일 운영비(미마감) · 게임일 %d / 게임분 %d · 게임 통화 정수 단위\n발생 누계 %d / 현금 지급 누계 %d"
+		% [daily.day_id, daily.simulation_minute, daily.operating_cost, daily.cash_payment]
+	)

@@ -1,16 +1,20 @@
 extends MarginContainer
-## 기본 도형/컨트롤의 최소 S01. 화면은 공급값만 소비한다.
+## S01 및 P07 업무 창을 연결한다. 화면은 공급값만 소비한다.
 
 const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 const Session = preload("res://scripts/ui/stage1_session.gd")
 const TenderPanel = preload("res://scenes/tender_panel.tscn")
 const ConstructionPanel = preload("res://scenes/construction_panel.tscn")
 const OperationsPanel = preload("res://scenes/operations_panel.tscn")
+const Finance = preload("res://scripts/ui/finance_view.gd")
 const FinancePanel = preload("res://scenes/finance_panel.tscn")
 const ProposalPanel = preload("res://scenes/proposal_panel.tscn")
 const Operations = preload("res://scripts/ui/operations_view.gd")
 const MapView = preload("res://scripts/ui/stage1_map.gd")
 const ReadingScroll = preload("res://scripts/ui/stage1_reading_scroll.gd")
+const WorkPanel = preload("res://scripts/ui/work_panel.gd")
+const WorkPanelScene = preload("res://scenes/ui/work_panel.tscn")
+const SharedTheme = preload("res://assets/ui/metro_manager_theme.tres")
 
 var session: Session
 var map_view: MapView
@@ -37,8 +41,15 @@ var _selected_id: String = ""
 var _candidates: GridContainer
 var _list_stops: Array = []
 var _focus_feedback: String = ""
-var _planning_sections: Array[Node] = []
 var _scroll: ReadingScroll
+var _legacy_backdrop: ColorRect
+var _plan_window: WorkPanel
+var _finance_window: WorkPanel
+var _active_window: WorkPanel
+var _plan_open: bool = true
+var _screen: String = "plan"
+var _previous_disclosure: Button
+
 var _focus_sequence: int = 0
 var _bound_session: Session
 var _scope: String = ""
@@ -47,6 +58,8 @@ var _navigation_generation: int = 0
 var _suspended_child: String = ""
 var _observation: Dictionary = {}
 
+@onready var _workspace: Control = $Shell/Workspace
+
 
 func _ready() -> void:
 	_bound_session = session
@@ -54,34 +67,49 @@ func _ready() -> void:
 	_observation = Contract.inspect(null, _scope, -1)
 	for side: String in ["left", "right", "top", "bottom"]:
 		add_theme_constant_override("margin_" + side, 12)
-	_scroll = ReadingScroll.new()
-	add_child(_scroll)
+	_scroll = $Shell/Reading
 	_scroll.resized.connect(_focus_resized)
-	var root := VBoxContainer.new()
-	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(root)
-	_label(root, "title", "MetroManager · S01 노선 계획")
-	var hud := HBoxContainer.new()
-	root.add_child(hud)
+	var root: VBoxContainer = $Shell/Reading/Content
+	var header: VBoxContainer = $Shell/Reading/Content/Header
+	header.resized.connect(func() -> void: _workspace.offset_top = header.size.y + 6)
+	_label(header, "title", "MetroManager")
+	_labels.title.theme_type_variation = &"WindowTitle"
+	var hud := HFlowContainer.new()
+	header.add_child(hud)
 	for action: String in ["pause", "resume"]:
 		_button(hud, action, "정지" if action == "pause" else "재개", action)
 	for speed: int in [1, 2, 4]:
 		_button(hud, "speed%d" % speed, "%d×" % speed, "speed", {"value": speed})
 	_label(hud, "clock", "게임 시간 확인 중")
+	_labels.clock.theme_type_variation = &"ValueText"
+	_label(hud, "asset", "총 자산 — · 자산 평가 자료 미공급")
+	_labels.asset.theme_type_variation = &"StatusText"
+	var reading := HFlowContainer.new()
+	header.add_child(reading)
+	Operations.add_action(reading, controls, "open_plan", "노선 계획", _toggle_plan)
 	var navigation := Button.new()
 	navigation.name = "OpenTenders"
 	navigation.text = "공공입찰 목록 열기"
 	navigation.pressed.connect(_open_tenders)
-	root.add_child(navigation)
+	reading.add_child(navigation)
 	controls["open_tenders"] = navigation
-	var reading := HFlowContainer.new()
-	root.add_child(reading)
 	for screen: String in ["operations", "finance"]:
 		var caption := "운영 현황" if screen == "operations" else "재무·보고"
-		Operations.add_action(
-			reading, controls, "open_" + screen, caption, _open_reading.bind(screen)
-		)
+		var action := _open_reading.bind(screen) if screen == "operations" else _toggle_finance
+		Operations.add_action(reading, controls, "open_" + screen, caption, action)
 	Operations.add_action(reading, controls, "open_proposals", "회사 제안", _open_proposals)
+	map_view = MapView.new()
+	map_view.use_station_reading = true
+	map_view.theme = SharedTheme
+	map_view.station_read_requested.connect(_read_station)
+	_workspace.add_child(map_view)
+	map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_legacy_backdrop = ColorRect.new()
+	_legacy_backdrop.color = Color("#243246")
+	_legacy_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_workspace.add_child(_legacy_backdrop)
+	_legacy_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	proposal_view = ProposalPanel.instantiate()
 	root.add_child(proposal_view)
 	proposal_view.hide()
@@ -111,8 +139,11 @@ func _ready() -> void:
 	root.add_child(construction_view)
 	operations_view = OperationsPanel.instantiate()
 	finance_view = FinancePanel.instantiate()
+	_plan_window = _make_window("PlanWindow", _toggle_plan)
+	_finance_window = _make_window("FinanceWindow", _return_reading)
+	root.add_child(operations_view)
+	_finance_window.body.add_child(finance_view)
 	for panel: VBoxContainer in [operations_view, finance_view]:
-		root.add_child(panel)
 		panel.hide()
 		panel.exit_requested.connect(_return_reading)
 		panel.focus_region_requested.connect(_ensure_focus_region)
@@ -120,39 +151,27 @@ func _ready() -> void:
 	finance_view.report_requested.connect(_select_report)
 	finance_view.query_requested.connect(_query_business)
 	finance_view.refresh_requested.connect(_refresh_finance)
-	var work := HBoxContainer.new()
-	root.add_child(work)
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	work.add_child(left)
-	_label(left, "map_hint", "후보역 / 번호: 선택 순서 / 굵은 선: 계획 / 오류는 목록 사유 확인")
-	map_view = MapView.new()
-	map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_view.station_requested.connect(_select_station)
-	left.add_child(map_view)
-	_label(
-		left,
-		"legend",
-		"관할: P01 > C01 · DATA 소속 기준 / 도형은 추상 배치\n운행 흐름(대표 표시) · 주황선: 실제 운영선 / 점: 이동 중 통행 묶음"
-	)
-	var right := VBoxContainer.new()
-	right.custom_minimum_size.x = 360
-	work.add_child(right)
-	_label(right, "candidates_title", "후보역 · 미포함 역: 추가 / 포함 역: 정보 선택")
+	var right := _plan_window.body
+	_label(right, "candidates_title", "후보역 · 읽을 역을 선택하세요")
 	_candidates = GridContainer.new()
-	_candidates.columns = 4
+	_candidates.columns = 2
 	right.add_child(_candidates)
 	station_reader = MapView.StationNameReader.new()
-	station_reader.context_valid = _binding_valid
+	station_reader.context_valid = _station_reading_context
+	station_reader.station_read.connect(_read_station.bind(false))
 	right.add_child(station_reader)
 	_label(right, "selection", "선택한 역 없음")
 	plan_list = ItemList.new()
 	plan_list.name = "PlanList"
-	plan_list.custom_minimum_size = Vector2(350, 125)
+	plan_list.custom_minimum_size.y = 125
+	plan_list.auto_width = false
 	plan_list.item_selected.connect(_plan_selected)
 	right.add_child(plan_list)
-	var edit := HBoxContainer.new()
+	var edit := HFlowContainer.new()
 	right.add_child(edit)
+	Operations.add_action(_plan_window.footer, controls, "add", "계획에 추가", _add_station)
+	_plan_window.footer.move_child(controls.add, 0)
+	controls.add.theme_type_variation = &"PrimaryAction"
 	_button(edit, "up", "위로", "reorder", {"direction": -1})
 	_button(edit, "down", "아래로", "reorder", {"direction": 1})
 	_button(edit, "remove", "제거", "remove")
@@ -160,30 +179,42 @@ func _ready() -> void:
 	_button(edit, "predict", "예측 계산", "predict")
 	_label(right, "validation", "계획 확인 중")
 	_label(right, "connections", "")
-	_label(root, "prediction", "예측: 미계산")
-	_label(root, "previous", "")
-	_label(root, "funds", "현재 자금 확인 중")
-	_label(root, "activity", "당일 운영비 확인 중")
-	_label(root, "report", "확정 보고 없음")
-	_label(root, "feedback", "후보역을 선택해 노선을 편집하세요.")
-	_label(root, "operations_summary", "")
+	_label(right, "prediction", "예측: 미계산")
+	_previous_disclosure = Button.new()
+	_previous_disclosure.text = "이전 예측"
+	_previous_disclosure.toggle_mode = true
+	_previous_disclosure.hide()
+	right.add_child(_previous_disclosure)
+	_label(right, "previous", "")
+	_previous_disclosure.toggled.connect(func(open: bool) -> void: _labels.previous.visible = open)
+	_label(right, "funds", "현재 자금 확인 중")
+	_label(right, "activity", "당일 운영비 확인 중")
+	_label(right, "report", "확정 보고 없음")
+	_label(right, "feedback", "후보역을 선택해 노선을 편집하세요.")
+	_label(right, "operations_summary", "")
+	_labels.validation.theme_type_variation = &"StatusText"
+	_plan_window.geometry_changed.connect(
+		func() -> void: _candidates.columns = 1 if _plan_window.size.x < 390 else 2
+	)
 	operations_view.bind_session(session)
 	finance_view.bind_session(session)
 	_labels.title.focus_mode = Control.FOCUS_ALL
-	_label(root, "scope", "노선 계획 · 공공입찰/회사 제안 · 공사·운영 · 재무·보고")
-	var after_panel := false
-	for section: Node in root.get_children():
-		if (
-			after_panel
-			and section not in [construction_view, operations_view, finance_view, proposal_view]
-		):
-			_planning_sections.append(section)
-		if section == tender_view:
-			after_panel = true
 	session.enable_tender_ui()
 	session.enable_construction_ui()
 	_last_usec = Time.get_ticks_usec()
-	present(_session_observation())
+	_show_reading("plan")
+	# 첫 레이아웃 이후의 실제 작업 영역에서 기본 창을 배치한다.
+	_workspace.resized.connect(_fit_map_input)
+
+
+func _make_window(name_value: String, on_close: Callable) -> WorkPanel:
+	var window: WorkPanel = WorkPanelScene.instantiate()
+	window.name = name_value
+	_workspace.add_child(window)
+	window.hide()
+	window.close_requested.connect(on_close)
+	window.geometry_changed.connect(_fit_map_input)
+	return window
 
 
 func _session_observation() -> Dictionary:
@@ -214,23 +245,39 @@ func _label(parent: Node, id: String, text: String) -> void:
 	Operations.add_text(parent, _labels, id, text)
 
 
-func _select_station(id: String) -> void:
+func _station_reading_context() -> bool:
+	return (
+		_binding_valid()
+		and _plan_window.visible
+		and _active_window == _plan_window
+		and _observation.regions.map
+		and _observation.regions.plan
+	)
+
+
+func _read_station(id: String, on_map: bool) -> void:
 	if not _binding_valid() or not _observation.regions.map or not _observation.regions.plan:
 		return
-	if not candidate_buttons.has(id):
+	if not _plan_window.visible or not candidate_buttons.has(id):
 		return
-	_selected_id = id
-	if id in shown.plan.station_ids:
-		_focus_station(id)
+	if on_map and not map_view.marker_accessible(id):
 		return
-	_act("select", {"station_id": id})
+	if not on_map and not _station_reading_context():
+		return
+	station_reader.read_station(id)
+	_focus_station(id)
+
+
+func _add_station() -> void:
+	if _station_reading_context() and candidate_buttons.has(_selected_id):
+		_act("select", {"station_id": _selected_id})
 
 
 func _plan_selected(index: int) -> void:
 	if not _binding_valid() or not _observation.regions.map or not _observation.regions.plan:
 		return
 	if index >= 0 and index < shown.plan.station_ids.size():
-		_focus_station(shown.plan.station_ids[index])
+		_read_station(shown.plan.station_ids[index], false)
 
 
 func _focus_station(id: String) -> void:
@@ -248,6 +295,8 @@ func _act(action: String, payload: Dictionary = {}) -> void:
 	if not _binding_valid() or not Contract.action_allowed(shown, _observation.regions, action):
 		return
 	if action == "speed" and payload.get("value") not in shown.allowed_actions.speed:
+		return
+	if action in ["select", "remove", "reorder", "undo", "predict"] and not _plan_window.visible:
 		return
 	_focus_feedback = ""
 	_sequence += 1
@@ -297,7 +346,9 @@ func present(state: Variant) -> bool:
 		_labels.selection.text = "선택 정보 확인 중"
 		_labels.connections.text = ""
 		_disable_plan()
-	_render_finance(shown)
+	var finance_text := Finance.summary_text(shown, region)
+	for key: String in finance_text:
+		_labels[key].text = finance_text[key]
 	if region.prediction:
 		var text := Operations.prediction_messages(shown.prediction, region.previous)
 		_labels.prediction.text = text.current
@@ -310,7 +361,12 @@ func present(state: Variant) -> bool:
 		_labels.previous.text = (
 			"이전 입력판 %d (비교용): %s" % [previous.input_revision, Operations.prediction_value(previous)]
 		)
+	_previous_disclosure.visible = region.previous
+	_labels.previous.visible = region.previous and _previous_disclosure.button_pressed
+	if not region.previous:
+		_previous_disclosure.set_pressed_no_signal(false)
 	_render_result(region.command)
+	_fit_map_input()
 	if owned_focus and not Contract.focus_valid(owner):
 		var fallback := _fallback(_reading_context().screen)
 		if fallback != null:
@@ -329,7 +385,7 @@ func _render_plan(state: Dictionary) -> void:
 		map_view.sync_candidate_buttons(_candidates, candidate_buttons, state.stations)
 		if not _selected_id.is_empty() and not candidate_buttons.has(_selected_id):
 			_selected_id = ""
-		var map_state := state.duplicate(true)
+		var map_state := state.duplicate()
 		map_state.plan = route
 		map_view.present(map_state, _selected_id, names)
 	else:
@@ -347,6 +403,11 @@ func _render_plan(state: Dictionary) -> void:
 		if id == _selected_id and not plan_list.is_selected(index):
 			plan_list.select(index)
 	var selected: int = route.station_ids.find(_selected_id)
+	if selected < 0 and not plan_list.get_selected_items().is_empty():
+		plan_list.deselect_all()
+	controls.add.disabled = (
+		not route.allowed_actions.edit or not candidate_buttons.has(_selected_id) or selected >= 0
+	)
 	controls.up.disabled = not route.allowed_actions.edit or selected <= 0
 	controls.down.disabled = (
 		not route.allowed_actions.edit or selected < 0 or selected >= route.station_ids.size() - 1
@@ -354,123 +415,12 @@ func _render_plan(state: Dictionary) -> void:
 	controls.remove.disabled = not route.allowed_actions.edit or selected < 0
 	controls.undo.disabled = not route.allowed_actions.undo
 	controls.predict.disabled = not Contract.action_allowed(state, _observation.regions, "predict")
-	for id: String in candidate_buttons:
-		candidate_buttons[id].disabled = (
-			not _observation.regions.map
-			or (not route.allowed_actions.edit and id not in route.station_ids)
-		)
-		candidate_buttons[id].button_pressed = id == _selected_id
-		var number: int = route.station_ids.find(id)
-		candidate_buttons[id].text = "%d.%s" % [number + 1, id] if number >= 0 else id
-		candidate_buttons[id].tooltip_text = Contract.station_title(id, names)
-	var reasons: Array[String] = []
-	for code: String in route.validation.reason_codes:
-		reasons.append(Operations.reason_text(code))
-	_labels.validation.text = (
-		"%d역 · 계획판 %d · %s\n%s"
-		% [
-			route.station_ids.size(),
-			route.plan_revision,
-			"유효" if route.validation.valid else "계획 조건 미충족",
-			" / ".join(reasons)
-		]
+	MapView.present_candidate_names(
+		candidate_buttons, names, _observation.regions.map, _selected_id
 	)
-	_labels.selection.text = "선택: " + (_selected_id if not _selected_id.is_empty() else "없음")
-	if not _observation.regions.map:
-		_labels.selection.text = "선택 정보 확인 중 · 지도·후보 자료 없음"
-	var stations: Array = state.stations if _observation.regions.map else []
-	for station: Dictionary in stations:
-		if station.id == _selected_id:
-			var path: Array[String] = [station.id]
-			var cursor: String = station.neighborhood_id
-			while not cursor.is_empty():
-				path.push_front(cursor)
-				cursor = state.administration[cursor].parent_id
-			_labels.selection.text += " / " + " > ".join(path)
-	if route.locked:
-		_labels.validation.text += " · 편집 잠금"
-	_labels.connections.text = "지도·후보 자료를 확인 중입니다"
-	if _observation.regions.map:
-		var connected := state.duplicate(true)
-		connected.plan = route
-		_render_connections(connected)
-
-
-func _render_connections(state: Dictionary) -> void:
-	# 기존 지도와 같은 DATA 간선으로 오류 위치만 설명한다. 유효성은 원본 Plan 판정이다.
-	var stops: Array = state.plan.station_ids
-	var gaps: Array[String] = []
-	for index: int in range(1, stops.size()):
-		var a: String = stops[index - 1]
-		var b: String = stops[index]
-		if [a, b] not in state.edges and [b, a] not in state.edges:
-			gaps.append("%d. %s → %d. %s: 연결 간선 없음" % [index, a, index + 1, b])
-	_labels.connections.text = ""
-	if not gaps.is_empty():
-		_labels.connections.text = "연결 오류 · " + " / ".join(gaps)
-		_labels.connections.text += (
-			"\n수정: 역을 선택해 위로/아래로 순서 조정 또는 제거 후 연결된 역 추가"
-			if state.plan.allowed_actions.edit
-			else "\n현재 편집 잠금 · 역 정보 선택 가능"
-		)
-
-
-func _render_finance(state: Dictionary) -> void:
-	var region: Dictionary = _observation.regions
-	_labels.funds.text = "현재 자금의 기준 시각을 확인 중입니다 · 자료 없음"
-	if region.funds:
-		var funds: Dictionary = state.current.funds
-		_labels.funds.text = (
-			"현재 자금 · 게임분 %d · 게임 통화 단위\nC 총현금 %d / R 제한 %d / F 자유 %d / K 예약 %d / A 신규약정 가용 %d / B 미지급 %d"
-			% [
-				state.current.simulation_minute,
-				funds.cash,
-				funds.restricted,
-				funds.free_cash,
-				funds.reserved,
-				funds.available_cash,
-				funds.unpaid
-			]
-		)
-	_labels.report.text = "보고의 조회 대상을 확인 중입니다 · 자료 없음"
-	if region.report:
-		var report: Dictionary = state.report
-		if report.available:
-			var value: Dictionary = report.value
-			_labels.report.text = (
-				"확정 과거 보고 · 마감일 %d · %s\n운영비 %d / 지급 %d / 운임 %d / 마감 현금 %d"
-				% [
-					report.day_id,
-					report.display_key,
-					value.operating_cost,
-					value.payment,
-					value.fare,
-					value.closing_funds.cash
-				]
-			)
-		elif report.status == "FAILED":
-			_labels.report.text = (
-				"과거 보고 조회 실패 · " + Operations.reason_text(str(report.get("reason", "")))
-			)
-		else:
-			_labels.report.text = "확정 보고 자료 없음"
-			if state.clock.day_id == 1 and report.day_id == 0:
-				_labels.report.text += " (첫 마감 전)"
-	_render_activity(state)
-
-
-func _render_activity(state: Dictionary) -> void:
-	var daily := Contract.dictionary(state.get("daily_activity"))
-	if not Contract.integers(daily, Contract.DAILY):
-		_labels.activity.text = "당일 운영비 확인 실패: 자료 없음/오류"
-		return
-	if not _observation.regions.daily:
-		_labels.activity.text = "당일 운영비 확인 중: 관측 시점 불일치"
-		return
-	_labels.activity.text = (
-		"당일 운영비(미마감) · 게임일 %d / 게임분 %d · 게임 통화 정수 단위\n발생 누계 %d / 현금 지급 누계 %d"
-		% [daily.day_id, daily.simulation_minute, daily.operating_cost, daily.cash_payment]
-	)
+	var text := MapView.plan_text(state, route, _selected_id, _observation.regions.map)
+	for key: String in text:
+		_labels[key].text = text[key]
 
 
 func reset_observation() -> void:
@@ -574,15 +524,15 @@ func _construction_requested(id: String, action: String, confirmed: Dictionary) 
 
 
 func _refresh_construction() -> void:
-	var panel := construction_view
-	if not _binding_valid() or not panel.visible or not _observation.regions.construction_ui:
+	if (
+		not _binding_valid()
+		or not construction_view.visible
+		or not _observation.regions.construction_ui
+	):
 		return
-	_scroll.follow_focus = true
 	session.refresh_construction()
 	present(_session_observation())
-	var region: Control = construction_view.focus_region()
-	if region != null:
-		_ensure_focus_region(region)
+	_focus_resized()
 
 
 func _focus_resized() -> void:
@@ -599,86 +549,46 @@ func _ensure_focus_region(region: Control) -> void:
 	# 레이아웃 반영 후에도 같은 대상에 포커스가 있을 때만 스크롤한다.
 	if not _binding_valid():
 		return
+	var scroll := _reading_scroll(_screen)
 	var generation := _navigation_generation
-	var reading_generation := _scroll.reading_generation
+	var reading_generation := scroll.reading_generation
 	await get_tree().process_frame
-	var reading_changed := reading_generation != _scroll.reading_generation
+	var reading_changed := reading_generation != scroll.reading_generation
 	if not _binding_valid() or generation != _navigation_generation or reading_changed:
 		return
-	if not is_instance_valid(region) or not region.is_visible_in_tree():
+	if (
+		not is_instance_valid(region)
+		or not region.is_visible_in_tree()
+		or scroll != _reading_scroll(_screen)
+		or not scroll.is_ancestor_of(region)
+	):
 		return
-	for panel: Control in [construction_view, proposal_view]:
-		if panel.is_ancestor_of(region) and not _scroll.follow_focus:
-			return
+	if not scroll.follow_focus and _screen in ["construction", "proposal", "plan", "finance"]:
+		return
 	var owner := get_viewport().gui_get_focus_owner()
 	if owner != null and (owner == region or region.is_ancestor_of(owner)):
-		_scroll.ensure_control_visible(region)
+		scroll.ensure_control_visible(region)
 		await get_tree().process_frame
 		if not _binding_valid() or generation != _navigation_generation:
 			return
 		if not is_instance_valid(region) or get_viewport().gui_get_focus_owner() != owner:
 			return
 		_focus_sequence += 1
-		var record := {
-			"sequence": _focus_sequence,
-			"fixture_label": session.fixture_label,
-			"minute": session.pipeline.clock.minute,
-			"view_revision": session.revision,
-			"owner_path": str(owner.get_path()),
-			"owner_rect": str(owner.get_global_rect()),
-			"region_path": str(region.get_path()),
-			"region_rect": str(region.get_global_rect()),
-			"scroll_rect": str(_scroll.get_global_rect()),
-			"scroll": _scroll.scroll_vertical,
-			"window_raw": [get_window().size.x, get_window().size.y],
-			"viewport_rect": str(get_viewport().get_visible_rect())
-		}
-		print("DEV021_OBS01_PRODUCT_FOCUS ", JSON.stringify(record))
+		scroll.log_focus(_focus_sequence, session, owner, region)
 
 
-## W05 읽기 키만 소비한다. 보조 검수 호스트도 이 제어를 그대로 재사용한다.
+## 보조 검수 호스트의 기존 진입점.
 static func read_construction_key(
 	scroll: ScrollContainer, panel: Control, event: InputEvent
 ) -> bool:
-	if event is InputEventMouseButton and panel.is_visible_in_tree():
-		scroll.follow_focus = true
-		return false
-	if not event is InputEventKey or not event.pressed or not panel.is_visible_in_tree():
-		return false
-	if event.keycode == KEY_TAB:
-		scroll.follow_focus = true
-		return false
-	if event.alt_pressed or event.meta_pressed or event.shift_pressed:
-		return false
-	if event.keycode not in [KEY_PAGEUP, KEY_PAGEDOWN, KEY_HOME, KEY_END]:
-		return false
-	if event.ctrl_pressed and event.keycode not in [KEY_HOME, KEY_END]:
-		return false
-	var owner := panel.get_viewport().gui_get_focus_owner()
-	if owner == null or not panel.is_ancestor_of(owner):
-		return false
-	if owner is OptionButton or owner is LineEdit or owner is TextEdit:
-		return false
-	# 읽기 중 화면 밖의 기존 포커스로 자동 복귀하지 않게 한다.
-	scroll.follow_focus = false
-	var bar := scroll.get_v_scroll_bar()
-	var limit := maxi(0, int(bar.max_value - bar.page))
-	var step := maxi(1, int(scroll.size.y * 0.8))
-	match event.keycode:
-		KEY_HOME:
-			scroll.scroll_vertical = 0
-		KEY_END:
-			scroll.scroll_vertical = limit
-		KEY_PAGEUP:
-			scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - step)
-		KEY_PAGEDOWN:
-			scroll.scroll_vertical = mini(limit, scroll.scroll_vertical + step)
-	return true
+	return ReadingScroll.read_key(scroll, panel, event)
 
 
 func _input(event: InputEvent) -> void:
 	if not _binding_valid() or ReadingScroll.is_wheel(event):
 		return
+	if event is InputEventMouseButton and event.pressed:
+		_activate_at(event.position)
 	var proposal := proposal_view
 	if proposal.visible and event is InputEventKey and event.pressed and event.keycode == KEY_TAB:
 		var buttons: Array = proposal.controls.values() + proposal.station_buttons.values()
@@ -688,35 +598,109 @@ func _input(event: InputEvent) -> void:
 		var list: ItemList = proposal.plan_list
 		list.focus_mode = Control.FOCUS_ALL if list.item_count > 0 else Control.FOCUS_NONE
 	# 읽기 키는 ScrollContainer보다 먼저 처리하고 Tab/마우스는 포커스 추적만 복구한다.
-	for panel: Control in [construction_view, operations_view, finance_view, proposal_view]:
-		var before := _scroll.scroll_vertical
-		if read_construction_key(_scroll, panel, event):
-			if _scroll.scroll_vertical != before:
-				_scroll.reading_generation += 1
-			get_viewport().set_input_as_handled()
+	var panel: Control = _active_window
+	if panel == null:
+		match _screen:
+			"construction":
+				panel = construction_view
+			"operations":
+				panel = operations_view
+			"proposal":
+				panel = proposal_view
+	if panel == null:
+		return
+	var scroll := _reading_scroll(_screen)
+	var before := scroll.scroll_vertical
+	if read_construction_key(scroll, panel, event):
+		if scroll.scroll_vertical != before:
+			scroll.mark_reading_move()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _binding_valid() or _active_window == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if (
+			_active_window.settings.get_popup().visible
+			or station_reader.picker.get_popup().visible
+			or finance_view.controls.day.get_popup().visible
+		):
 			return
+		get_viewport().set_input_as_handled()
+		_active_window.close_requested.emit()
+
+
+func _activate_at(point: Vector2) -> void:
+	var hit := WorkPanel.window_at(_workspace, point) as WorkPanel
+	if hit != null and hit != _active_window:
+		_activate_window(hit)
+
+
+func _activate_window(window: WorkPanel) -> void:
+	_active_window = window
+	for item: WorkPanel in [_plan_window, _finance_window]:
+		item.set_tab_active(item == window)
+	if window != null and window.get_index() != _workspace.get_child_count() - 1:
+		_workspace.move_child(window, -1)
+	if window != _plan_window:
+		station_reader.cancel_open_picker()
+	if window != _finance_window:
+		finance_view.cancel_day_menu()
+	_fit_map_input()
+
+
+func _fit_map_input() -> void:
+	if _plan_window == null or _finance_window == null:
+		return
+	map_view.set_reading_coverage(_active_window == _plan_window, [_plan_window, _finance_window])
+
+
+func _toggle_plan() -> void:
+	if not _binding_valid() or _screen not in ["plan", "finance"]:
+		return
+	_plan_open = not _plan_open
+	_navigation_generation += 1
+	if _plan_open:
+		_plan_window.open_window("노선 계획 · S01", 454, true)
+		_activate_window(_plan_window)
+		_plan_window.close_button.grab_focus()
+	else:
+		_plan_window.hide()
+		var next := _finance_window if _finance_window.visible else null
+		_activate_window(next)
+		controls.open_plan.grab_focus()
+	_update_workbar()
+
+
+func _toggle_finance() -> void:
+	if _screen == "finance":
+		_return_reading()
+	else:
+		_open_reading("finance")
+
+
+func _update_workbar() -> void:
+	controls.open_plan.text = "노선 계획 · 열림" if _plan_window.visible else "노선 계획"
+	controls.open_finance.text = "재무·보고 · 열림" if _finance_window.visible else "재무·보고"
+
+
+func _reading_scroll(screen: String) -> ReadingScroll:
+	if screen == "finance" and _active_window != _plan_window:
+		return _finance_window.scroll
+	if screen == "plan" or (screen == "finance" and _active_window == _plan_window):
+		return _plan_window.scroll
+	return _scroll
 
 
 func _reading_context() -> Dictionary:
-	var screen := _suspended_child.trim_suffix("_ui") if not _suspended_child.is_empty() else "plan"
-	if screen == "tender":
-		screen = "tenders"
-	var panels := {
-		"tenders": tender_view,
-		"construction": construction_view,
-		"operations": operations_view,
-		"finance": finance_view,
-		"proposal": proposal_view
-	}
-	for name: String in panels:
-		if panels[name].visible:
-			screen = name
 	return {
 		"scope": _scope,
-		"screen": screen,
+		"screen": _screen,
 		"focus": get_viewport().gui_get_focus_owner(),
-		"scroll": _scroll.scroll_vertical,
-		"proposal": proposal_view.reading_context()
+		"scroll": _reading_scroll(_screen).scroll_vertical,
+		"proposal": proposal_view.reading_context(),
+		"report": finance_view.reading_context() if _screen == "finance" else {}
 	}
 
 
@@ -724,26 +708,44 @@ func _show_reading(screen: String) -> void:
 	if not _binding_valid():
 		return
 	_navigation_generation += 1
+	_screen = screen
 	_suspended_child = ""
-	for section: Control in _planning_sections:
-		section.visible = screen == "plan"
+	var common := screen in ["plan", "finance"]
+	_legacy_backdrop.visible = not common
+	_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE if common else Control.MOUSE_FILTER_STOP
+	if common:
+		_scroll.scroll_vertical = 0
+	_plan_window.visible = common and _plan_open
+	_finance_window.visible = screen == "finance"
+	if _plan_window.visible:
+		_plan_window.open_window("노선 계획 · S01", 454, true)
+	if _finance_window.visible:
+		_finance_window.open_window("재무·보고 · P07", 548, false)
+	var active: WorkPanel = null
+	if _finance_window.visible:
+		active = _finance_window
+	elif _plan_window.visible:
+		active = _plan_window
+	_activate_window(active)
 	tender_view.visible = screen == "tenders"
 	construction_view.visible = screen == "construction"
 	operations_view.visible = screen == "operations"
 	finance_view.visible = screen == "finance"
 	proposal_view.visible = screen == "proposal"
+	controls.open_plan.visible = common
 	controls.open_proposals.visible = (
 		screen == "plan" or (screen == "tenders" and _proposal_candidates)
 	)
 	controls.open_tenders.visible = screen == "plan"
-	_scroll.follow_focus = true
+	_reading_scroll(screen).follow_focus = true
+	_update_workbar()
 	present(_session_observation())
 
 
 func _open_reading(screen: String) -> void:
 	if not _binding_valid() or not _observation.regions.get(screen + "_ui", false):
 		return
-	if _reading_context().screen == screen:
+	if _screen == screen:
 		return
 	_screen_history.append(_reading_context())
 	_show_reading(screen)
@@ -762,7 +764,8 @@ func _return_reading() -> void:
 	if not _binding_valid():
 		return
 	if _screen_history.is_empty():
-		_show_reading("plan")
+		if _screen != "plan":
+			_show_reading("plan")
 		return
 	_restore_reading(_screen_history.pop_back())
 
@@ -773,25 +776,30 @@ func _restore_reading(context: Dictionary) -> void:
 	if context.screen == "proposal":
 		proposal_view.restore_context(context.get("proposal", {}))
 	_show_reading(context.screen)
-	var owner := get_viewport().gui_get_focus_owner()
+	var scroll := _reading_scroll(context.screen)
+	var same_report: bool = (
+		context.screen != "finance" or finance_view.restore_context(context.get("report", {}))
+	)
 	var generation := _navigation_generation
-	var reading_generation := _scroll.reading_generation
+	var owner := get_viewport().gui_get_focus_owner()
+	var reading_generation := scroll.reading_generation
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if not _binding_valid() or generation != _navigation_generation:
 		return
 	# 실제 읽기 이동 이후에는 오래된 저장 복원을 적용하지 않는다.
-	if reading_generation != _scroll.reading_generation:
+	if reading_generation != scroll.reading_generation:
 		return
-	if _reading_context().screen != context.screen or get_viewport().gui_get_focus_owner() != owner:
+	if _screen != context.screen or get_viewport().gui_get_focus_owner() != owner:
 		return
 	var target: Variant = context.focus
-	if not Contract.focus_valid(target):
+	if not same_report or not Contract.focus_valid(target):
 		target = _fallback(context.screen)
 	if target != null and is_ancestor_of(target):
 		target.grab_focus()
-	_scroll.follow_focus = false
-	_scroll.scroll_vertical = context.scroll
+	if same_report:
+		scroll.follow_focus = false
+		scroll.scroll_vertical = context.scroll
 
 
 func _select_report(day: int) -> void:
@@ -814,7 +822,7 @@ func _refresh_finance() -> void:
 
 
 func _query_business(confirmed: Dictionary) -> void:
-	if not _binding_valid() or not finance_view.visible:
+	if not _binding_valid() or not finance_view.visible or _active_window != _finance_window:
 		return
 	if not finance_view.confirmation_current(confirmed):
 		finance_view.labels.feedback.text = "표시한 보고와 현재 허용 행동을 다시 확인해 주세요"
@@ -887,7 +895,7 @@ func _binding_valid() -> bool:
 
 func _render_clock(valid: bool) -> void:
 	var fixture: Variant = shown.get("fixture_label", "")
-	_labels.title.text = "MetroManager · S01 노선 계획"
+	_labels.title.text = "MetroManager"
 	if fixture is String and not fixture.is_empty():
 		_labels.title.text += " · 검증 전용: " + fixture
 	_labels.clock.text = "게임 시간 확인 중 · 자료 없음"
@@ -943,7 +951,7 @@ func _render_children(region: Dictionary) -> void:
 
 
 func _disable_plan() -> void:
-	for id: String in ["up", "down", "remove", "undo", "predict"]:
+	for id: String in ["add", "up", "down", "remove", "undo", "predict"]:
 		controls[id].disabled = true
 	for button: Button in candidate_buttons.values():
 		button.disabled = true
@@ -974,8 +982,9 @@ func _fallback(screen: String) -> Control:
 		"operations":
 			options = [operations_view.controls.back, operations_view.labels.title]
 		"finance":
-			var panel: Control = finance_view
-			options = [panel.controls.day, panel.controls.refresh, panel.labels.title]
+			options = [
+				finance_view.controls.day, finance_view.controls.refresh, finance_view.labels.title
+			]
 		"proposal":
 			var panel: Control = proposal_view
 			options = [panel.controls["P-A"], panel.controls.back, panel.labels.title]
@@ -987,4 +996,5 @@ func _fallback(screen: String) -> Control:
 			options = [plan_list] if _observation.regions.plan and plan_list.item_count > 0 else []
 			options.append_array(candidate_buttons.values())
 			options.append(_labels.title)
+			options.append(controls.open_plan)
 	return Contract.focus_fallback(self, options)

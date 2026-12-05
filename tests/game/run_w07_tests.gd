@@ -369,8 +369,14 @@ func _test_views() -> void:
 		)
 		if case_id == "QA-M01":
 			var old: Dictionary = view.shown.duplicate(true)
+			var before: Dictionary = view.session.snapshot()
 			view.map_view.markers.S01.pressed.emit()
+			_expect("DR04/map_read_no_command", view.session.snapshot(), before)
+			view.candidate_buttons.S01.pressed.emit()
+			view.controls.add.pressed.emit()
 			view.candidate_buttons.S02.pressed.emit()
+			_expect("DR04/candidate_read_before_add", view.shown.plan.station_ids, ["S01"])
+			view.controls.add.pressed.emit()
 			_expect("map_then_list_once", view.shown.plan.station_ids, ["S01", "S02"])
 			_expect("map_list_same_order", view.plan_list.get_item_text(1), "2. 솔마루역 · S02")
 			_expect("stale_view_rejected", view.present(old), false)
@@ -400,6 +406,9 @@ func _test_views() -> void:
 				view.map_view.markers.S12.position
 			)
 			view.candidate_buttons.S12.pressed.emit()
+			_expect("DR04/overlap_list_selects_stable_id", view._selected_id, "S12")
+			_expect("DR04/overlap_list_read_no_plan_change", view.shown.plan.station_ids, [])
+			view.controls.add.pressed.emit()
 			_expect("list_bypasses_overlap", view.shown.plan.station_ids, ["S12"])
 		if case_id == "QA-P01":
 			_expect(
@@ -459,7 +468,14 @@ func _test_station_names() -> void:
 	_expect("F03/initial_full_detail", reader.detail.text.contains("온빛역 · S01"), true)
 	_expect("F03/locked_plan", state.plan.locked, true)
 	_expect("F03/locked_picker_enabled", reader.picker.disabled, false)
-	_expect("F03/locked_edit_stays_disabled", view.candidate_buttons.S05.disabled, true)
+	_expect("DR04/locked_candidate_is_readable", view.candidate_buttons.S05.disabled, false)
+	_expect("F03/locked_edit_stays_disabled", view.controls.add.disabled, true)
+	_expect(
+		"DR04/locked_predict_guard",
+		view.controls.predict.disabled,
+		not state.allowed_actions.predict
+	)
+	_expect("DR04/asset_not_provided", view._labels.asset.text.contains("자산 평가 자료 미공급"), true)
 	_expect("F03/picker_order", reader.picker.get_item_metadata(11), "S12")
 	reader.picker.get_popup().about_to_popup.emit()
 	reader.picker.item_selected.emit(4)
@@ -467,7 +483,7 @@ func _test_station_names() -> void:
 	reader.picker.get_popup().about_to_popup.emit()
 	reader.picker.item_selected.emit(11)
 	_expect("F03/read_full_name", reader.detail.text.contains("푸른뜰어울림역 · S12"), true)
-	_expect("F03/read_does_not_edit_selection", view._selected_id, "")
+	_expect("DR04/reader_tracks_read_selection", view._selected_id, "S12")
 	_expect("F03/map_supplement", view.map_view.markers.S12.tooltip_text.contains("푸른뜰어울림역"), true)
 	_expect("F03/locked_read_no_model_changes", view.session.snapshot(), state)
 	view.queue_free()
@@ -482,7 +498,8 @@ func _test_review_fixes() -> void:
 		view.set_process(false)
 		await process_frame
 		if case_id == "QA-M01":
-			view.map_view.markers.S01.pressed.emit()
+			view.candidate_buttons.S01.pressed.emit()
+			view.controls.add.pressed.emit()
 		var before: Dictionary = view.session.snapshot()
 		for source: Button in [view.map_view.markers.S01, view.candidate_buttons.S01]:
 			_expect("included_focus_enabled_" + case_id, source.disabled, false)
@@ -505,7 +522,10 @@ func _test_review_fixes() -> void:
 		var connections: Label = view.find_child("connections", true, false)
 		if case_id == "QA-M03":
 			_expect("locked_focus_keeps_remove_disabled", view.controls.remove.disabled, true)
-			_expect("locked_new_station_disabled", view.candidate_buttons.S05.disabled, true)
+			view.candidate_buttons.S05.pressed.emit()
+			_expect("DR04/locked_candidate_read", view._selected_id, "S05")
+			_expect("DR04/locked_new_station_disabled", view.controls.add.disabled, true)
+			_expect("DR04/locked_candidate_no_effect", view.session.snapshot(), before)
 		elif case_id == "QA-M02-DISCONNECTED":
 			_expect(
 				"map07_still_invalid", view.shown.plan.validation.reason_codes, ["DISCONNECTED"]
