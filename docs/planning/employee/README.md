@@ -123,3 +123,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-049 운행·관제 배치 대조 및 업무 인계
 
 [명세 v1.0](C01_EMP_SHIFT_AND_HANDOVER.md) · [결정·검증 색인](C01_EMP_SHIFT_DECISION_INDEX.md) · [티켓](../tasks/PLN-049_C01_EMPLOYEE_SHIFT_HANDOVER.md) · [검토 결과](../tasks/PLN-049_RESULT.md). OWNER가 D~F 6건을 승인했다. 기대 사례 16건에는 통합 3건과 구내식당 후보 비교 1건이 포함된다.
+
+## C01 · PLN-050 구내식당 조건부 도입·교대별 운영 및 최초 설치
+
+[명세 v1.0](C01_EMP_CAFETERIA.md) · [결정·검증 색인](C01_EMP_CAFETERIA_DECISION_INDEX.md) · [티켓](../tasks/PLN-050_C01_EMPLOYEE_CAFETERIA.md) · [검토 결과](../tasks/PLN-050_RESULT.md). OWNER가 G~I 결정 6건을 승인했다. 기대 사례 19건에는 통합 3건이 포함된다. PLN-048·049의 구내식당 후보 비교 이후 C01에서 조건부 운영을 채택한 결정이다.
