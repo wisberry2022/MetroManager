@@ -89,3 +89,16 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 | [EMP-07-D · 가족 지원·휴양·안식월·해외 교류](EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) | 5 | 7 | A · B · B · B · A |
 | [EMP-07-E · 공동 부담·외주 배치·복지 예산](EMP-07-E_ELIGIBILITY_AND_BUDGET.md) | 3 | 6 | B · A · B |
 | [EMP-07-F · 통합 정합성 검토](EMP-07-F_INTEGRATION_REVIEW.md) | 0 | 8 | 통합 검토 |
+
+## EMP-08 · PLN-046 노사관계
+
+[통합 명세](EMP-08_LABOR_RELATIONS.md) · [정책·검증 색인](EMP-08_DECISION_INDEX.md) · [작업 티켓](../tasks/PLN-046_EMPLOYEE_LABOR_RELATIONS.md) · [정적 검토 결과](../tasks/PLN-046_RESULT.md). 정책 19건, 기대 사례 46건. EMP-00~08 누적 승인 정책 299건, 기대 사례 650건. 미결 2건은 통합 명세와 미결 목록에 기록했다.
+
+| 세부 명세 | 정책 | 기대 사례 | OWNER 선택 순서 |
+| --- | --- | --- | --- |
+| [EMP-08-A · 설치 초기값과 설치 요청](EMP-08-A_UNION_PETITION.md) | 3 | 7 | A · A · B |
+| [EMP-08-B · 투표·해산과 유지비](EMP-08-B_VOTING_AND_DISSOLUTION.md) | 4 | 7 | B · B · A · A |
+| [EMP-08-C · 정기 교섭과 약정 이행](EMP-08-C_COLLECTIVE_BARGAINING.md) | 4 | 8 | B · A · B · B |
+| [EMP-08-D · 시위·파업 참여와 운행 영향](EMP-08-D_COLLECTIVE_ACTION.md) | 4 | 8 | B · B · A · B |
+| [EMP-08-E · 분쟁 해결·중재와 장기 영향](EMP-08-E_RESOLUTION_AND_IMPACT.md) | 4 | 8 | B · B · A · B |
+| [EMP-08-F · 통합 정합성 검토](EMP-08-F_INTEGRATION_REVIEW.md) | 0 | 8 | 통합 검토 |
