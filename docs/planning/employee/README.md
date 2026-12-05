@@ -115,3 +115,7 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 | [EMP-09-D · 노사 사건의 만족도·회사 평가 연계](EMP-09-D_LABOR_IMPACT.md) | 3 | 8 | B · B · A |
 | [EMP-09-E · 장기 밸런스 검증과 관리 알림](EMP-09-E_LONG_TERM_BALANCE.md) | 4 | 8 | B · B · A · B |
 | [EMP-09-F · 통합 정합성 검토](EMP-09-F_INTEGRATION_REVIEW.md) | 0 | 12 | 통합 검토 |
+
+## C01 · PLN-048 임금 지급·미지급 대조와 직원 이의 처리
+
+[첫 시나리오 명세 v1.0](C01_EMP_PAY_AND_OBJECTIONS.md) · [결정·기대 검증 색인](C01_EMP_DECISION_INDEX.md) · [티켓](../tasks/PLN-048_C01_EMPLOYEE_PAY_REVIEW.md) · [검토 결과](../tasks/PLN-048_RESULT.md). OWNER가 A~C 7건을 승인했다. EMP-00~09 범용 정책과 별도로 집계한다.
