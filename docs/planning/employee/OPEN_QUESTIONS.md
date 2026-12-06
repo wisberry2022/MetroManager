@@ -120,3 +120,20 @@ D/F의 확률 검산과 지급 사례를 장기 이탈률 또는 전체 경제 �
 | 노사 사건의 점수 환산 | [D-Q01~03](EMP-09-D_LABOR_IMPACT.md)에서 인지 직원의 처우 상한, 적격 공개 결정의 사회적 책임 사례, 실제 여정 결과의 신뢰 사유 연결을 결정했다. 세 평가의 효력 시각과 표본은 각각 추적한다. |
 
 시나리오별 기능 묶음의 실제 채택과 인피니트 설정 항목은 개별 적용 결정에 남는다. 기존 세이브 전환·부분 복구 실험, 360게임일 플레이, 실제 이탈·제안·파업·결행 빈도, 소규모 회사의 평판 민감도, 대규모 처리 성능과 알림 사용성은 제품 검증 범위다. [통합 검토](EMP-09-F_INTEGRATION_REVIEW.md).
+
+## EMP-EXT 미결 10건
+
+[EMP-EXT 승인 42건](EMP-EXT_DECISION_INDEX.md)과 별개인 적용·설계 대기 목록이다. 전부 OPEN이며 예시 값·설정·일정을 대신 확정하지 않는다.
+
+| ID | 미결 | 관련 승인 | 후속 협의 주체 | 현행 처리 |
+|---|---|---|---|---|
+| EXT-OPEN-01 | 실제 C01 이후 시나리오 목록·우선순위 | [EMP-EXT-A-Q01](EMP-EXT-A.md#emp-ext-a-q01) · [EMP-EXT-E-Q01](EMP-EXT-E.md#emp-ext-e-q01) | 시나리오 기획·OWNER | 시작 유형 예시를 채택 목록으로 사용하지 않음 |
+| EXT-OPEN-02 | 묶음별 성장 지표·임계값·조건 조합 | [EMP-EXT-A-Q02](EMP-EXT-A.md#emp-ext-a-q02) · [EMP-EXT-C-Q03](EMP-EXT-C.md#emp-ext-c-q03) | 직원 기획·시나리오·OWNER | 예시 인원·수치로 자격을 해금하지 않음 |
+| EXT-OPEN-03 | 시나리오별 초기 조직·인원·배치·급여·계약 | [EMP-EXT-E-Q02](EMP-EXT-E.md#emp-ext-e-q02) · [EMP-EXT-E-Q03](EMP-EXT-E.md#emp-ext-e-q03) · [EMP-EXT-E-Q04](EMP-EXT-E.md#emp-ext-e-q04) · [EMP-EXT-E-Q08](EMP-EXT-E.md#emp-ext-e-q08) | 시나리오 기획·OWNER | 승인 실제 시작값·근거 필요 |
+| EXT-OPEN-04 | 회사 유형별 외부 인사 승인 기관·대상·절차 | [EMP-EXT-D-Q02](EMP-EXT-D.md#emp-ext-d-q02) | 거버넌스·직원 기획·OWNER | 후보를 외부 승인 의무로 확정하지 않음 |
+| EXT-OPEN-05 | 별도 법적 실체에 대한 국철 전환·승계 | [EMP-EXT-D-Q05](EMP-EXT-D.md#emp-ext-d-q05) | 지역·회사·직원 기획·OWNER | 동일 실체 규칙을 타 실체에 유추 적용하지 않음 |
+| EXT-OPEN-06 | 지역 전보의 동의 조건·시점·소요 시간·비용 | [EMP-EXT-D-Q06](EMP-EXT-D.md#emp-ext-d-q06) | 지역·직원 기획·OWNER | 일률 시간·요금·패널티 없음 |
+| EXT-OPEN-07 | 인피니트 국철 직접 시작 허용과 조건 | [EMP-EXT-F-Q04](EMP-EXT-F.md#emp-ext-f-q04) | 인피니트 기획·OWNER | 국철 프리셋을 새로 허용하지 않음 |
+| EXT-OPEN-08 | 직원 0명인 신규 회사의 노조 설치 선택 적격성 | [EMP-EXT-F-Q05](EMP-EXT-F.md#emp-ext-f-q05) | 노사·인피니트 기획·OWNER | 허용·금지 어느 쪽도 추정하지 않음 |
+| EXT-OPEN-09 | 실제 도입별 세부 기능·필수 선행·자료·귀속 전수 목록 | [EMP-EXT-B-Q02](EMP-EXT-B.md#emp-ext-b-q02) · [EMP-EXT-B-Q03](EMP-EXT-B.md#emp-ext-b-q03) · [EMP-EXT-E-Q08](EMP-EXT-E.md#emp-ext-e-q08) · [EMP-EXT-F-Q03](EMP-EXT-F.md#emp-ext-f-q03) | 직원 기획·해당 기능 소관·OWNER | 이번 게시의 명세 추적과 별개. 적용 프로필의 증거가 없으면 해당 묶음 보류 |
+| EXT-OPEN-10 | 묶음별 종결 가능 조건·미결 책임과 승인된 승계 방식 | [EMP-EXT-B-Q06](EMP-EXT-B.md#emp-ext-b-q06) · [EMP-EXT-F-Q06](EMP-EXT-F.md#emp-ext-f-q06) · [EMP-EXT-F-Q07](EMP-EXT-F.md#emp-ext-f-q07) · [EMP-EXT-F-Q08](EMP-EXT-F.md#emp-ext-f-q08) | 직원 기획·해당 사건 소관·OWNER | 안전한 종료·승계가 확인되지 않으면 해제 금지 |
