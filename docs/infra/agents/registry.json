@@ -653,15 +653,15 @@
       "agent_id": "AGT-PLN-0013",
       "department": "PLN",
       "generation": 6,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Employee and HR planning",
       "session_scope": "PLANNING-EMPLOYEE-HR",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0009",
       "activated_at": "2026-12-06T08:22:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-06T11:32:00+09:00",
       "role_observed_on": "2026-12-06",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-06",
       "owner_approval_ref": "docs/infra/tasks/INF-024_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-024_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-024_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
@@ -669,10 +669,13 @@
         "docs/infra/tasks/INF-024_EMPLOYEE_PLANNING_SUCCESSION.md#owner-transfer",
         "docs/infra/tasks/INF-024_EMPLOYEE_PLANNING_SUCCESSION.md#handoff-record",
         "docs/planning/tasks/PLN-058_RESULT.md",
-        "https://github.com/wisberry2022/MetroManager/pull/263"
+        "https://github.com/wisberry2022/MetroManager/pull/263",
+        "docs/infra/tasks/INF-026_EMPLOYEE_PLANNING_RETIREMENT.md#owner-retirement",
+        "docs/planning/tasks/PLN-060_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/pull/268"
       ],
-      "record_version": 1,
-      "notes": "INF-024 records the Owner-confirmed sixth-generation employee/HR planning successor to AGT-PLN-0009, effective 2026-12-06T08:22:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve EMP-00 through EMP-09 and C01 A-AA approved baselines; Owner approved closure of C01 employee planning and continuation of employee planning for multiple scenarios and Infinity in the successor. Product implementation and new detailed policy approvals remain separate. Predecessor handoff preparation was reported; the restricted original and successor source review are NOT_VERIFIED. Actual successor acknowledgement and work-start timestamps are NOT_RECORDED and are not backdated to effective activation. session_kind remains UNCONFIRMED. Completed PLN-058 Git authority does not transfer to new work. Existing MVP, company-state and Region/RIF scopes are preserved. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication."
+      "record_version": 2,
+      "notes": "INF-024 records the Owner-confirmed sixth-generation employee/HR planning successor to AGT-PLN-0009, effective 2026-12-06T08:22:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve EMP-00 through EMP-09 and C01 A-AA approved baselines; Owner approved closure of C01 employee planning and continuation of employee planning for multiple scenarios and Infinity in the successor. Product implementation and new detailed policy approvals remain separate. Predecessor handoff preparation was reported; the restricted original and successor source review are NOT_VERIFIED. Actual successor acknowledgement and work-start timestamps are NOT_RECORDED and are not backdated to effective activation. session_kind remains UNCONFIRMED. Completed PLN-058 Git authority does not transfer to new work. Existing MVP, company-state and Region/RIF scopes are preserved. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication. INF-026 records the Owner-directed retirement effective 2026-12-06T11:32:00+09:00. Preserve original activation, sixth-generation employee/HR lineage, author and approval history. PLN-060 / PR #268 published EMP-EXT v1.0 with 42 approved policies; 24 expected product cases remain NOT_RUN and EXT-OPEN-01 through 10 remain OPEN. No successor or reassignment was designated; existing MVP, company-state and Region/RIF roles do not automatically inherit employee/HR work. Retirement does not close unresolved design/product obligations or revoke previous policy approvals. Actual last activity/session termination/credential revocation are NOT_VERIFIED. Earlier INF-024 source-review and acknowledgement-time limitations remain historical and are not retrospectively certified."
     },
     {
       "agent_id": "AGT-PLN-0014",
