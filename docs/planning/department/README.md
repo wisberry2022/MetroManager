@@ -8,4 +8,7 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 - [누적 결정](DECISIONS.md) · [용어](GLOSSARY.md) · [의존성](DEPENDENCIES.md) · [후속 미결](OPEN_QUESTIONS.md)
 - [공식 티켓](../tasks/PLN-062_DEPARTMENT_FOUNDATION.md) · [결과 보고서](../tasks/PLN-062_RESULT.md)
 
-다음 설계 후보는 DPT-01 부서 유형 및 역할이다. 이 색인은 후속 정책 채택, 실제 구현, 시나리오 활성화 또는 출시를 승인하지 않는다.
+[**DPT-01 표준 부서 유형 및 직무 v1.0**](DPT-01_STANDARD_DEPARTMENTS.md)은 DPT-00의 승인 기준을 유지하고 표준 부서 10종과 공통 표준 직무 24종으로 확장한다. A~F 승인 정책 61건, 기대 검증 60건(NOT_RUN), 후속 검토 20개 묶음(OPEN)이다.
+
+- [결정 색인](DPT-01_DECISION_INDEX.md) · [통합 정합성 및 기대 검증](DPT-01-G_INTEGRATION_REVIEW.md) · [공식 티켓](../tasks/PLN-064_DEPARTMENT_TYPES_AND_JOBS.md) · [결과 보고서](../tasks/PLN-064_RESULT.md)
+- 다음 설계는 DPT-02 부서장·팀장·하위 조직 및 직원 배정 체계다. 이 색인은 후속 정책 채택, 실제 구현, 시나리오 활성화 또는 출시를 승인하지 않는다.
