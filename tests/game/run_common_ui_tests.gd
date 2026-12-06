@@ -40,6 +40,26 @@ func _run() -> void:
 	_check("approved graph", map.markers.size() == 12 and authorities.edges.size() == 17)
 	_check("asset status", _host._labels.asset_status.text == "자산 평가 자료 미공급")
 	_check("asset help hit area", _host.controls.open_assets.size >= Vector2(32, 32))
+	var time_panel: Control = _host.find_child("TimePanel", true, false)
+	_check("time panel reference span", time_panel != null and time_panel.size.x == 363.0)
+	_check("DR02 map origin", is_equal_approx(map_rect.position.y, 108.0))
+	for key: String in ["open_plan", "open_business", "open_company", "open_finance"]:
+		var button: Button = _host.controls[key]
+		_check("workbar target " + key, button.size == Vector2(42, 38))
+	for station: String in ["S08", "S12"]:
+		var marker: Button = map.markers[station]
+		_check(
+			"station hit box " + station,
+			(
+				marker.size == Vector2(32, 32)
+				and marker.get_rect().get_center().is_equal_approx(map._point(station))
+			)
+		)
+		_check(
+			"station read identity " + station,
+			marker.accessibility_name.contains(station) and marker.tooltip_text.contains("D08")
+		)
+	_check("layout trigger reference span", is_equal_approx(plan.settings.size.x, 97.0))
 	_check("title 20", plan.title_label.get_theme_font_size("font_size") == 20)
 	var title_font: Font = plan.title_label.get_theme_font("font")
 	var title_advance: int = (
@@ -146,6 +166,13 @@ func _run() -> void:
 	_check("settings popup opens", company.has_open_menu())
 	var menu: PopupMenu = company.settings.get_popup()
 	_check("layout menu uses light D surface", menu.get_theme_stylebox("panel").bg_color.a == 1.0)
+	_check("layout menu caption minimum", menu.get_theme_font_size("font_size") == 12)
+	var menu_font := menu.get_theme_font("font")
+	var menu_row_height := (
+		menu_font.get_height(menu.get_theme_font_size("font_size"))
+		+ menu.get_theme_constant("v_separation")
+	)
+	_check("layout menu rows at least 32", menu_row_height >= 32.0)
 	_check("layout menu legible ink", menu.get_theme_color("font_color").get_luminance() < 0.2)
 	_check(
 		"layout menu has distinct radio icons",

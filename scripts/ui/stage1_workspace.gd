@@ -111,6 +111,8 @@ func _build_time_panel(
 ) -> void:
 	var surface := PanelContainer.new()
 	surface.theme_type_variation = &"HudClockSurface"
+	surface.name = "TimePanel"
+	surface.custom_minimum_size.x = 363
 	surface.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hud.add_child(surface)
 	var time := HBoxContainer.new()
@@ -118,12 +120,13 @@ func _build_time_panel(
 	surface.add_child(time)
 	var readout := VBoxContainer.new()
 	readout.custom_minimum_size.x = 131
+	readout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	readout.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	readout.add_theme_constant_override("separation", 1)
 	time.add_child(readout)
 	Operations.add_text(readout, labels, "clock", "게임 시간 확인 중")
 	Operations.add_text(readout, labels, "clock_status", "자료 없음")
-	labels.clock.theme_type_variation = &"HudReadout"
+	labels.clock.theme_type_variation = &"HudClockReadout"
 	labels.clock_status.theme_type_variation = &"HudText"
 	labels.clock.autowrap_mode = TextServer.AUTOWRAP_OFF
 	labels.clock_status.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -154,15 +157,20 @@ func _build_asset_summary(
 	hud: HBoxContainer, controls: Dictionary, labels: Dictionary, toggle: Callable
 ) -> void:
 	var assets := HBoxContainer.new()
+	assets.name = "AssetSummary"
 	assets.alignment = BoxContainer.ALIGNMENT_END
 	assets.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	assets.add_theme_constant_override("separation", 10)
 	hud.add_child(assets)
-	Operations.add_text(assets, labels, "asset", "총 자산 —")
-	labels.asset.theme_type_variation = &"HudReadout"
+	var values := HBoxContainer.new()
+	values.add_theme_constant_override("separation", 6)
+	assets.add_child(values)
+	Operations.add_text(values, labels, "asset", "총 자산 —")
+	labels.asset.theme_type_variation = &"HudAssetReadout"
 	labels.asset.autowrap_mode = TextServer.AUTOWRAP_OFF
 	labels.asset.size_flags_horizontal = Control.SIZE_SHRINK_END
 	labels.asset.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	labels.asset_status = _add_hud_text(assets, "자산 평가 자료 미공급", &"HudAssetStatus")
+	labels.asset_status = _add_hud_text(values, "자산 평가 자료 미공급", &"HudAssetStatus")
 	labels.asset_status.autowrap_mode = TextServer.AUTOWRAP_OFF
 	labels.asset_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Operations.add_action(assets, controls, "open_assets", "?", toggle.bind("assets"))
@@ -540,20 +548,20 @@ class WorkIcon:
 		draw_set_transform((size - Vector2(22, 22) * scale_factor) / 2.0, 0.0, icon_scale)
 		match kind:
 			"plan":
-				draw_rect(Rect2(4, 5, 2, 13), ink)
+				draw_rect(Rect2(4, 6, 2, 12), ink)
 				draw_rect(Rect2(4, 16, 14, 2), ink)
-				draw_arc(Vector2(5, 5), 2.5, 0.0, TAU, 16, ink, 2.0, true)
+				draw_arc(Vector2(5, 5), 2.0, 0.0, TAU, 20, ink, 2.0, true)
 				draw_circle(Vector2(18, 18), 2.0, ink, true, -1, true)
 			"business":
 				draw_rect(Rect2(4, 8, 14, 10), ink, false, 2)
-				draw_rect(Rect2(8, 4, 6, 4), ink, false, 2)
+				draw_rect(Rect2(9, 4, 4, 3), ink, false, 2)
 				draw_rect(Rect2(4, 12, 14, 2), ink)
 			"company":
 				draw_rect(Rect2(6, 4, 10, 14), ink, false, 2)
-				draw_rect(Rect2(2, 18, 18, 2), ink)
-				for y: float in [7.0, 12.0, 17.0]:
-					draw_rect(Rect2(6, y, 10, 1), ink)
+				draw_rect(Rect2(3, 18, 16, 2), ink)
+				for y: float in [8.0, 13.0, 18.0]:
+					draw_rect(Rect2(7, y, 8, 2), ink)
 			"finance":
 				draw_rect(Rect2(5, 4, 12, 14), ink, false, 2)
-				for y: float in [8.0, 12.0]:
+				for y: float in [8.0, 13.0]:
 					draw_rect(Rect2(8, y, 6, 2), ink)

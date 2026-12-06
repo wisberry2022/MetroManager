@@ -115,9 +115,9 @@ expand_margin_right = 3.0
 expand_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="OpenWork"]
-bg_color = Color(0.913725, 0.933333, 0.960784, 1)
+draw_center = false
 border_width_bottom = 2
-border_color = Color(0.113725, 0.388235, 0.678431, 1)
+border_color = Color(0.070588, 0.384314, 0.65098, 1)
 
 [sub_resource type="StyleBoxFlat" id="WorkbarHint"]
 bg_color = Color(0.113725, 0.180392, 0.282353, 1)
@@ -180,7 +180,7 @@ border_width_bottom = 1
 border_color = Color(0.447059, 0.576471, 0.725490, 1)
 
 [sub_resource type="StyleBoxFlat" id="HudHover"]
-bg_color = Color(0.211765, 0.341176, 0.501961, 1)
+bg_color = Color(0.286275, 0.415686, 0.580392, 1)
 content_margin_left = 6.0
 content_margin_right = 6.0
 content_margin_top = 4.0
@@ -239,7 +239,7 @@ bg_color = Color(1.000000, 0.988235, 0.964706, 1)
 content_margin_left = 2.0
 content_margin_right = 2.0
 content_margin_top = 2.0
-content_margin_bottom = 2.0
+content_margin_bottom = 3.0
 border_width_left = 1
 border_width_right = 1
 border_width_top = 1
@@ -260,10 +260,10 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.85098, 0.823529, 0.756863, 1)
-content_margin_left = 7.0
+border_color = Color(0.870588, 0.866667, 0.831373, 1)
+content_margin_left = 8.0
 content_margin_top = 5.0
-content_margin_right = 7.0
+content_margin_right = 8.0
 content_margin_bottom = 5.0
 shadow_color = Color(0.152941, 0.215686, 0.337255, 0.19)
 shadow_size = 7
@@ -369,6 +369,10 @@ HudHeading/colors/font_color = Color(1, 1, 1, 1)
 HudHeading/font_sizes/font_size = 18
 HudReadout/base_type = &"HudHeading"
 HudReadout/font_sizes/font_size = 14
+HudClockReadout/base_type = &"HudReadout"
+HudClockReadout/font_sizes/font_size = 13
+HudAssetReadout/base_type = &"HudReadout"
+HudAssetReadout/font_sizes/font_size = 15
 HudAssetStatus/base_type = &"HudText"
 HudAssetStatus/styles/normal = SubResource("HudStatus")
 HudEmblem/base_type = &"PanelContainer"
@@ -427,8 +431,8 @@ WorkPanelMenu/colors/font_color = Color(0.098039, 0.160784, 0.25098, 1)
 WorkPanelMenu/colors/font_hover_color = Color(0.098039, 0.160784, 0.25098, 1)
 WorkPanelMenu/colors/font_separator_color = Color(0.309804, 0.372549, 0.45098, 1)
 WorkPanelMenu/constants/h_separation = 8
-WorkPanelMenu/constants/v_separation = 7
-WorkPanelMenu/font_sizes/font_size = 14
+WorkPanelMenu/constants/v_separation = 16
+WorkPanelMenu/font_sizes/font_size = 12
 WorkPanelMenu/font_sizes/font_separator_size = 12
 WorkPanelMenu/icons/radio_checked = SubResource("MenuRadioChosen")
 WorkPanelMenu/icons/radio_unchecked = SubResource("MenuRadioEmpty")
