@@ -90,7 +90,7 @@ func _run() -> void:
 		_host.set_process(false)
 	await process_frame
 	_host.controls.open_business.pressed.emit()
-	_host.controls.open_operations.pressed.emit()
+	_host._open_reading("operations")
 	_host.finance_view.controls.query.pressed.connect(_capture.bind("QUERY_RESULT"))
 	_host.tender_view.controls.exit.pressed.connect(_capture.bind("TENDER_EXIT"))
 	root.window_input.connect(_input_log)
@@ -189,10 +189,12 @@ func _automatic() -> void:
 	_expect("U14_query_P01", _host.tender_view.visible, true)
 	_expect("V05_immediate_page", _host.tender_view.page, "P01")
 	_expect("V05_list_visible", _host.tender_view._list.is_visible_in_tree(), true)
-	_expect("V05_detail_visible", _host.tender_view.controls.detail.is_visible_in_tree(), true)
+	_expect("V05_row_visible", _host.tender_view._list.buttons.B01.is_visible_in_tree(), true)
 	for key: String in ["back", "submit", "handoff", "construction"]:
 		_expect("V05_hidden_" + key, _host.tender_view.controls[key].is_visible_in_tree(), false)
-	_expect("V05_query_focus", root.gui_get_focus_owner(), _host.tender_view.controls.refresh)
+	_expect(
+		"V05_query_focus", root.gui_get_focus_owner(), _host.tender_view._list.buttons[tender_id]
+	)
 	_expect("V05_focus_visible", root.gui_get_focus_owner().is_visible_in_tree(), true)
 	_expect("V05_selected_tender_kept", _host.tender_view.selected_id, tender_id)
 	_expect("V05_history_kept", _host.tender_view._history, history)
@@ -201,6 +203,8 @@ func _automatic() -> void:
 	_expect("DR05/catalog_is_active", _host._active_window, _host._business_window)
 	_host.finance_view.query_requested.emit(confirmed)
 	_expect("V05_hidden_report_no_effect", FX.effects(_session), effects)
+	_key_activate(_host.tender_view._list.buttons[tender_id])
+	_expect("V05_query_detail_no_effect", FX.effects(_session), effects)
 	_key(KEY_ESCAPE)
 	for index: int in 4:
 		await process_frame
@@ -454,22 +458,20 @@ func _tender_focus_return(host: Control) -> void:
 	var entry: Button = host.controls.open_tenders
 	_key_activate(entry)
 	await process_frame
-	var catalog: Tree = host.tender_view._list
-	_expect("DR05/compact_catalog_one_column", catalog.columns, 1)
+	var catalog: Control = host.tender_view._list
+	_expect("DR05/compact_catalog", catalog.compact, true)
 	for index: int in 2:
 		var id := "B%02d" % (index + 1)
-		var display := catalog.get_root().get_child(index).get_text(0)
+		var display: String = catalog.buttons[id].accessibility_name
 		for field: String in [id + "-R1", "사업 P-" + ["A", "B"][index], "발주기관", "마감 게임분", "상태"]:
 			_expect("DR05/catalog_field:" + id + ":" + field, field in display, true)
 	await _capture_dr04("DR05_catalog_354")
-	catalog.get_root().get_child(0).select(0)
-	catalog.item_selected.emit()
-	host.tender_view.controls.detail.pressed.emit()
+	_key_activate(catalog.buttons.B01)
 	host.tender_view.controls.back.pressed.emit()
 	await process_frame
-	_expect("DR05/P01_restore_selected", catalog.get_selected().get_metadata(0), "B01")
-	_expect("DR05/P01_restore_focus", root.gui_get_focus_owner(), catalog)
-	host.tender_view.controls.detail.pressed.emit()
+	_expect("DR05/P01_restore_selected", host.tender_view.selected_id, "B01")
+	_expect("DR05/P01_restore_focus", root.gui_get_focus_owner(), catalog.buttons.B01)
+	_key_activate(catalog.buttons.B01)
 	_expect("DR04/p02_return_precondition", host.tender_view.page, "P02")
 	_expect("DR05/P02_geometry", window.get_global_rect(), geometry)
 	var active := root.gui_get_focus_owner()
@@ -506,7 +508,7 @@ func _tender_focus_return(host: Control) -> void:
 	host.controls.open_business.pressed.emit()
 	_expect("DR05/after_toggle_geometry", window.get_global_rect(), geometry)
 	_key_activate(entry)
-	host.tender_view.controls.detail.pressed.emit()
+	_key_activate(catalog.buttons.B01)
 	_key(KEY_ESCAPE)
 	_expect("DR05/P02_escape_closes", window.visible, false)
 	_expect("DR04/p02_return_scroll_preserved", plan_scroll.scroll_vertical, plan_offset)
@@ -668,9 +670,8 @@ func _capture_dr04(id: String) -> void:
 
 func _enter_p05() -> void:
 	_host.controls.open_tenders.pressed.emit()
-	_host.tender_view._list.get_root().get_child(0).select(0)
-	_host.tender_view._list.item_selected.emit()
-	_host.tender_view.controls.detail.pressed.emit()
+	_host.tender_view.show_list()
+	_key_activate(_host.tender_view._list.buttons.B01)
 	_expect("V05_detail_precondition", _host.tender_view.page, "P02")
 	_host.tender_view.controls.handoff.pressed.emit()
 	_expect("V05_P05_precondition", _host.tender_view.page, "P05")

@@ -7,6 +7,8 @@ signal exit_requested
 signal construction_requested(project_id: String)
 
 const ReadingScroll = preload("res://scripts/ui/stage1_reading_scroll.gd")
+const Catalog = preload("res://scripts/ui/tender_catalog.gd")
+const Wrap = preload("res://scripts/ui/word_wrap_label.gd")
 
 const STATES := {
 	"NOT_OPEN": "접수 시작 전",
@@ -28,19 +30,20 @@ const REASONS := {
 	"NOT_SUBMITTED": "미응찰 종료"
 }
 
-const LIST_COLUMNS := ["공고 / 회차", "사업", "발주기관", "마감 게임분", "상태"]
-
 var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
 var selected_id: String = ""
 var page: String = "P01"
-var _list: Tree
+var _list: Catalog
+var _actions: HFlowContainer
+var _sections: Array[VBoxContainer] = []
+var _term_grid: GridContainer
+var _term_values: Array[Wrap] = []
+var _listed_selection := "/"
 var _scroll: ReadingScroll
 var _page_offsets: Dictionary = {}
 var _list_rows: Array[Array] = []
-var _compact_list: bool = false
-var _list_items: Dictionary[String, TreeItem] = {}
 var _view_revision: int = -1
 var _snapshot_revision: int = -1
 var _sequence: int = 0
@@ -51,55 +54,113 @@ var _log_signatures: Dictionary = {}
 
 
 func _ready() -> void:
-	_label("title", "공공입찰 · P01")
-	var navigation := HFlowContainer.new()
-	add_child(navigation)
-	_button(navigation, "back", "목록으로", _back)
-	_button(navigation, "refresh", "재조회", func() -> void: refresh_requested.emit())
-	_button(navigation, "exit", "사업 유형으로", func() -> void: exit_requested.emit())
-	_label("source", "")
-	_label("status", "")
-	_list = Tree.new()
-	_list.name = "TenderList"
-	_list.hide_root = true
-	_list.select_mode = Tree.SELECT_ROW
-	_list.item_selected.connect(_list_selection_changed)
-	_list.item_activated.connect(_open_detail)
-	_list.resized.connect(_fit_list)
+	var summary := _card()
+	_label("title", "National Market", summary)
+	labels.title.add_theme_font_size_override("font_size", 20)
+	labels.title.theme_type_variation = &"ClosingHeading"
+	labels.title.focus_mode = Control.FOCUS_ALL
+	_label("status", "", summary)
+	_label("source", "", summary)
+	labels.source.theme_type_variation = &"CompactReadingText"
+	_list = Catalog.new()
+	_list.opened.connect(_open_detail)
 	add_child(_list)
-	_configure_list()
-	_button(self, "detail", "선택 공고 상세 확인", _open_detail)
-	_label("summary", "공고를 선택하세요.")
-	_label("criteria", "")
-	_label("timing", "")
-	_label("eligibility", "")
-	var actions := HFlowContainer.new()
-	add_child(actions)
-	_button(actions, "submit", "응찰 요청", _request)
-	_button(actions, "handoff", "P05 인계 정보 확인", _handoff)
-	_button(self, "construction", "공사·검증·개통 화면 열기", _open_construction)
-	_label("request", "")
-	_label("decision", "")
-	_label("contract", "")
-	_label("payment", "")
-	_label("funds", "")
-	_label("handoff", "")
+	var conditions := _card()
+	_label("summary", "공고를 선택하세요.", conditions)
+	labels.summary.theme_type_variation = &"ClosingHeading"
+	_label("terms_title", "", conditions)
+	labels.terms_title.theme_type_variation = &"CompactReadingText"
+	_assemble_terms(conditions)
+	_label("timing", "", conditions)
+	_label("criteria", "", conditions)
+	_label("eligibility", "", conditions)
+	var decision := _card()
+	_label("decision", "", decision)
+	_label("request", "", decision)
+	var contract := _card()
+	_label("contract", "", contract)
+	_label("payment", "", contract)
+	_label("handoff", "", contract)
+	var funds := _card()
+	_label("funds", "", funds)
+	_sections = [conditions, decision, contract, funds]
+
+	_actions = HFlowContainer.new()
+	add_child(_actions)
+	_button(_actions, "back", "공고 목록", _back)
+	_button(_actions, "refresh", "재조회", func() -> void: refresh_requested.emit())
+	_button(_actions, "exit", "사업 유형으로", func() -> void: exit_requested.emit())
+	_button(_actions, "submit", "응찰 요청", _request)
+	controls.submit.theme_type_variation = &"PrimaryAction"
+	_button(_actions, "handoff", "P05 인계 정보 확인", _handoff)
+	_button(_actions, "construction", "공사·검증·개통 화면 열기", _open_construction)
+	controls.construction.theme_type_variation = &"PrimaryAction"
+	visibility_changed.connect(_sync_action_visibility)
 	_render()
 
 
-func _label(id: String, text: String) -> void:
+func mount_actions(footer: HBoxContainer) -> void:
+	_actions.reparent(footer, false)
+	_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sync_action_visibility()
+
+
+func _sync_action_visibility() -> void:
+	_actions.visible = is_visible_in_tree()
+
+
+func focus_list() -> void:
+	var target: Control = _list.buttons.get(selected_id)
+	if target == null and not _list.buttons.is_empty():
+		target = _list.buttons.values().front()
+	if target == null:
+		target = controls.refresh
+	target.grab_focus()
+
+
+func _card() -> VBoxContainer:
+	var surface := PanelContainer.new()
+	surface.theme_type_variation = &"ClosingSummary"
+	add_child(surface)
+	var card := VBoxContainer.new()
+	surface.add_child(card)
+	return card
+
+
+func _label(id: String, text: String, parent: Control) -> void:
 	var label := Label.new()
 	label.text = text
+	label.theme_type_variation = &"ClosingText"
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(label)
+	parent.add_child(label)
 	labels[id] = label
+
+
+func _assemble_terms(parent: Control) -> void:
+	_term_grid = GridContainer.new()
+	_term_grid.columns = 2
+	_term_grid.add_theme_constant_override("h_separation", 12)
+	_term_grid.add_theme_constant_override("v_separation", 4)
+	parent.add_child(_term_grid)
+	for caption: String in ["접수 시작", "접수 마감", "운임", "정부금", "공기", "공고 노선"]:
+		var key := Label.new()
+		key.text = caption
+		key.theme_type_variation = &"CompactReadingText"
+		_term_grid.add_child(key)
+		var value := Wrap.new()
+		value.theme_type_variation = &"ClosingText"
+		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_term_grid.add_child(value)
+		_term_values.append(value)
+	_term_grid.hide()
 
 
 func _button(parent: Node, id: String, text: String, action: Callable) -> void:
 	var button := Button.new()
 	button.text = text
 	button.name = "Tender_" + id
+	button.custom_minimum_size.y = 32
 	button.pressed.connect(action)
 	parent.add_child(button)
 	controls[id] = button
@@ -174,31 +235,6 @@ func restore_context(context: Dictionary) -> void:
 	_render()
 
 
-func _list_selection_changed() -> void:
-	var item := _list.get_selected()
-	if item != null:
-		selected_id = item.get_metadata(0)
-		_render()
-
-
-func _fit_list() -> void:
-	var compact := _list.size.x <= 450.0
-	if compact != _compact_list:
-		_compact_list = compact
-		_configure_list()
-		_rebuild_list()
-
-
-func _configure_list() -> void:
-	_list.columns = 1 if _compact_list else LIST_COLUMNS.size()
-	_list.column_titles_visible = not _compact_list
-	for column: int in _list.columns:
-		_list.set_column_title(column, LIST_COLUMNS[column])
-		_list.set_column_clip_content(column, true)
-		_list.set_column_custom_minimum_width(column, 50)
-	_list.custom_minimum_size.y = 194.0 if _compact_list else 124.0
-
-
 func _update_list() -> void:
 	var rows: Array[Array] = []
 	for row: Dictionary in _rows:
@@ -213,54 +249,24 @@ func _update_list() -> void:
 				STATES.get(row.state, row.state)
 			]
 		)
-	if rows != _list_rows:
-		_list_rows = rows
-		_rebuild_list()
-	_sync_list_selection()
-
-
-func _rebuild_list() -> void:
-	_list.clear()
-	_list_items.clear()
-	var root := _list.create_item()
-	for fields: Array in _list_rows:
-		var item := _list.create_item(root)
-		var id: String = fields[0]
-		item.set_metadata(0, id)
-		_list_items[id] = item
-		var cells := ["%s / %s" % [id, fields[1]], fields[2], fields[3], fields[4], fields[5]]
-		if _compact_list:
-			cells = [
-				(
-					"%s · 사업 %s\n발주기관 %s\n마감 게임분 %s · 상태 %s"
-					% [cells[0], cells[1], cells[2], cells[3], cells[4]]
-				)
-			]
-		for column: int in cells.size():
-			item.set_text(column, cells[column])
-			item.set_autowrap_mode(column, TextServer.AUTOWRAP_WORD_SMART)
-		item.custom_minimum_height = 72 if _compact_list else 32
-	_sync_list_selection()
-
-
-func _sync_list_selection() -> void:
-	var selected: TreeItem = _list_items.get(selected_id)
-	if _list.get_selected() == selected:
+	if rows == _list_rows and selected_id == _listed_selection:
 		return
-	_list.deselect_all()
-	if selected != null:
-		selected.select(0)
+	_list_rows = rows
+	_listed_selection = selected_id
+	_list.present(rows, selected_id)
 
 
-func _open_detail() -> void:
-	if _ready_data and not _selected().is_empty():
-		_save_offset()
-		page = "P02"
-		_render()
-		if not controls.submit.disabled:
-			controls.submit.grab_focus()
-		else:
-			controls.back.grab_focus()
+func _open_detail(id: String) -> void:
+	if not _ready_data or page != "P01" or not _list.buttons.has(id) or not is_visible_in_tree():
+		return
+	selected_id = id
+	_listed_selection = ""
+	_save_offset()
+	page = "P02"
+	_render()
+	labels.title.grab_focus()
+	if _scroll != null:
+		_scroll.scroll_vertical = 0
 
 
 func _back() -> void:
@@ -268,9 +274,9 @@ func _back() -> void:
 	page = "P01" if page == "P02" else "P02"
 	_render()
 	if page == "P01":
-		_list.grab_focus()
+		focus_list()
 	else:
-		controls.back.grab_focus()
+		labels.title.grab_focus()
 	_restore_offset()
 
 
@@ -285,7 +291,9 @@ func _restore_offset() -> void:
 	var current := page
 	var generation := _scroll.reading_generation
 	await get_tree().process_frame
+	await get_tree().process_frame
 	if is_visible_in_tree() and current == page and generation == _scroll.reading_generation:
+		_scroll.follow_focus = false
 		_scroll.scroll_vertical = _page_offsets.get(current, 0)
 
 
@@ -329,7 +337,8 @@ func _render() -> void:
 	if labels.is_empty():
 		return
 	var envelope: Dictionary = shown.get("snapshot", {})
-	labels.title.text = "공공입찰 · " + page
+	labels.title.text = "National Market · P01" if page == "P01" else "공고 상세 · " + page
+	_term_grid.hide()
 	if not shown.get("fixture_label", "").is_empty():
 		labels.title.text += " · 검증 전용: " + shown.fixture_label
 	for label: Label in labels.values():
@@ -356,12 +365,12 @@ func _render() -> void:
 		labels.status.text = "선택한 공고가 없어졌습니다. 다른 공고를 확인하세요."
 	_update_list()
 	_list.visible = page == "P01"
-	controls.detail.visible = page == "P01"
-	controls.detail.disabled = row.is_empty() or not _ready_data
 	controls.back.visible = page != "P01"
-	controls.back.text = "목록으로" if page == "P02" else "공고 상세로"
+	controls.exit.visible = page == "P01"
+	controls.back.text = "공고 목록" if page == "P02" else "공고 상세로"
 	for key: String in [
 		"summary",
+		"terms_title",
 		"criteria",
 		"timing",
 		"eligibility",
@@ -380,35 +389,40 @@ func _render() -> void:
 	controls.submit.disabled = true
 	controls.handoff.disabled = true
 	if row.is_empty() or not _ready_data:
-		labels.summary.text = "공고를 선택하세요." if _ready_data else "현재 공고 자료 없음"
+		if _ready_data and page == "P01":
+			labels.status.text = (
+				"공고 번호를 선택하면 고정 조건과 응찰 상태를 볼 수 있습니다."
+				if not _rows.is_empty()
+				else labels.status.text
+			)
 		_hide_empty_labels()
 		return
-	_render_row(row)
+	if page == "P01":
+		labels.status.text = "공고 번호를 선택하면 고정 조건과 응찰 상태를 볼 수 있습니다."
+	else:
+		_render_row(row)
 	_hide_empty_labels()
 
 
 func _render_row(row: Dictionary) -> void:
 	var terms: Dictionary = row.terms
+	labels.status.text = STATES.get(row.state, row.state)
 	labels.summary.text = (
-		(
-			"%s / %s / %s · %s · 고정 조건 (읽기 전용)\n운임 %d / 정부금 %d"
-			+ " / 공기 %s게임분 (실제 착공 효력부터)\n노선: %s · 접수 [%d, %d)게임분"
-		)
-		% [
-			terms.tender_id,
-			terms.round_id,
-			terms.project_id,
-			_issuer(terms.issuer_id),
-			terms.fare,
-			terms.government,
-			_grouped(terms.duration_minutes),
-			" → ".join(terms.station_ids),
-			terms.opens_at,
-			terms.closes_at
-		]
+		"%s / %s · 사업 %s · %s"
+		% [terms.tender_id, terms.round_id, terms.project_id, _issuer(terms.issuer_id)]
 	)
-	if page == "P01":
-		return
+	labels.terms_title.text = "공고의 고정 조건 (읽기 전용)"
+	var values: Array[String] = [
+		"T%d부터" % terms.opens_at,
+		"T%d 전까지" % terms.closes_at,
+		_grouped(terms.fare) + " 게임 통화",
+		_grouped(terms.government) + " 게임 통화",
+		_grouped(terms.duration_minutes) + " 게임분 (실제 착공 효력부터)",
+		" → ".join(terms.station_ids)
+	]
+	for index: int in values.size():
+		_term_values[index].content = values[index]
+	_term_grid.show()
 	_render_criteria(row)
 	var pending := false
 	var request_lines: Array[String] = []
@@ -648,6 +662,10 @@ func _reason(id: String) -> String:
 func _hide_empty_labels() -> void:
 	for label: Label in labels.values():
 		label.visible = not label.text.is_empty()
+	for card: VBoxContainer in _sections:
+		card.get_parent().visible = card.get_children().any(
+			func(child: Control) -> bool: return child.visible
+		)
 
 
 func _grouped(value: int) -> String:

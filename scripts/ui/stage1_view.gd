@@ -90,13 +90,7 @@ func _ready() -> void:
 	_chooser_page = VBoxContainer.new()
 	root.add_child(_chooser_page)
 	_desktop.build_chooser(
-		_chooser_page,
-		controls,
-		{
-			"open_tenders": ["공공입찰", _open_tenders],
-			"open_proposals": ["교통수요 분석 · 회사 제안", _open_proposals],
-			"open_operations": ["운영 현황", _open_reading.bind("operations")]
-		}
+		_chooser_page, controls, {"open_tenders": _open_tenders, "open_proposals": _open_proposals}
 	)
 	_desktop.build_company(_open_reading.bind("finance"), _close_work.bind("assets"))
 	Operations.add_action(
@@ -125,6 +119,7 @@ func _ready() -> void:
 	tender_view.construction_requested.connect(_open_construction)
 	root.add_child(tender_view)
 	tender_view.bind_scroll(_scroll)
+	tender_view.mount_actions(_business_window.footer)
 	construction_view = ConstructionPanel.instantiate()
 	construction_view.hide()
 	construction_view.command_requested.connect(_construction_requested)
@@ -444,7 +439,10 @@ func _open_tenders() -> void:
 		return
 	tender_view.controls.exit.text = ("재무·보고로 돌아가기" if not _report_return.is_empty() else "사업 유형으로")
 	_show_reading("tenders")
-	tender_view.controls.refresh.grab_focus()
+	if tender_view.page == "P01":
+		tender_view.focus_list()
+	else:
+		tender_view.labels.title.grab_focus()
 
 
 func _close_tenders() -> void:
@@ -919,7 +917,6 @@ func _render_children(region: Dictionary) -> void:
 			panel.process_mode = Node.PROCESS_MODE_DISABLED
 			panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	controls.open_tenders.disabled = not region.tender_ui
-	controls.open_operations.disabled = not region.operations_ui
 	controls.open_finance.disabled = not region.finance_ui
 	proposal_view.present(shown)
 	controls.open_proposals.disabled = not proposal_view.available
@@ -961,7 +958,7 @@ func _fallback(screen: String) -> Control:
 	var options: Array
 	match screen:
 		"business":
-			options = [controls.open_tenders, controls.open_proposals, controls.open_operations]
+			options = [controls.open_tenders, controls.open_proposals]
 		"company", "assets":
 			options = [_desktop.panels[screen].close_button]
 		"operations":

@@ -40,6 +40,7 @@ var panels: Dictionary[String, WorkPanel] = {}
 var buttons: Dictionary[String, Button] = {}
 var business_page := "business"
 var chooser: GridContainer
+var _chooser_exit: Button
 var _root: Control
 var _work_hint: Label
 var _hint_key := ""
@@ -402,23 +403,120 @@ func update_buttons() -> void:
 
 
 func build_chooser(body: Control, controls: Dictionary, entries: Dictionary) -> void:
-	_add_text(body, "유형을 선택해 가능한 사업과 다음 행동을 확인하세요.", &"StatusText")
+	var prompt := reading_card(body)
+	_add_text(prompt, "어떤 방식으로 사업을 시작할까요?", &"ClosingHeading")
 	chooser = GridContainer.new()
 	chooser.name = "BusinessChoices"
+	chooser.add_theme_constant_override("h_separation", 12)
+	chooser.add_theme_constant_override("v_separation", 12)
 	body.add_child(chooser)
-	for key: String in entries:
-		var button := Button.new()
-		button.name = key.capitalize()
-		button.text = entries[key][0]
-		button.custom_minimum_size.y = 36
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(entries[key][1])
-		var target: Control = body if key == "open_operations" else chooser
-		target.add_child(button)
-		controls[key] = button
+	controls.open_tenders = _job_card(
+		chooser,
+		entries.open_tenders,
+		"공공입찰",
+		"National Market",
+		"발주기관의 공고와 조건을 확인한 뒤 참여할 입찰을 선택합니다.",
+		"입찰 목록 보기",
+		"business"
+	)
+	controls.open_proposals = _job_card(
+		chooser,
+		entries.open_proposals,
+		"회사 제안",
+		"교통수요 분석",
+		"교통수요를 검토해 제안할 노선을 구상하고 회사 사업으로 제시합니다.",
+		"교통수요 분석 열기",
+		"plan"
+	)
 	var panel := panels["business"]
-	# 540 이하에서는 가용 본문 한 줄을 행동 하나에 사용한다.
+	var nav: Dictionary = {}
+	Operations.add_action(
+		panel.footer, nav, "chooser_exit", "지도에서 계속", func() -> void: panel.close_requested.emit()
+	)
+	_chooser_exit = nav.chooser_exit
+	_chooser_exit.hide()
 	panel.geometry_changed.connect(_fit_choices)
+
+
+func _job_card(
+	parent: Control,
+	pressed: Callable,
+	category: String,
+	title: String,
+	description: String,
+	action: String,
+	icon_kind: String
+) -> Button:
+	var button := Button.new()
+	button.name = "BusinessCard_" + icon_kind
+	button.accessibility_name = "%s · %s · %s · %s" % [category, title, description, action]
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(pressed)
+	parent.add_child(button)
+	var proposal := icon_kind == "plan"
+	var accent := Color("#695837") if proposal else Color("#203E6A")
+	for state: String in ["normal", "hover"]:
+		var surface := button.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		if proposal:
+			surface.bg_color = Color("#F2F0E6") if state == "normal" else Color("#EBE6D6")
+		else:
+			surface.bg_color = Color("#EDF2F8") if state == "normal" else Color("#E3ECF7")
+		surface.border_color = accent
+		surface.border_width_top = 3
+		button.add_theme_stylebox_override(state, surface)
+
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	button.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := VBoxContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_constant_override("separation", 6)
+	margin.add_child(card)
+	var mark := PanelContainer.new()
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.custom_minimum_size = Vector2(34, 34)
+	mark.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var badge := StyleBoxFlat.new()
+	badge.bg_color = Color("#E7DFCC") if proposal else Color("#DCE6F2")
+	mark.add_theme_stylebox_override("panel", badge)
+	card.add_child(mark)
+	var icon := WorkIcon.new()
+	icon.kind = icon_kind
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.add_child(icon)
+	var kind := _add_hud_text(card, category, &"CompactReadingText")
+	kind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var heading := _add_text(card, title, &"ClosingHeading")
+	heading.add_theme_font_size_override("font_size", 20)
+	var copy := _add_text(card, description, &"CompactReadingText")
+	copy.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var divider := ColorRect.new()
+	divider.color = Color("#C9BFA6") if proposal else Color("#BBCBDC")
+	divider.custom_minimum_size.y = 1
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(divider)
+	var link := HBoxContainer.new()
+	link.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(link)
+	var action_text := _add_hud_text(link, action, &"CompactReadingText")
+	action_text.add_theme_color_override("font_color", accent)
+	action_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var arrow := _add_hud_text(link, "→", &"CompactReadingText")
+	arrow.add_theme_color_override("font_color", accent)
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.minimum_size_changed.connect(func() -> void: _fit_job_card(button, card))
+	_fit_job_card(button, card)
+	return button
+
+
+func _fit_job_card(button: Button, card: VBoxContainer) -> void:
+	var height := maxf(180.0, card.get_combined_minimum_size().y + 28.0)
+	if not is_equal_approx(button.custom_minimum_size.y, height):
+		button.custom_minimum_size.y = height
 
 
 func select_business(page: String, content: Control) -> void:
@@ -427,6 +525,11 @@ func select_business(page: String, content: Control) -> void:
 	for child: Control in body.get_children():
 		child.visible = child == content
 	open_panel("business")
+	_chooser_exit.visible = page == "business"
+	if _chooser_exit.visible:
+		var opener: Control = _openers.get("business")
+		var from_plan := is_instance_valid(opener) and panels.plan.is_ancestor_of(opener)
+		_chooser_exit.text = "노선 계획으로 돌아가기" if from_plan else "지도에서 계속"
 
 
 func build_company(open_finance: Callable, close_assets: Callable) -> void:

@@ -70,10 +70,8 @@ func _panel(session: FX.Session) -> View:
 
 
 func _choose(panel: View, index: int = 0) -> void:
-	var list: Tree = panel._list
-	list.get_root().get_child(index).select(0)
-	list.item_selected.emit()
-	panel.controls.detail.pressed.emit()
+	panel.show_list()
+	panel._list.buttons.values()[index].pressed.emit()
 
 
 func _test_public_criteria() -> void:
@@ -108,7 +106,7 @@ func _test_public_criteria() -> void:
 		)
 		_expect(
 			"QA001_before_submit",
-			panel.labels.criteria.get_index() < panel.controls.submit.get_parent().get_index(),
+			panel.controls.submit.is_greater_than(panel.labels.criteria),
 			true
 		)
 		_expect("QA001_no_side_effect", session.pipeline.snapshot(), before)
@@ -199,8 +197,8 @@ func _test_normal() -> void:
 		_choose(panel, 0 if id == "B01" else 1)
 		_expect("Q01_selected", panel.selected_id, id)
 		_expect("Q01_selection_no_command", session.snapshot().tender_ui.requests.size(), 0)
-		_expect("Q02_fixed_terms", "정부금 800000" in panel.labels.summary.text, true)
-		_expect("Q02_fixed_plan", "읽기 전용" in panel.labels.summary.text, true)
+		_expect("Q02_fixed_terms", panel._term_values[3].content == "800,000 게임 통화", true)
+		_expect("Q02_fixed_plan", "읽기 전용" in panel.labels.terms_title.text, true)
 		_expect("Q02_no_edits", panel.find_children("*", "LineEdit").size(), 0)
 		_expect("Q12_before_disabled", panel.controls.handoff.disabled, true)
 		panel.controls.submit.pressed.emit()
