@@ -1,6 +1,7 @@
 extends SceneTree
 ## DEV-031. 실제 main의 공통 UI와 기존 게임 공급을 검사한다.
 
+const Finance = preload("res://scripts/ui/finance_view.gd")
 const Main = preload("res://scenes/main.tscn")
 const WordWrapLabel = preload("res://scripts/ui/word_wrap_label.gd")
 
@@ -227,6 +228,8 @@ func _run() -> void:
 	_click(time_next.get_global_rect().get_center())
 	await _layout()
 	_check("second toggle restores actual clock state", clock.paused == initial_pause)
+	await _verify_s01_brief(plan)
+	await _verify_company_brief()
 	await _verify_wrap(plan)
 	_print_fonts(plan.title_label)
 	print(
@@ -244,6 +247,287 @@ func _run() -> void:
 	)
 	print("DEV031_TEST_RESULT checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+func _verify_s01_brief(plan: Panel) -> void:
+	var ui: RefCounted = _host._plan_ui
+	var controls: Dictionary = _host.controls
+	var session: RefCounted = _host.session
+	var clock: GameClock = session.pipeline.clock
+	clock.paused = false
+	session.advance_usec((411 - clock.minute) * 5000000 / 12)
+	clock.paused = true
+	var route: Array[String] = ["S01", "S02", "S03", "S04", "S08", "S07"]
+	session.plan.replace(route)
+	_host.reset_observation()
+	await _layout()
+	_check("S01 actual six-stop plan", _host.shown.plan.validation.valid)
+	_check("S01 candidates closed at first read", not ui.candidates.visible)
+	_check("S01 edit is explicit", not controls.add.is_visible_in_tree())
+	var before: Dictionary = session.snapshot()
+	await _activate(ui.candidate_disclosure)
+	_check("S01 candidates open", ui.candidates.visible)
+	for id: String in ["S08", "S12"]:
+		await _activate(_host.candidate_buttons[id])
+		var detail: String = _host.station_reader.detail.text
+		var name := "푸른뜰역" if id == "S08" else "푸른뜰어울림역"
+		_check(
+			"S01 stable name and ward " + id, name in detail and id in detail and "D08" in detail
+		)
+	await _activate(ui.candidate_disclosure)
+	_check("S01 read and disclosure do not change game state", session.snapshot() == before)
+	print(
+		"DEV032_PLAN_INPUT ",
+		(
+			JSON
+			. stringify(
+				{
+					"clock": before.clock,
+					"funds": before.current.funds,
+					"plan": before.plan,
+					"station": _host._selected_id,
+				}
+			)
+		)
+	)
+
+	await _activate(controls.business_from_plan)
+	_check("S01 next opens only chooser", _host._screen == "business")
+	_check("S01 next does not issue a command", session.snapshot() == before)
+	_key(KEY_ESCAPE)
+	await _layout()
+	_check("S01 next restores opener", root.gui_get_focus_owner() == controls.business_from_plan)
+
+	for setting: int in [2, 3]:
+		plan._apply_setting(setting)
+		var width := 354 if setting == 2 else 720
+		for opacity: int in [0, 45]:
+			plan.transparency.value = opacity
+			plan.scroll.scroll_vertical = 0
+			await _layout()
+			_check(
+				"S01 compact or wide %d/%d" % [width, opacity], is_equal_approx(plan.size.x, width)
+			)
+			_check(
+				"S01 footer reaches next action",
+				plan.footer.get_global_rect().encloses(
+					controls.business_from_plan.get_global_rect()
+				)
+			)
+			var rows := _plan_row_count(_host.plan_list)
+			_check(
+				"S01 sequence line count %d/%d" % [width, opacity],
+				rows == (2 if width == 354 else 1)
+			)
+			_check(
+				"S01 sequence names preserve stable IDs",
+				_host.plan_list.get_item_text(5) == "6. 여울역 · S07"
+			)
+			await _capture("DEV032-S01-%d-%d" % [width, opacity])
+
+	await _activate(controls.edit_plan)
+	_check("S01 explicit editing reveals actions", controls.add.is_visible_in_tree())
+	await _activate(controls.add)
+	_check("S01 add acts once", _host.shown.plan.station_ids == route + ["S12"])
+	_check("S01 long stop text kept", _host.plan_list.get_item_text(6) == "7. 푸른뜰어울림역 · S12")
+	await _activate(controls.undo)
+	_check("S01 undo restores order", _host.shown.plan.station_ids == route)
+	_host._read_station("S07", false)
+	await _activate(controls.up)
+	_check("S01 reorder moves selected ID", _host.shown.plan.station_ids[4] == "S07")
+	await _activate(controls.undo)
+	await _activate(controls.remove)
+	_check(
+		"S01 removal blocks invalid next and prediction",
+		controls.business_from_plan.disabled and controls.predict.disabled
+	)
+	await _activate(controls.undo)
+	session.plan.lock(true)
+	_host.reset_observation()
+	await _layout()
+	_check(
+		"S01 lock hides editing but permits a valid prediction",
+		(
+			not controls.add.is_visible_in_tree()
+			and controls.edit_plan.disabled
+			and not controls.predict.disabled
+		)
+	)
+	var locked_revision: int = _host.shown.plan.plan_revision
+	await _activate(controls.predict)
+	_check(
+		"S01 lock prediction used current plan",
+		_host.shown.prediction.available and _host.shown.plan.plan_revision == locked_revision
+	)
+	session.plan.lock(false)
+	_host.reset_observation()
+	await _activate(controls.edit_plan)
+	await _activate(controls.remove)
+	_check(
+		"S01 edit invalidates forecast but retains previous",
+		not _host.shown.prediction.available and not _host.shown.prediction.previous.is_empty()
+	)
+	await _activate(ui.previous_disclosure)
+	_check(
+		"S01 past forecast includes epoch and range",
+		(
+			"이전 입력판" in _host._labels.previous.text
+			and "생성 게임분" in _host._labels.previous.text
+			and "예측 기간" in _host._labels.previous.text
+		)
+	)
+	await _activate(controls.undo)
+
+
+func _plan_row_count(list: ItemList) -> int:
+	var row_starts := PackedInt32Array()
+	var found := {}
+	for y: int in range(int(list.size.y)):
+		for x: int in range(4, int(list.size.x), 8):
+			var item := list.get_item_at_position(Vector2(x, y), true)
+			if item >= 0 and not found.has(item):
+				found[item] = true
+				if y not in row_starts:
+					row_starts.append(y)
+		if found.size() == list.item_count:
+			break
+	return row_starts.size() if found.size() == list.item_count else -1
+
+
+func _verify_company_brief() -> void:
+	var controls: Dictionary = _host.controls
+	var desktop: RefCounted = _host._desktop
+	var before: Dictionary = _host.session.snapshot()
+	print(
+		"DEV032_COMPANY_INPUT ",
+		(
+			JSON
+			. stringify(
+				{
+					"clock": before.clock,
+					"funds": before.current.funds,
+					"plan": before.plan,
+					"station": _host._selected_id,
+					"previous": before.prediction.previous,
+				}
+			)
+		)
+	)
+	await _activate(controls.open_company)
+	var company: Panel = desktop.panels.company
+	var assets: Panel = desktop.panels.assets
+	var fields: Dictionary = desktop._company_fields.company
+	_check(
+		"company uses current time",
+		("T%d" % before.current.simulation_minute) in fields.status.content
+	)
+	_check(
+		"company cash uses authority",
+		fields.cash.content.replace(",", "") == str(before.current.funds.cash)
+	)
+	_check("company real zero is visible", fields.rows.unpaid.content == "0")
+	var finance: Button = company.find_child("CompanyFinance", true, false)
+	_check("company fits a shorter default window", is_equal_approx(company.size.y, 390.0))
+	_check("company fixed action starts on the left", is_equal_approx(finance.position.x, 0.0))
+	_check("company reads empty project buckets", fields.breakdown.content == "사업별 제한현금·예약금 없음")
+	var company_rect := company.get_global_rect()
+	await _activate(finance)
+	_check("company opens existing P07", _host._finance_window.visible)
+	_key(KEY_ESCAPE)
+	await _layout()
+	_check(
+		"P07 returns to company action", company.visible and root.gui_get_focus_owner() == finance
+	)
+	_check(
+		"P07 preserves company geometry", company.get_global_rect().is_equal_approx(company_rect)
+	)
+
+	for setting: int in [2, 3]:
+		company._apply_setting(setting)
+		await _layout()
+		var width := 354 if setting == 2 else 720
+		for opacity: int in [0, 45]:
+			company.transparency.value = opacity
+			await _layout()
+			_check(
+				"company amount row fits %d/%d" % [width, opacity],
+				company.scroll.get_global_rect().end.x >= fields.rows.unpaid.get_global_rect().end.x
+			)
+			await _capture("DEV032-company-%d-%d" % [width, opacity])
+
+	await _activate(controls.open_assets)
+	_check("assets has its own height", is_equal_approx(assets.size.y, 480.0))
+	var asset_fields: Dictionary = desktop._company_fields.assets
+	_check(
+		"assets separate and share the same observation",
+		(
+			assets.visible
+			and company.visible
+			and asset_fields.cash.content == fields.cash.content
+			and asset_fields.status.content == fields.status.content
+		)
+	)
+	for setting: int in [2, 3]:
+		assets._apply_setting(setting)
+		var width := 354 if setting == 2 else 720
+		for opacity: int in [0, 45]:
+			assets.transparency.value = opacity
+			await _layout()
+			_check(
+				"assets wide or compact %d/%d" % [width, opacity],
+				is_equal_approx(assets.size.x, width)
+			)
+			await _capture("DEV032-assets-%d-%d" % [width, opacity])
+	var asset_back: Button = assets.find_child("AssetsBack", true, false)
+	_check("assets fixed action starts on the left", is_equal_approx(asset_back.position.x, 0.0))
+	await _activate(asset_back)
+	_check(
+		"assets returns to HUD help",
+		(
+			not assets.visible
+			and company.visible
+			and root.gui_get_focus_owner() == controls.open_assets
+		)
+	)
+	_check("company and P07 navigation leave game state alone", _host.session.snapshot() == before)
+
+	_host._activate_window(company)
+	company._apply_setting(2)
+	var fixture := before.duplicate(true)
+	fixture.current.funds.cash = 123456789012
+	fixture.current.funds.available_cash = 123456789012
+	_host.present(fixture)
+	await _layout()
+	_check("company TEST_ONLY long supplied amount", fields.cash.content == "123,456,789,012")
+	fields.rows.available_cash.content = Finance.amount_text(-123456789012)
+	await _layout()
+	_check(
+		"company TEST_ONLY signed formatting",
+		fields.rows.available_cash.content == "−123,456,789,012"
+	)
+	_check(
+		"company TEST_ONLY amount fits narrow row", fields.rows.available_cash.get_line_count() == 1
+	)
+	await _capture("DEV032-company-354-TEST_ONLY")
+	fixture.current.funds.available_cash = -123456789012
+	_host.present(fixture)
+	_check("company contract refuses negative current funds", fields.cash.content == "—")
+	fixture.current.funds = {}
+	_host.present(fixture)
+	_check(
+		"company missing is not zero",
+		fields.cash.content == "—" and fields.rows.unpaid.content == "—"
+	)
+	_host.present(before)
+	_host._close_work("company")
+	_host._show_reading("plan")
+
+
+func _activate(button: Control) -> void:
+	button.grab_focus()
+	await _layout()
+	_key(KEY_ENTER)
+	await _layout()
 
 
 func _verify_wrap(plan: Panel) -> void:

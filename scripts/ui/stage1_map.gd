@@ -231,18 +231,16 @@ class StationNameReader:
 
 	func _ready() -> void:
 		name = "StationNameReader"
-		var title := Label.new()
-		title.text = "후보역 이름 읽기"
-		add_child(title)
 		picker.name = "ReadStationName"
+		picker.accessibility_name = "후보역 이름 읽기"
 		picker.fit_to_longest_item = false
 		picker.clip_text = true
 		picker.get_popup().about_to_popup.connect(_begin_selection)
 		picker.item_selected.connect(_select_item)
-		add_child(picker)
 		detail.name = "StationNameDetail"
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(detail)
+		add_child(picker)
 		visibility_changed.connect(_visibility)
 
 	func clear() -> void:
@@ -711,15 +709,9 @@ static func plan_text(
 	var reasons: Array[String] = []
 	for code: String in route.validation.reason_codes:
 		reasons.append(Operations.reason_text(code))
-	result.validation = (
-		"%d역 · 계획판 %d · %s\n%s"
-		% [
-			route.station_ids.size(),
-			route.plan_revision,
-			"유효" if route.validation.valid else "계획 조건 미충족",
-			" / ".join(reasons)
-		]
-	)
+	result.validation = " / ".join(reasons)
+	if result.validation.is_empty():
+		result.validation = "다음 업무에서 공고와 회사 제안 후보를 확인할 수 있습니다."
 	result.selection = "선택: " + (selected_id if not selected_id.is_empty() else "없음")
 	if not map_valid:
 		result.selection = "선택 정보 확인 중 · 지도·후보 자료 없음"
@@ -733,8 +725,9 @@ static func plan_text(
 				cursor = state.administration[cursor].parent_id
 			result.selection += " / " + " > ".join(path)
 	if route.locked:
-		result.validation += " · 편집 잠금"
-		result.validation += " · 예측은 현재 허용 조건에 따름"
+		result.validation = "역 정보를 열람할 수 있습니다. 예측은 현재 허용 조건에 따릅니다."
+		if not reasons.is_empty():
+			result.validation += "\n" + " / ".join(reasons)
 	result.connections = connection_text(state.edges, route) if map_valid else "지도·후보 자료를 확인 중입니다"
 	return result
 

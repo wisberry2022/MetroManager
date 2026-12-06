@@ -135,6 +135,22 @@ content_margin_right = 8.0
 content_margin_top = 5.0
 content_margin_bottom = 5.0
 
+[sub_resource type="StyleBoxFlat" id="CurrentFundsCard"]
+bg_color = Color(0.922, 0.933, 0.906, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.835, 0.843, 0.812, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxLine" id="CurrentFundsDivider"]
+color = Color(0.835, 0.843, 0.812, 1)
+thickness = 1
+
 [sub_resource type="StyleBoxFlat" id="FinanceActions"]
 bg_color = Color(0.952941, 0.933333, 0.890196, 1)
 content_margin_left = 6.0
@@ -472,3 +488,14 @@ FinanceActions/base_type = &"PanelContainer"
 FinanceActions/styles/panel = SubResource("FinanceActions")
 FinanceActionMessage/base_type = &"StatusText"
 FinanceActionMessage/styles/normal = SubResource("ActionMessage")
+CurrentFundsCard/base_type = &"PanelContainer"
+CurrentFundsCard/styles/panel = SubResource("CurrentFundsCard")
+CompactReadingText/base_type = &"Label"
+CompactReadingText/font_sizes/font_size = 12
+CompactReadingText/styles/normal = SubResource("ClosingText")
+CurrentFundsAmount/base_type = &"Label"
+CurrentFundsAmount/font_sizes/font_size = 18
+CurrentFundsAmount/styles/normal = SubResource("ClosingText")
+CurrentFundsDivider/base_type = &"HSeparator"
+CurrentFundsDivider/constants/separation = 1
+CurrentFundsDivider/styles/separator = SubResource("CurrentFundsDivider")
