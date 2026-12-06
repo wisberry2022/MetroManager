@@ -53,3 +53,28 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) · [EMP-EXT-A](../employee/EMP-EXT-A.md) | 기존 MVP/C01 및 세이브 자동 변경 없음. 새 콘텐츠 적용은 별도 승인과 DPT-10 범위다. |
 
 [후속 이관](OPEN_QUESTIONS.md) · [통합 검토](DPT-01-G_INTEGRATION_REVIEW.md).
+
+## DPT-02 승인 정본과 확장 경계
+
+대조 기준 `74e7379456bd68408094e5339fe443c7cef844fd`. 앞선 DPT-00/01의 원본과 대조 기록은 보존한다.
+
+| 기준선 | 유지·적용 경계 |
+| --- | --- |
+| [DPT-00-B/C](DPT-00-B_LIFECYCLE.md) · [DPT-01-F](DPT-01-F_RESPONSIBILITY_AND_GAPS.md) | 동일 효력 최종 주 소속 판정, 존속과 실제 기능 분리, 조직별 책임·적격 대체·이력 보존. |
+| [EMP-02-A](../employee/EMP-02-A_ORGANIZATION_STRUCTURE.md) · [EMP-02-B](../employee/EMP-02-B_GRADES_POSITIONS_AND_AUTHORITY.md) · [EMP-02-C](../employee/EMP-02-C_JOBS_AND_QUALIFICATIONS.md) · [EMP-02-D](../employee/EMP-02-D_ORGANIZATIONAL_TRANSITIONS.md) | 선택적 하위 팀, 권한 구분, 실제 자격·독립성과 조직 변화·인계 원칙을 유지한다. |
+| [EMP-03-C](../employee/EMP-03-C_TASK_EXECUTION.md) · [EMP-06-D](../employee/EMP-06-D_COMPENSATION.md) | JOB-19·겸임의 실제 가용시간, 기존 급여/수당 및 지급과 비용 귀속 분리를 유지한다. |
+| [EMP-05-A](../employee/EMP-05-A_EMPLOYMENT_RELATIONSHIPS.md) · [EMP-05-B](../employee/EMP-05-B_RECRUITMENT.md) · [EMP-05-C](../employee/EMP-05-C_SELECTION_AND_ENTRY.md) · [EMP-05-F](../employee/EMP-05-F_INTEGRATION_REVIEW.md) | 예정 부서 최초 모집, 자리·예산·계약 재검증, 채용 지연·만료, 종료 확정 자리 후임을 보존한다. [D-Q06](DPT-02-D_STAFFING_CAPACITY.md#dpt-02-d-q06)은 DPT 활성화에만 적용하는 기존 채용 예약의 총점유량 비증가 예외다. [F-Q03](DPT-02-F_TRANSFERS_AND_CONFLICTS.md#dpt-02-f-q03) 내부 발령에는 확대하지 않는다. |
+| [EMP-09-B](../employee/EMP-09-B_EVENT_RECOVERY.md) · [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) | 같은 게임 시각의 유효 변경, 기록·정정·중복 방지 원칙을 유지한다. 세이브 복구와 적용은 DPT-10으로 남기며 기존 MVP/C01은 변경하지 않는다. |
+
+| 후속 모듈 | 이어받을 기획 범위 |
+| --- | --- |
+| DPT-03 | 필요 인력 추정과 실제 처리·생산성 산식 및 집계. |
+| DPT-04 | 실제 결과로부터 승인된 경영 효과. 조직 설치나 직책·정원은 직접 효과가 아니다. |
+| DPT-05 | 표준 팀 기본 업무와 사용자 지정 팀의 세부 허용 조합. |
+| DPT-06 | 설치·규모 한도, 생명주기 세칙, 최초 채용과 실제 부서·자리 효력 접합. |
+| DPT-07 | 실제 근무·교대 일정 및 겸임 시간 편성. |
+| DPT-08 | 지원 요청 우선순위, 협업 기여와 비용 귀속 및 부서 예산. |
+| DPT-09 | 보고·평가의 주기·최신성·예외 기준·정보 공개. |
+| DPT-10 | 시나리오·기존 세이브·이력 보존 및 장기 검증. |
+
+[통합 명세](DPT-02_ORGANIZATION_AND_STAFFING.md) · [통합 검토](DPT-02-G_INTEGRATION_REVIEW.md) · [후속 미결](OPEN_QUESTIONS.md#dpt-02-후속-검토-20개-묶음). 이 표는 착수·구현·적용 승인이나 일정 배정이 아니다.
