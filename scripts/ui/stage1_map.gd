@@ -11,6 +11,28 @@ const MARKER_SURFACE := Color("#EDF0ED")
 const MARKER_ROUTE := Color("#254D7E")
 const MARKER_CANDIDATE := Color("#687887")
 const MARKER_HIT_SIZE := Vector2(32, 32)
+const MAP_INK := Color("#192940")
+const MAP_MUTED := Color("#4F5F73")
+const MAP_PAPER := Color("#FFFCF6")
+const MAP_GRID := Color("#D7DDD8")
+# 이 도형과 투영 오프셋은 W01 행정 경계나 좌표를 대신하지 않는다.
+const SCHEMATIC_COLORS := [
+	Color("#E0E8DEC5"), Color("#EBE7DACB"), Color("#E6E9DFCA"), Color("#DAE4E1CC")
+]
+const SCHEMATIC_OUTLINES := [
+	[Vector2(.03, .18), Vector2(.22, .11), Vector2(.31, .23), Vector2(.25, .42), Vector2(.11, .42)],
+	[Vector2(.40, .04), Vector2(.74, .06), Vector2(.90, .20), Vector2(.70, .31), Vector2(.39, .25)],
+	[Vector2(.01, .51), Vector2(.28, .47), Vector2(.44, .67), Vector2(.33, .92), Vector2(.09, .97)],
+	[
+		Vector2(.55, .43),
+		Vector2(.80, .30),
+		Vector2(1, .48),
+		Vector2(1, .92),
+		Vector2(.71, .88),
+		Vector2(.61, .73)
+	]
+]
+const GRID_RENDER_SHIFT := [11, -8, 9, -8, -12, 8, -6, 10, 4, -14, 9, 0]
 
 var use_station_reading: bool = false
 var markers: Dictionary = {}
@@ -24,11 +46,19 @@ var _enabled: bool = true
 var _readable: bool = false
 var _coverage: Array[Rect2] = []
 var _focused_station: String = ""
+var _station_titles: Dictionary[String, String] = {}
+var _districts: Dictionary[String, String] = {}
+var _project := ""
+var _city := ""
 
 
 func clear_observation() -> void:
 	_enabled = false
 	_stations = []
+	_station_titles.clear()
+	_districts.clear()
+	_project = ""
+	_city = ""
 	_edges = []
 	_stops = []
 	flow_markers.clear()
@@ -46,11 +76,7 @@ func _ready() -> void:
 	if not use_station_reading:
 		custom_minimum_size = Vector2(390, 230)
 	else:
-		var legend := Label.new()
-		legend.text = "후보역 · 계획 순서 / 주황선: 실제 운영선 / 점: 이동 중 통행"
-		legend.position = Vector2(8, 6)
-		legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(legend)
+		clip_contents = true
 	resized.connect(_layout_markers)
 
 
@@ -60,6 +86,8 @@ func present(state: Dictionary, focused_id: String = "", names: Dictionary = {})
 	_stops = state.plan.station_ids
 	_enabled = state.plan.allowed_actions.edit
 	_focused_station = focused_id
+	if use_station_reading:
+		_update_map_labels(state, names)
 	var ids: Array = _stations.map(func(row: Dictionary) -> String: return row.id)
 	for id: String in markers.keys():
 		if id not in ids:
@@ -74,8 +102,14 @@ func present(state: Dictionary, focused_id: String = "", names: Dictionary = {})
 			button.pressed.connect(_request_station.bind(id, true))
 			if use_station_reading:
 				var transparent := StyleBoxEmpty.new()
-				for kind: String in ["normal", "hover", "pressed", "disabled"]:
+				for kind: String in [
+					"normal", "hover", "pressed", "hover_pressed", "disabled", "focus"
+				]:
 					button.add_theme_stylebox_override(kind, transparent)
+				button.mouse_entered.connect(queue_redraw)
+				button.mouse_exited.connect(queue_redraw)
+				button.focus_entered.connect(queue_redraw)
+				button.focus_exited.connect(queue_redraw)
 			add_child(button)
 			markers[id] = button
 		var number: int = _stops.find(id)
@@ -92,6 +126,26 @@ func present(state: Dictionary, focused_id: String = "", names: Dictionary = {})
 	_present_flow(state)
 	_layout_markers()
 	queue_redraw()
+
+
+func _update_map_labels(state: Dictionary, names: Dictionary) -> void:
+	_station_titles.clear()
+	_districts.clear()
+	_city = ""
+	var administration: Dictionary = state.administration
+	var represented: Dictionary[String, bool] = {}
+	for station: Dictionary in _stations:
+		var id: String = station.id
+		_station_titles[id] = names.get(id, id)
+		var ward := Contract.dictionary(administration.get(station.neighborhood_id))
+		var district: String = ward.get("parent_id", "")
+		if district.is_empty():
+			continue
+		_city = Contract.dictionary(administration.get(district)).get("parent_id", _city)
+		# 대표 글자는 승인 소속에서 읽고, 배경 도형과는 결합하지 않는다.
+		if not represented.has(district):
+			_districts[id] = district
+			represented[district] = true
 
 
 func sync_candidate_buttons(grid: GridContainer, buttons: Dictionary, stations: Array) -> void:
@@ -293,10 +347,30 @@ class StationNameReader:
 func _point(id: String) -> Vector2:
 	for station: Dictionary in _stations:
 		if station.id == id:
+			if not use_station_reading:
+				return Vector2(
+					55 + station.x_km * (size.x - 110) / 3, 42 + station.y_km * (size.y - 84) / 2
+				)
+			var narrow := size.x <= 690.0
+			var left := 43.0 if narrow else 73.0
+			var right := size.x - (47.0 if narrow else 76.0)
+			var top := 62.0 if narrow else 105.0
+			var bottom := 255.0 if narrow else maxf(top + 160.0, size.y - 108.0)
 			return Vector2(
-				55 + station.x_km * (size.x - 110) / 3, 42 + station.y_km * (size.y - 84) / 2
+				lerpf(left, right, station.x_km / 3.0),
+				lerpf(top, bottom, station.y_km / 2.0) + _station_render_shift(station)
 			)
 	return Vector2.ZERO
+
+
+func _station_render_shift(station: Dictionary) -> float:
+	var x := int(station.x_km)
+	var y := int(station.y_km)
+	if x < 0 or x > 3 or y < 0 or y > 2:
+		return 0.0
+	if not is_equal_approx(x, station.x_km) or not is_equal_approx(y, station.y_km):
+		return 0.0
+	return GRID_RENDER_SHIFT[y * 4 + x]
 
 
 func _layout_markers() -> void:
@@ -310,25 +384,35 @@ func _layout_markers() -> void:
 
 func _draw() -> void:
 	if use_station_reading:
-		draw_rect(Rect2(Vector2.ZERO, size), MARKER_SURFACE)
+		_draw_cartography()
+	var segments := PackedVector2Array()
 	for edge: Array in _edges:
-		draw_line(_point(edge[0]), _point(edge[1]), Color(0.45, 0.48, 0.52), 1.0)
-	for index: int in range(1, operating_stops.size()):
-		draw_line(
-			_point(operating_stops[index - 1]),
-			_point(operating_stops[index]),
-			Color(0.95, 0.65, 0.2),
-			9.0
-		)
+		if use_station_reading:
+			_add_dashes(segments, _point(edge[0]), _point(edge[1]), 4.0, 6.0)
+		else:
+			draw_line(_point(edge[0]), _point(edge[1]), Color(0.45, 0.48, 0.52), 1.0)
+	if not segments.is_empty():
+		draw_multiline(segments, MARKER_CANDIDATE, 1.5, true)
 	for index: int in range(1, _stops.size()):
 		var a: String = _stops[index - 1]
 		var b: String = _stops[index]
 		var connected: bool = [a, b] in _edges or [b, a] in _edges
-		var color := Color(0.2, 0.8, 0.9) if connected else Color(1.0, 0.4, 0.3)
 		if use_station_reading:
-			color = MARKER_ROUTE if connected else Color("#842D28")
-		draw_line(_point(a), _point(b), color, 4.0)
-
+			if connected:
+				_draw_line_with_ends(_point(a), _point(b), MARKER_ROUTE, 7.0)
+			else:
+				draw_dashed_line(_point(a), _point(b), Color("#842D28"), 4.0, 8.0, true, true)
+		else:
+			var color := Color(0.2, 0.8, 0.9) if connected else Color(1.0, 0.4, 0.3)
+			draw_line(_point(a), _point(b), color, 4.0)
+	for index: int in range(1, operating_stops.size()):
+		var a := _point(operating_stops[index - 1])
+		var b := _point(operating_stops[index])
+		if use_station_reading:
+			_draw_line_with_ends(a, b, Color("#FFFCF6"), 9.0)
+			_draw_line_with_ends(a, b, Color("#203E6A"), 7.0)
+		else:
+			draw_line(a, b, Color(0.95, 0.65, 0.2), 9.0)
 	for marker: Dictionary in flow_markers:
 		draw_circle(
 			_flow_point(marker.path, marker.progress) + Vector2(0, 23), 5.0, Color(1.0, 0.8, 0.25)
@@ -337,30 +421,151 @@ func _draw() -> void:
 		draw_arc(_point(id), 42, 0, TAU, 24, Color(0.95, 0.65, 0.2), 2.0)
 	if use_station_reading:
 		_draw_station_symbols()
+		_draw_map_key()
+
+
+func _draw_line_with_ends(a: Vector2, b: Vector2, ink: Color, width: float) -> void:
+	draw_line(a, b, ink, width, true)
+	draw_circle(a, width * 0.5, ink, true, -1, true)
+	draw_circle(b, width * 0.5, ink, true, -1, true)
+
+
+func _add_dashes(out: PackedVector2Array, a: Vector2, b: Vector2, dash: float, gap: float) -> void:
+	var length := a.distance_to(b)
+	var unit := a.direction_to(b)
+	var distance := 0.0
+	while distance < length:
+		out.append(a + distance * unit)
+		out.append(a + minf(distance + dash, length) * unit)
+		distance += dash + gap
+
+
+func _draw_cartography() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), MARKER_SURFACE)
+	var strokes := PackedVector2Array()
+	for group: int in 3:
+		var direction := 1 if group % 2 else -1
+		for index: int in range(-5, 36):
+			var x := float(index * (74 if group % 2 else 52))
+			var shift := (index % 4) * 9 + group * 5
+			var middle := Vector2(x + direction * (110 + shift), size.y * 0.45)
+			strokes.append_array(
+				PackedVector2Array(
+					[
+						Vector2(x, -30),
+						middle,
+						middle,
+						Vector2(x + direction * (200 + shift), size.y + 30)
+					]
+				)
+			)
+	draw_multiline(strokes, Color("#AEBBAB48"), 1.0, true)
+	for index: int in SCHEMATIC_OUTLINES.size():
+		var outline := PackedVector2Array()
+		for point: Vector2 in SCHEMATIC_OUTLINES[index]:
+			outline.append(point * size)
+		draw_colored_polygon(outline, SCHEMATIC_COLORS[index])
+		outline.append(outline[0])
+		draw_polyline(outline, MAP_GRID, 1.0, true)
+	var font := get_theme_default_font()
+	var title := "도시 지도" if _city.is_empty() else "%s 도시 지도" % _city
+	draw_string(font, Vector2(24, 37), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, MAP_INK)
+	var subtitle := "W01 역·소속·연결 · 배경 구획은 개략도 · 후보역 %d개" % _stations.size()
+	draw_string(font, Vector2(24, 59), subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MAP_MUTED)
+	for id: String in _districts:
+		draw_string(
+			font,
+			_point(id) - Vector2(15, 32),
+			_districts[id],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			12,
+			MAP_MUTED
+		)
 
 
 func _draw_station_symbols() -> void:
 	var font := get_theme_default_font()
-	var ink := Color("#192940")
 	for id: String in markers:
+		var button: Button = markers[id]
 		var center := _point(id)
-		var stop := _stops.find(id)
-		var stroke := MARKER_ROUTE if stop >= 0 else MARKER_CANDIDATE
-		var fill := Color("#E9EEF5") if id == _focused_station else Color("#FFFCF6")
+		var stop := operating_stops.find(id)
+		if stop < 0:
+			stop = _stops.find(id)
+		var selected := id == _focused_station
+		var emphasized := selected or button.has_focus() or button.is_hovered()
+		var stroke := MARKER_ROUTE if stop >= 0 or emphasized else MARKER_CANDIDATE
+		var fill := Color("#203E6A") if stop >= 0 or selected else MAP_PAPER
 		draw_circle(center, 14, fill, true, -1, true)
 		draw_arc(center, 13, 0.0, TAU, 24, stroke, 2, true)
+		if button.has_focus() or selected:
+			draw_arc(center, 16, 0.0, TAU, 32, Color("#1D63AD"), 3, true)
 		var caption := str(stop + 1) if stop >= 0 else id.trim_prefix("S")
-		if caption.length() > 3:
-			caption = "·"
-		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var ink := MAP_INK if fill == MAP_PAPER else Color.WHITE
+		var digits := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		draw_string(
-			font, center + Vector2(-width * 0.5, 4), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink
+			font,
+			center + Vector2(-digits * 0.5, 4),
+			caption,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			12,
+			ink
 		)
+		var text: String = _station_titles.get(id, id)
+		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12
+		var left := clampf(center.x - width * 0.5, 0, maxf(0, size.x - width))
+		var tag := Rect2(left, center.y + 19, width, 25)
+		var tag_fill := Color("#203E6A") if emphasized else MAP_PAPER
+		draw_rect(tag, tag_fill)
+		draw_rect(tag, stroke if emphasized else MAP_GRID, false, 1.0)
+		draw_string(
+			font,
+			tag.position + Vector2(6, 17),
+			text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			12,
+			Color.WHITE if emphasized else MAP_INK
+		)
+
+
+func _draw_map_key() -> void:
+	var font := get_theme_default_font()
+	var active := "계획 노선"
+	if not operating_stops.is_empty():
+		active = "운영 노선" if _project.is_empty() else "%s 운영 노선" % _project
+	var labels := [active, "연결 후보", "선택 역", "개략 배경 · 소속은 역 정보"]
+	var widths: Array[float] = []
+	var total := 20.0
+	for label: String in labels:
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 26
+		widths.append(width)
+		total += width
+	var panel := Rect2(24, size.y - 50, total, 32)
+	draw_rect(panel, MAP_PAPER)
+	draw_rect(panel, MAP_GRID, false, 1.0)
+	var start := panel.position + Vector2(10, 17)
+	for index: int in labels.size():
+		match index:
+			0:
+				draw_line(start, start + Vector2(16, 0), MARKER_ROUTE, 3.0)
+			1:
+				draw_dashed_line(start, start + Vector2(16, 0), MARKER_CANDIDATE, 2.0, 4.0)
+			2:
+				draw_arc(start + Vector2(8, 0), 4, 0, TAU, 16, MARKER_ROUTE, 2.0, true)
+			3:
+				draw_rect(Rect2(start + Vector2(2, -4), Vector2(12, 8)), SCHEMATIC_COLORS[0])
+		draw_string(
+			font, start + Vector2(21, 4), labels[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MAP_INK
+		)
+		start.x += widths[index]
 
 
 func _present_flow(state: Dictionary) -> void:
 	flow_markers.clear()
 	operating_stops = []
+	_project = ""
 	station_flow.clear()
 	var value := Operations.operation(state)
 	if value.is_empty() or not value.service_ready:
@@ -372,6 +577,7 @@ func _present_flow(state: Dictionary) -> void:
 		if not id is String or not markers.has(id):
 			return
 	operating_stops = stops.duplicate()
+	_project = value.source.get("project_id", "")
 	var clock: Dictionary = state.clock
 	if not clock.get("remainder") is int:
 		return

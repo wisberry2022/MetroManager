@@ -284,11 +284,11 @@ func _common_windows(host: Control) -> void:
 	var map_bounds: Rect2 = host.map_view.get_global_rect()
 	_expect("DR04/same_theme_resource", plan.theme == finance.theme, true)
 	_expect("DR04/same_panel_scene", plan.scene_file_path, finance.scene_file_path)
+	host._show_reading("plan")
 	await _capture_dr04("S01_initial")
-	var title: Control = plan.title_label
 	var original_position := plan.position
 	var original_size := plan.size
-	_drag_panel(title.get_global_rect().get_center(), Vector2(-50, 0), false)
+	_drag_panel(plan.title_label.get_global_rect().get_center(), Vector2(-50, 0), false)
 	_expect("DR04/drag_moves_window", plan.position.x < original_position.x, true)
 	var handle: Control = plan.get_node("Inset/Stack/Footer/Resize")
 	_drag_panel(handle.get_global_rect().get_center(), Vector2(-40, -54))
@@ -349,9 +349,11 @@ func _overlapping_settings_menu(plan: Panel, finance: Panel) -> void:
 	finance._apply_setting(2)
 	await process_frame
 	var rear_title: Label = plan.title_label
-	var rear_text_left := rear_title.get_global_rect().position.x + 24.0
-	var shift := rear_text_left - settings.get_global_rect().get_center().x
-	_drag_panel(finance.title_label.get_global_rect().get_center(), Vector2(shift, 0))
+	var corner: Control = finance.footer.get_node("Resize")
+	_drag_panel(corner.get_global_rect().get_center(), Vector2(0, -90))
+	var aim := rear_title.get_global_rect().position + Vector2(24, 12)
+	var shift := aim - settings.get_global_rect().get_center()
+	_drag_panel(finance.title_label.get_global_rect().get_center(), shift)
 	await process_frame
 	_expect("DR04/settings_window_width", finance.size.x, 354.0)
 	var position := settings.get_global_rect()
