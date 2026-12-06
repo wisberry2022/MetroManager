@@ -2,6 +2,7 @@ extends RefCounted
 ## 공통 업무줄, 창 표시 순서 및 읽기 전용 회사 정보를 조립한다.
 
 const WorkPanel = preload("res://scripts/ui/work_panel.gd")
+const WordWrapLabel = preload("res://scripts/ui/word_wrap_label.gd")
 const WorkPanelScene = preload("res://scenes/ui/work_panel.tscn")
 const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 const ReadingScroll = preload("res://scripts/ui/stage1_reading_scroll.gd")
@@ -10,12 +11,22 @@ const Operations = preload("res://scripts/ui/operations_view.gd")
 
 const WORK_NAMES := {"plan": "노선 계획", "business": "사업 관리", "company": "회사 정보", "finance": "재무/보고"}
 const WINDOW_TITLES := {
-	"plan": "노선 계획 · S01",
+	"plan": "계획 브리핑",
 	"business": "사업 관리",
 	"company": "회사 정보",
-	"finance": "재무·보고 · P07",
-	"assets": "총자산 도움말"
+	"finance": "영업 브리핑",
+	"assets": "회사 재정 상태"
 }
+const WINDOW_CAPTIONS := {
+	"plan": "S01 · 노선 계획",
+	"business": "신규 사업",
+	"company": "회사 현황",
+	"finance": "P07 · 재무·보고",
+	"assets": "총 자산 상세"
+}
+const WINDOW_SLOTS := [
+	Vector2(1, 18), Vector2(0, 44), Vector2(0.5, 96), Vector2(1, 145), Vector2(0, 184)
+]
 const PAGE_TITLES := {
 	"business": "사업 유형",
 	"tenders": "공공입찰",
@@ -29,10 +40,12 @@ var buttons: Dictionary[String, Button] = {}
 var business_page := "business"
 var chooser: GridContainer
 var _root: Control
-var _description: Label
+var _work_hint: Label
+var _hint_key := ""
+var _slots: Dictionary[String, int] = {}
 var _openers: Dictionary[String, Control] = {}
-var _finance_labels: Array[Label] = []
-var _funds_labels: Array[Label] = []
+var _finance_labels: Array[WordWrapLabel] = []
+var _funds_labels: Array[WordWrapLabel] = []
 
 
 func setup(root: Control) -> void:
@@ -45,26 +58,116 @@ func build_header(
 	_make_workbar(header, toggle)
 	for key: String in buttons:
 		controls["open_" + key] = buttons[key]
-	var hud := HFlowContainer.new()
+	var surface := PanelContainer.new()
+	surface.theme_type_variation = &"HudSurface"
+	header.add_child(surface)
+	var hud := HBoxContainer.new()
 	hud.custom_minimum_size.y = 60
-	header.add_child(hud)
-	Operations.add_text(hud, labels, "title", "MetroManager")
+	hud.add_theme_constant_override("separation", 0)
+	surface.add_child(hud)
+	_build_brand(hud, labels)
+	_hud_gap(hud)
+	_build_time_panel(hud, controls, labels, act)
+	_hud_gap(hud)
+	_build_asset_summary(hud, controls, labels, toggle)
+
+
+func _hud_gap(hud: HBoxContainer) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 12
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(gap)
+
+
+func _build_brand(hud: HBoxContainer, labels: Dictionary) -> void:
+	var brand := HBoxContainer.new()
+	brand.add_theme_constant_override("separation", 11)
+	hud.add_child(brand)
+	var emblem := PanelContainer.new()
+	emblem.theme_type_variation = &"HudEmblem"
+	emblem.custom_minimum_size = Vector2(36, 36)
+	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	brand.add_child(emblem)
+	var icon := WorkIcon.new()
+	icon.kind = "plan"
+	icon.light = true
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emblem.add_child(icon)
+	var identity := VBoxContainer.new()
+	identity.add_theme_constant_override("separation", 1)
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	brand.add_child(identity)
+	Operations.add_text(identity, labels, "title", "시철 회사")
+	labels.title.theme_type_variation = &"HudHeading"
+	labels.title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_add_hud_text(identity, "MetroManager · 도시 C01", &"HudText")
+
+
+func _build_time_panel(
+	hud: HBoxContainer, controls: Dictionary, labels: Dictionary, act: Callable
+) -> void:
+	var surface := PanelContainer.new()
+	surface.theme_type_variation = &"HudClockSurface"
+	surface.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud.add_child(surface)
+	var time := HBoxContainer.new()
+	time.add_theme_constant_override("separation", 10)
+	surface.add_child(time)
+	var readout := VBoxContainer.new()
+	readout.custom_minimum_size.x = 131
+	readout.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	readout.add_theme_constant_override("separation", 1)
+	time.add_child(readout)
+	Operations.add_text(readout, labels, "clock", "게임 시간 확인 중")
+	Operations.add_text(readout, labels, "clock_status", "자료 없음")
+	labels.clock.theme_type_variation = &"HudReadout"
+	labels.clock_status.theme_type_variation = &"HudText"
+	labels.clock.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.clock_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var time_actions := HBoxContainer.new()
+	time_actions.add_theme_constant_override("separation", 7)
+	time.add_child(time_actions)
 	for action: String in ["pause", "resume"]:
 		var text := "정지" if action == "pause" else "재개"
-		Operations.add_action(hud, controls, action, text, act.bind(action))
+		Operations.add_action(time_actions, controls, action, text, act.bind(action))
+		controls[action].theme_type_variation = &"HudToggleButton"
+		controls[action].custom_minimum_size = Vector2(47, 32)
+		controls[action].accessibility_name = "게임 시간 " + text
+	var speeds := HBoxContainer.new()
+	speeds.add_theme_constant_override("separation", 3)
+	time_actions.add_child(speeds)
 	for speed: int in [1, 2, 4]:
+		var key := "speed%d" % speed
 		Operations.add_action(
-			hud, controls, "speed%d" % speed, "%d×" % speed, act.bind("speed", {"value": speed})
+			speeds, controls, key, "%d×" % speed, act.bind("speed", {"value": speed})
 		)
-	Operations.add_text(hud, labels, "clock", "게임 시간 확인 중")
-	Operations.add_text(hud, labels, "asset", "총 자산 — · 자산 평가 자료 미공급")
-	for key: String in ["title", "clock", "asset"]:
-		labels[key].theme_type_variation = &"HudText"
-	for key: String in ["pause", "resume", "speed1", "speed2", "speed4"]:
-		controls[key].theme_type_variation = &"WorkbarButton"
-	Operations.add_action(hud, controls, "open_assets", "?", toggle.bind("assets"))
+		controls[key].theme_type_variation = &"HudButton"
+		controls[key].custom_minimum_size = Vector2(33, 32)
+		controls[key].toggle_mode = true
+		controls[key].accessibility_name = "게임 배속 %d배" % speed
+
+
+func _build_asset_summary(
+	hud: HBoxContainer, controls: Dictionary, labels: Dictionary, toggle: Callable
+) -> void:
+	var assets := HBoxContainer.new()
+	assets.alignment = BoxContainer.ALIGNMENT_END
+	assets.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hud.add_child(assets)
+	Operations.add_text(assets, labels, "asset", "총 자산 —")
+	labels.asset.theme_type_variation = &"HudReadout"
+	labels.asset.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.asset.size_flags_horizontal = Control.SIZE_SHRINK_END
+	labels.asset.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	labels.asset_status = _add_hud_text(assets, "자산 평가 자료 미공급", &"HudAssetStatus")
+	labels.asset_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.asset_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Operations.add_action(assets, controls, "open_assets", "?", toggle.bind("assets"))
 	controls.open_assets.custom_minimum_size = Vector2(32, 32)
-	controls.open_assets.theme_type_variation = &"WorkbarButton"
+	controls.open_assets.theme_type_variation = &"HudButton"
 	controls.open_assets.tooltip_text = "총자산과 현재 자금 도움말"
 	controls.open_assets.accessibility_name = controls.open_assets.tooltip_text
 
@@ -72,11 +175,12 @@ func build_header(
 func _make_workbar(parent: Control, toggle: Callable) -> void:
 	var bar := HBoxContainer.new()
 	bar.custom_minimum_size.y = 48
+	bar.add_theme_constant_override("separation", 2)
 	parent.add_child(bar)
-	_description = Label.new()
-	_description.theme_type_variation = &"WorkbarHint"
-	_description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var leading := Control.new()
+	leading.custom_minimum_size.x = 6
+	leading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(leading)
 	for key: String in WORK_NAMES:
 		var button := Button.new()
 		button.name = key.capitalize() + "Work"
@@ -89,6 +193,7 @@ func _make_workbar(parent: Control, toggle: Callable) -> void:
 		buttons[key] = button
 		var icon := WorkIcon.new()
 		icon.kind = key
+		icon.name = "Icon"
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(icon)
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -96,7 +201,18 @@ func _make_workbar(parent: Control, toggle: Callable) -> void:
 		button.mouse_entered.connect(_show_description.bind(key))
 		button.focus_exited.connect(_clear_description.bind(key))
 		button.mouse_exited.connect(_clear_description.bind(key))
-	bar.add_child(_description)
+		button.toggled.connect(func(_open: bool) -> void: icon.queue_redraw())
+
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 8.0
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(gap)
+	_work_hint = Label.new()
+	_work_hint.theme_type_variation = &"WorkbarHint"
+	_work_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_work_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(_work_hint)
+	_work_hint.hide()
 
 
 func create_panel(key: String, close: Callable, update_geometry: Callable) -> WorkPanel:
@@ -114,11 +230,20 @@ func open_panel(key: String) -> WorkPanel:
 	var panel := panels[key]
 	if not panel.visible:
 		_openers[key] = _root.get_viewport().gui_get_focus_owner()
+		var available: Array[int] = [0, 1, 2, 3, 4]
+		for visible_key: String in panels:
+			if panels[visible_key].visible and _slots.has(visible_key):
+				available.erase(_slots[visible_key])
+		_slots[key] = available.front()
+	panel.caption_label.text = WINDOW_CAPTIONS[key]
+	var slot: Vector2 = WINDOW_SLOTS[_slots[key]]
 	var width := 548.0 if key == "finance" else 454.0
 	if key == "business":
-		panel.open_window("사업 관리 · " + PAGE_TITLES[business_page], 760, false, 452)
+		panel.open_window(
+			"사업 관리 · " + PAGE_TITLES[business_page], 760, slot.x == 1, 452, slot.y, slot.x == 0.5
+		)
 	else:
-		panel.open_window(WINDOW_TITLES[key], width, key != "finance")
+		panel.open_window(WINDOW_TITLES[key], width, slot.x == 1, 0, slot.y, slot.x == 0.5)
 	update_buttons()
 	return panel
 
@@ -258,11 +383,12 @@ func update_buttons() -> void:
 	for key: String in buttons:
 		var button := buttons[key]
 		var open := panels.has(key) and panels[key].visible
-		button.set_pressed_no_signal(open)
-		button.tooltip_text = WORK_NAMES[key] + (" · 열림" if open else " · 닫힘")
-		button.accessibility_name = button.tooltip_text
-		if button.has_focus() or button.is_hovered():
-			_show_description(key)
+		if button.button_pressed != open:
+			button.set_pressed_no_signal(open)
+			button.get_node("Icon").queue_redraw()
+		button.accessibility_name = WORK_NAMES[key] + (" · 열림" if open else " · 닫힘")
+		if _hint_key == key:
+			_work_hint.text = button.accessibility_name
 
 
 func build_chooser(body: Control, controls: Dictionary, entries: Dictionary) -> void:
@@ -315,32 +441,33 @@ func present_clock(
 	shown: Dictionary, regions: Dictionary, labels: Dictionary, controls: Dictionary
 ) -> void:
 	var fixture: Variant = shown.get("fixture_label", "")
-	labels.title.text = "MetroManager"
+	labels.title.text = "시철 회사"
 	if fixture is String and not fixture.is_empty():
 		labels.title.text += " · 검증 전용: " + fixture
-	labels.clock.text = "게임 시간 확인 중 · 자료 없음"
+	labels.clock.text = "게임 시간 확인 중"
+	labels.clock_status.text = "자료 없음"
+	var paused: bool = regions.clock and shown.clock.paused
 	if regions.clock:
 		var clock: Dictionary = shown.clock
 		labels.clock.text = (
-			"게임일 %d %02d:%02d · %s · %d×"
-			% [
-				clock.day_id,
-				(clock.simulation_minute / 60) % 24,
-				clock.simulation_minute % 60,
-				"일시정지" if clock.paused else "진행 중",
-				clock.speed
-			]
+			"게임일 %d · %02d:%02d"
+			% [clock.day_id, (clock.simulation_minute / 60) % 24, clock.simulation_minute % 60]
 		)
+		labels.clock_status.text = "일시정지" if paused else "진행 중"
+	var active: Button = controls.resume if paused else controls.pause
+	var other: Button = controls.pause if paused else controls.resume
+	var had_focus := other.has_focus()
 	for action: String in ["pause", "resume"]:
 		controls[action].disabled = not Contract.action_allowed(shown, regions, action)
+	other.hide()
+	active.show()
+	if had_focus and not active.disabled:
+		active.grab_focus()
 	for speed: int in [1, 2, 4]:
+		var button: Button = controls["speed%d" % speed]
 		var enabled := Contract.action_allowed(shown, regions, "speed")
-		controls["speed%d" % speed].disabled = (
-			not enabled or speed not in shown.allowed_actions.speed
-		)
-		controls["speed%d" % speed].text = (
-			("[%d×]" if regions.clock and shown.clock.speed == speed else "%d×") % speed
-		)
+		button.disabled = not enabled or speed not in shown.allowed_actions.speed
+		button.set_pressed_no_signal(regions.clock and shown.clock.speed == speed)
 
 
 func present_company(state: Dictionary, funds_valid: bool) -> void:
@@ -352,8 +479,8 @@ func present_company(state: Dictionary, funds_valid: bool) -> void:
 		status = "현재 자금 · 관측 게임분 %d" % state.current.simulation_minute
 		amounts = Finance.funds_text(state.current.funds)
 	for index: int in _finance_labels.size():
-		_finance_labels[index].text = status
-		_funds_labels[index].text = amounts
+		_finance_labels[index].content = status
+		_funds_labels[index].content = amounts
 
 
 func _fit_choices() -> void:
@@ -361,25 +488,36 @@ func _fit_choices() -> void:
 
 
 func _show_description(key: String) -> void:
-	_description.text = buttons[key].tooltip_text
+	_hint_key = key
+	_work_hint.text = buttons[key].accessibility_name
+	_work_hint.show()
 
 
 func _clear_description(key: String) -> void:
 	var button := buttons[key]
-	if (
-		not button.has_focus()
-		and not button.is_hovered()
-		and _description.text == button.tooltip_text
-	):
-		_description.text = ""
+	if _hint_key != key or button.has_focus() or button.is_hovered():
+		return
+	_hint_key = ""
+	_work_hint.hide()
+	for other: String in buttons:
+		if buttons[other].has_focus() or buttons[other].is_hovered():
+			_show_description(other)
+			break
 
 
-func _add_text(parent: Control, value: String, variation: StringName = &"Label") -> Label:
+func _add_hud_text(parent: Control, value: String, variation: StringName) -> Label:
 	var label := Label.new()
 	label.text = value
 	label.theme_type_variation = variation
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
+	return label
+
+
+func _add_text(parent: Control, value: String, variation: StringName = &"Label") -> WordWrapLabel:
+	var label := WordWrapLabel.new()
+	label.theme_type_variation = variation
+	parent.add_child(label)
+	label.content = value
 	return label
 
 
@@ -387,38 +525,35 @@ class WorkIcon:
 	extends Control
 
 	var kind: String
+	var light := false
 
 	func _draw() -> void:
-		var origin := (size - Vector2(22, 22)) / 2.0
-		var ink := Color("#192940")
+		var ink := Color("#203E6A")
+		var button := get_parent() as Button
+		var scale_factor := 1.0
+		if light:
+			ink = Color.WHITE
+		elif button != null and button.button_pressed:
+			ink = Color("#1262A6")
+			scale_factor = 1.12
+		var icon_scale := Vector2.ONE * scale_factor
+		draw_set_transform((size - Vector2(22, 22) * scale_factor) / 2.0, 0.0, icon_scale)
 		match kind:
 			"plan":
-				draw_polyline(
-					PackedVector2Array(
-						[origin + Vector2(3, 17), origin + Vector2(11, 7), origin + Vector2(19, 12)]
-					),
-					ink,
-					2,
-					true
-				)
-				for point: Vector2 in [Vector2(3, 17), Vector2(11, 7), Vector2(19, 12)]:
-					draw_circle(origin + point, 2.5, ink, true, -1, true)
+				draw_rect(Rect2(4, 5, 2, 13), ink)
+				draw_rect(Rect2(4, 16, 14, 2), ink)
+				draw_arc(Vector2(5, 5), 2.5, 0.0, TAU, 16, ink, 2.0, true)
+				draw_circle(Vector2(18, 18), 2.0, ink, true, -1, true)
 			"business":
-				draw_rect(Rect2(origin + Vector2(2, 7), Vector2(18, 13)), ink, false, 2)
-				draw_rect(Rect2(origin + Vector2(7, 3), Vector2(8, 4)), ink, false, 2)
-				draw_line(origin + Vector2(2, 12), origin + Vector2(20, 12), ink, 2)
+				draw_rect(Rect2(4, 8, 14, 10), ink, false, 2)
+				draw_rect(Rect2(8, 4, 6, 4), ink, false, 2)
+				draw_rect(Rect2(4, 12, 14, 2), ink)
 			"company":
-				draw_rect(Rect2(origin + Vector2(4, 3), Vector2(14, 17)), ink, false, 2)
-				for y: float in [8.0, 12.0, 16.0]:
-					draw_line(origin + Vector2(8, y), origin + Vector2(14, y), ink, 2)
+				draw_rect(Rect2(6, 4, 10, 14), ink, false, 2)
+				draw_rect(Rect2(2, 18, 18, 2), ink)
+				for y: float in [7.0, 12.0, 17.0]:
+					draw_rect(Rect2(6, y, 10, 1), ink)
 			"finance":
-				draw_polyline(
-					PackedVector2Array(
-						[origin + Vector2(3, 3), origin + Vector2(3, 19), origin + Vector2(20, 19)]
-					),
-					ink,
-					2,
-					true
-				)
-				for bar: Vector2 in [Vector2(7, 13), Vector2(12, 9), Vector2(17, 5)]:
-					draw_line(origin + bar, origin + Vector2(bar.x, 17), ink, 2)
+				draw_rect(Rect2(5, 4, 12, 14), ink, false, 2)
+				for y: float in [8.0, 12.0]:
+					draw_rect(Rect2(8, y, 6, 2), ink)

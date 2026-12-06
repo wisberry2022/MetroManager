@@ -63,7 +63,7 @@ static func read_key(scroll: ScrollContainer, panel: Control, event: InputEvent)
 	var owner := panel.get_viewport().gui_get_focus_owner()
 	if owner == null or not panel.is_ancestor_of(owner):
 		return false
-	if owner is OptionButton or owner is LineEdit or owner is TextEdit:
+	if owner is OptionButton or owner is LineEdit or owner is TextEdit or owner is Slider:
 		return false
 	# 읽기 중 화면 밖의 기존 포커스로 자동 복귀하지 않게 한다.
 	scroll.follow_focus = false

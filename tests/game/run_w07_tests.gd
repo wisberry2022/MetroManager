@@ -475,7 +475,7 @@ func _test_station_names() -> void:
 		view.controls.predict.disabled,
 		not state.allowed_actions.predict
 	)
-	_expect("DR04/asset_not_provided", view._labels.asset.text.contains("자산 평가 자료 미공급"), true)
+	_expect("DR04/asset_not_provided", view._labels.asset_status.text == "자산 평가 자료 미공급", true)
 	_expect("F03/picker_order", reader.picker.get_item_metadata(11), "S12")
 	reader.picker.get_popup().about_to_popup.emit()
 	reader.picker.item_selected.emit(4)

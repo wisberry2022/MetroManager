@@ -1,6 +1,7 @@
 extends MarginContainer
 ## S01 및 P07 업무 창을 연결한다. 화면은 공급값만 소비한다.
 
+const WordWrapLabel = preload("res://scripts/ui/word_wrap_label.gd")
 const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 const Session = preload("res://scripts/ui/stage1_session.gd")
 const TenderPanel = preload("res://scenes/tender_panel.tscn")
@@ -68,8 +69,6 @@ func _ready() -> void:
 	_bound_session = session
 	_scope = session.observation_scope()
 	_observation = Contract.inspect(null, _scope, -1)
-	for side: String in ["left", "right", "top", "bottom"]:
-		add_theme_constant_override("margin_" + side, 12)
 	_desktop.setup(_workspace)
 	var header: VBoxContainer = $Shell/HeaderSurface/Header
 	$Shell/HeaderSurface.resized.connect(_fit_header)
@@ -149,7 +148,11 @@ func _ready() -> void:
 	finance_view.query_requested.connect(_query_business)
 	finance_view.refresh_requested.connect(_refresh_finance)
 	var right := _plan_window.body
-	_label(right, "validation", "계획 확인 중")
+	var validation := WordWrapLabel.new()
+	validation.name = "validation"
+	right.add_child(validation)
+	validation.content = "계획 확인 중"
+	_labels.validation = validation
 	_label(right, "connections", "")
 	_label(right, "prediction", "예측: 미계산")
 	Operations.add_action(
@@ -220,7 +223,7 @@ func _fit_business() -> void:
 
 
 func _fit_header() -> void:
-	var top: float = $Shell/HeaderSurface.size.y + 6
+	var top: float = $Shell/HeaderSurface.size.y
 	_workspace.offset_top = top
 	$Shell/MapLayer.offset_top = top
 	_fit_map_input()
@@ -350,7 +353,7 @@ func present(state: Variant) -> bool:
 		station_reader.clear()
 		_list_stops = []
 		plan_list.clear()
-		_labels.validation.text = "계획 자료를 확인하지 못했습니다"
+		_labels.validation.content = "계획 자료를 확인하지 못했습니다"
 		_labels.selection.text = "선택 정보 확인 중"
 		_labels.connections.text = ""
 		_disable_plan()
@@ -376,7 +379,7 @@ func present(state: Variant) -> bool:
 		_previous_disclosure.set_pressed_no_signal(false)
 	_render_result(region.command)
 	_fit_map_input()
-	if owned_focus and not Contract.focus_valid(owner):
+	if owned_focus and not Contract.focus_valid(get_viewport().gui_get_focus_owner()):
 		var fallback := _fallback(_reading_context().screen)
 		if fallback != null:
 			fallback.grab_focus()
@@ -428,6 +431,8 @@ func _render_plan(state: Dictionary) -> void:
 		candidate_buttons, names, _observation.regions.map, _selected_id
 	)
 	var text := MapView.plan_text(state, route, _selected_id, _observation.regions.map)
+	_labels.validation.content = text.validation
+	text.erase("validation")
 	for key: String in text:
 		_labels[key].text = text[key]
 
