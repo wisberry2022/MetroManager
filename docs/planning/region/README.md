@@ -18,3 +18,7 @@
 RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의 지표·조사·갱신 세칙은 [의존성](DEPENDENCIES.md)과 [미결 사항](OPEN_QUESTIONS.md)을 따른다.
 
 [PLN-059 티켓](../tasks/PLN-059_RIF01_POPULATION.md) · [PLN-059 결과](../tasks/PLN-059_RESULT.md)
+
+## RIF-02 지역 경제 정보
+
+[RIF-02 v1.0](RIF-02_ECONOMY.md)는 지역 경제 정책 72건의 승인 정본이다. [결정 색인](RIF-02_DECISION_INDEX.md) · [통합 검토·기대 검증 48건·미결 20개](RIF-02-G_INTEGRATION_REVIEW.md) · [PLN-061 티켓](../tasks/PLN-061_RIF02_ECONOMY.md) · [결과](../tasks/PLN-061_RESULT.md). 제품 검증은 NOT_RUN이다. 기존 정책 101건을 보존하며 누적 정책 173건, 기대 사례 124건이다.
