@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=36 format=3]
+[gd_resource type="Theme" load_steps=38 format=3]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(1, 0.988235, 0.964706, 1)
@@ -24,11 +24,35 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.407843, 0.470588, 0.529412, 1)
+border_color = Color(0.309804, 0.372549, 0.45098, 1)
 content_margin_left = 8.0
 content_margin_right = 8.0
 content_margin_top = 8.0
 content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="WorkPanelControl"]
+bg_color = Color(1, 0.988235, 0.964706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.309804, 0.372549, 0.45098, 1)
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="WorkPanelControlActive"]
+bg_color = Color(0.913725, 0.933333, 0.960784, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.309804, 0.372549, 0.45098, 1)
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="Selection"]
 bg_color = Color(0.913725, 0.933333, 0.960784, 1)
@@ -381,7 +405,14 @@ HudToggleButton/styles/normal = SubResource("HudToggle")
 HudToggleButton/styles/hover = SubResource("HudPressed")
 HudToggleButton/styles/pressed = SubResource("HudPressed")
 HudToggleButton/styles/focus = SubResource("HudFocus")
+WorkPanelTool/base_type = &"Button"
+WorkPanelTool/font_sizes/font_size = 12
+WorkPanelTool/styles/normal = SubResource("WorkPanelControl")
+WorkPanelTool/styles/hover = SubResource("WorkPanelControlActive")
+WorkPanelTool/styles/hover_pressed = SubResource("WorkPanelControlActive")
+WorkPanelTool/styles/pressed = SubResource("WorkPanelControlActive")
 WorkPanelCaption/base_type = &"StatusText"
+WorkPanelCaption/colors/font_color = Color(0.25098, 0.313725, 0.396078, 1)
 WorkPanelCaption/font_sizes/font_size = 12
 WorkPanelCaption/styles/normal = SubResource("TitleText")
 WindowTransparency/base_type = &"HSlider"
