@@ -35,3 +35,13 @@
 | 대표 수단 분담률 / 철도 시장 점유율 | 목적 이동 전체 중 수단 비중 / 같은 범위의 철도 시장 내 회사 비중 | [RIF-03-D-Q05](RIF-03_TRANSPORT.md#rif-03-d-q05) · [RIF-03-D-Q14](RIF-03_TRANSPORT.md#rif-03-d-q14) |
 | 접근성 / 활동 기회 | 도달 가능성과 이동 부담 / 도달 가능한 일자리·시설 등의 규모 | [RIF-03-E-Q01](RIF-03_TRANSPORT.md#rif-03-e-q01) · [RIF-03-E-Q08](RIF-03_TRANSPORT.md#rif-03-e-q08) |
 | 조건부 전망 | 확보 자료와 사업 가정에 따른 예상. 실제 미래치가 아님 | [RIF-03-G-Q09](RIF-03_TRANSPORT.md#rif-03-g-q09) · [RIF-03-G-Q11](RIF-03_TRANSPORT.md#rif-03-g-q11) |
+
+## RIF-04 참조 용어
+
+| 용어 | 구분 | 근거 |
+|---|---|---|
+| 목적별 매력도 / 종합 매력도 | 거주·입지·방문의 개별 환경 평가 / 개요·비교용 지표 | [RIF-04-A-Q02](RIF-04_ATTRACTIVENESS.md#rif-04-a-q02) · [RIF-04-B-Q09](RIF-04_ATTRACTIVENESS.md#rif-04-b-q09) |
+| 절대 수준 / 상대 경쟁력 | 자체 환경 / 비교 가능한 다른 지역에 대한 경쟁 위치 | [RIF-04-B-Q06](RIF-04_ATTRACTIVENESS.md#rif-04-b-q06) |
+| 활동 선호 / 수용 능력 | 지역을 선택하려는 경향 / 실제 활동을 허용하는 자원·시설 조건 | [RIF-04-C-Q02](RIF-04_ATTRACTIVENESS.md#rif-04-c-q02) · [RIF-04-D-Q06](RIF-04_ATTRACTIVENESS.md#rif-04-d-q06) · [RIF-04-E-Q08](RIF-04_ATTRACTIVENESS.md#rif-04-e-q08) |
+| 실질 접근성 순증 / 회사 추정 기여 | 기존 교통망 대비 실제 추가 편익 / 불확실성을 가진 사업 기여 추정 | [RIF-04-F-Q05](RIF-04_ATTRACTIVENESS.md#rif-04-f-q05) · [RIF-04-F-Q11](RIF-04_ATTRACTIVENESS.md#rif-04-f-q11) |
+| 실제 변화 이력 / 확보 정보 이력 | 지역 세계의 상태 기록 / 해당 시점에 회사가 확보한 정보 기록 | [RIF-04-H-Q10](RIF-04_ATTRACTIVENESS.md#rif-04-h-q10) |
