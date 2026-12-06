@@ -26,3 +26,11 @@ RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의
 ## RIF-03 지역 교통 정보
 
 [RIF-03 v1.0](RIF-03_TRANSPORT.md)는 범용 POST-MVP 정책 90건의 승인 정본이다. [통합 명세](RIF-03_TRANSPORT.md) · [결정 색인](RIF-03_DECISION_INDEX.md) · [통합 검토](RIF-03-H_INTEGRATION_REVIEW.md) · [티켓](../tasks/PLN-063_RIF03_TRANSPORT.md) · [결과](../tasks/PLN-063_RESULT.md) · [기대 검증 62건](RIF-03-H_INTEGRATION_REVIEW.md#expected-cases) · [미결 24개](RIF-03-H_INTEGRATION_REVIEW.md#open-questions). 지역 기획 누적 승인 정책은 263건, 기대 사례는 186건이다. 시나리오 적용·제품 구현은 별도이며 제품 검증은 NOT_RUN이다.
+
+## RIF-04 지역 매력도
+
+[RIF-04 v1.0](RIF-04_ATTRACTIVENESS.md)은 범용 POST-MVP 지역 매력도의 OWNER 승인 정본이다. A~H 96건 전부 B안, I 신규 0건, [기대 검증 36건](RIF-04-I_INTEGRATION_REVIEW.md#expected-cases) NOT_RUN, [미결 18개](RIF-04-I_INTEGRATION_REVIEW.md#open-questions) OPEN. REG-00 및 RIF-00~03을 포함한 지역 기획 누적은 승인 359건·기대 검증 222건이다.
+
+[승인 명세](RIF-04_ATTRACTIVENESS.md) · [결정 색인](RIF-04_DECISION_INDEX.md) · [통합 검토](RIF-04-I_INTEGRATION_REVIEW.md) · [작업 티켓](../tasks/PLN-065_RIF04_ATTRACTIVENESS.md) · [결과](../tasks/PLN-065_RESULT.md)
+
+시나리오 적용·제품 구현·기존 저장 전환은 별도 승인 범위다.

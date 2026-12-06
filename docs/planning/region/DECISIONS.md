@@ -37,6 +37,9 @@ OWNER가 각 문항에 답변한 정책 승인과, 공식 게시 및 조건부 �
 | RIF-01 | 44 | 32 | [색인](RIF-01_DECISION_INDEX.md) |
 | RIF-02 | 72 | 48 | [색인](RIF-02_DECISION_INDEX.md) |
 | RIF-03 | 90 | 62 | [정본](RIF-03_TRANSPORT.md) · [결정 색인](RIF-03_DECISION_INDEX.md) · [기대 검증 62건](RIF-03-H_INTEGRATION_REVIEW.md#expected-cases) |
-| 합계 | 263 | 186 | 기대 사례 수는 실행·통과 건수가 아니다. |
+| RIF-04 | 96 | 36 | [정본](RIF-04_ATTRACTIVENESS.md) · [결정 색인](RIF-04_DECISION_INDEX.md) · [기대 검증](RIF-04-I_INTEGRATION_REVIEW.md#expected-cases) |
+| 합계 | 359 | 222 | 기대 사례 수는 실행·통과 건수가 아니다. |
 
 RIF-03은 A~G 전체 B안이며 H의 신규 정책은 없다.
+
+RIF-04는 A~H 전체 B안이며 I는 신규 정책 없이 통합 검토만 수행했다. [RIF-04 후속 미결](RIF-04-I_INTEGRATION_REVIEW.md#open-questions).
