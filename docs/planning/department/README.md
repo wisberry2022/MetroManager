@@ -11,4 +11,9 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 [**DPT-01 표준 부서 유형 및 직무 v1.0**](DPT-01_STANDARD_DEPARTMENTS.md)은 DPT-00의 승인 기준을 유지하고 표준 부서 10종과 공통 표준 직무 24종으로 확장한다. A~F 승인 정책 61건, 기대 검증 60건(NOT_RUN), 후속 검토 20개 묶음(OPEN)이다.
 
 - [결정 색인](DPT-01_DECISION_INDEX.md) · [통합 정합성 및 기대 검증](DPT-01-G_INTEGRATION_REVIEW.md) · [공식 티켓](../tasks/PLN-064_DEPARTMENT_TYPES_AND_JOBS.md) · [결과 보고서](../tasks/PLN-064_RESULT.md)
-- 다음 설계는 DPT-02 부서장·팀장·하위 조직 및 직원 배정 체계다. 이 색인은 후속 정책 채택, 실제 구현, 시나리오 활성화 또는 출시를 승인하지 않는다.
+- 다음 조직·인력 설계의 정본은 아래 DPT-02다. 이 색인은 후속 정책 채택, 실제 구현, 시나리오 활성화 또는 출시를 승인하지 않는다.
+
+[**DPT-02 부서 조직·정원 및 인력 배치 v1.0**](DPT-02_ORGANIZATION_AND_STAFFING.md)은 직책·대행, 하위 팀, 보고·권한, 정원·자리, 배치·겸임, 이동·책임 충돌을 다룬다. A~F 승인 51건, G 신규 0건, 기대 검증 60건 전부 `NOT_RUN`, 후속 검토 20개 묶음 `OPEN`이다.
+
+- [결정 색인](DPT-02_DECISION_INDEX.md) · [통합 검토](DPT-02-G_INTEGRATION_REVIEW.md) · [기대 검증](DPT-02_EXPECTED_VALIDATION.md) · [후속 미결](OPEN_QUESTIONS.md#dpt-02-후속-검토-20개-묶음) · [공식 티켓](../tasks/PLN-066_DEPARTMENT_ORGANIZATION_AND_STAFFING.md) · [결과](../tasks/PLN-066_RESULT.md)
+- 후속 주제 DPT-03의 생산성과 필요 인력 세부 산식은 별도 결정이다. DPT-02가 기존 MVP/C01·세이브를 자동 변경하거나 다음 모듈·제품 구현을 승인하지 않는다.
