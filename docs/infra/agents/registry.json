@@ -758,15 +758,15 @@
       "agent_id": "AGT-PLN-0017",
       "department": "PLN",
       "generation": 2,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Department Management planning",
       "session_scope": "PLANNING-DEPARTMENT-MANAGEMENT",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0015",
       "activated_at": "2026-12-06T14:51:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-06T16:50:28+09:00",
       "role_observed_on": "2026-12-06",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-06",
       "owner_approval_ref": "docs/infra/tasks/INF-029_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-029_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-029_DEPARTMENT_PLANNING_SUCCESSION.md#handoff-record",
@@ -774,10 +774,11 @@
         "docs/infra/tasks/INF-029_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer",
         "docs/infra/tasks/INF-029_DEPARTMENT_PLANNING_SUCCESSION.md#handoff-record",
         "docs/planning/tasks/PLN-062_RESULT.md",
-        "https://github.com/wisberry2022/MetroManager/pull/277"
+        "https://github.com/wisberry2022/MetroManager/pull/277",
+        "docs/infra/tasks/INF-031_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer"
       ],
-      "record_version": 1,
-      "notes": "INF-029 records the Owner-confirmed second-generation Department Management planning successor to AGT-PLN-0015, effective 2026-12-06T14:51:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve DPT-00 v1.0 approved policies and continue DPT-01 through DPT-10 planning within the existing scope, with Owner-participatory question-by-question decisions. DPT-01-A's five proposals and the detailed module arrangement remain unapproved; succession does not approve policy or product implementation. PLN-062 is merged through replacement PR #277; original PR #276 is closed without merge. INF directly read restricted handoff HOF-20261206-PLN-0015-PENDING and observed the successor's reading reply. The successor's latest-main and mandatory-source review was deferred in that reply; completion is NOT_VERIFIED. Final acknowledgement of confirmed ID/effectiveness and actual work-start timestamps are NOT_RECORDED and are not backdated. session_kind remains UNCONFIRMED. Completed PLN-062 Git authority does not transfer to new work. Existing employee/HR, company-state, Region/RIF and MVP/C01 responsibilities and approvals remain separate. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication."
+      "record_version": 2,
+      "notes": "INF-029 records the Owner-confirmed second-generation Department Management planning successor to AGT-PLN-0015, effective 2026-12-06T14:51:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve DPT-00 v1.0 approved policies and continue DPT-01 through DPT-10 planning within the existing scope, with Owner-participatory question-by-question decisions. DPT-01-A's five proposals and the detailed module arrangement remain unapproved; succession does not approve policy or product implementation. PLN-062 is merged through replacement PR #277; original PR #276 is closed without merge. INF directly read restricted handoff HOF-20261206-PLN-0015-PENDING and observed the successor's reading reply. The successor's latest-main and mandatory-source review was deferred in that reply; completion is NOT_VERIFIED. Final acknowledgement of confirmed ID/effectiveness and actual work-start timestamps are NOT_RECORDED and are not backdated. session_kind remains UNCONFIRMED. Completed PLN-062 Git authority does not transfer to new work. Existing employee/HR, company-state, Region/RIF and MVP/C01 responsibilities and approvals remain separate. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication. INF-031: Owner explicitly delegated successor ID and effective-time selection to INF for this registration through main merge. After collision and handoff review, INF assigned AGT-PLN-0019, Department Management generation 3, and designated 2026-12-06T16:50:28+09:00 as the identical retirement/start effect. This is a newly designated effect under the specific delegation, not an inferred past work or handoff timestamp. Preserve original activation, lineage, author and approval history. PLN-064 / DPT-01 was merged via PR #281. Restricted prepared handoff was directly read and successor's handoff-reading reply observed; latest-main review and final acknowledgement are NOT_VERIFIED, actual acknowledgement/work-start timestamps NOT_RECORDED."
     },
     {
       "agent_id": "AGT-PLN-0018",
@@ -803,6 +804,31 @@
       ],
       "record_version": 1,
       "notes": "Owner confirmed Region and Regional Information planning generation 6, successor to AGT-PLN-0016, effective 2026-12-06T16:20:00+09:00 under INF-009 ordinary succession. Preserve REG-00 and RIF-00 through RIF-03: 263 approved policies and 186 expected product cases, not executed test results. RIF-03 has 90 approved policies, 62 expected cases NOT_RUN and 24 open groups. RIF-04 is a proposed next topic, not a new policy or publication approval. Handoff preparation report was directly read; original file body, final handoff identifier and successor acknowledgement are NOT_VERIFIED. Actual acknowledgement/work-start timestamps are NOT_RECORDED. Completed PLN-063 Git approval is not reused for new work; other planning, HQ, design and development scopes remain separate. ACHC NOT_ASSESSED and T1-T10 NOT_RUN under ordinary succession. Registration records the Owner lifecycle decision, not technical identity or approval authentication."
+    },
+    {
+      "agent_id": "AGT-PLN-0019",
+      "department": "PLN",
+      "generation": 3,
+      "status": "ACTIVE",
+      "role": "Game Designer / Department Management planning",
+      "session_scope": "PLANNING-DEPARTMENT-MANAGEMENT",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0017",
+      "activated_at": "2026-12-06T16:50:28+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-06",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-031_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-031_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer",
+      "handoff_ref": "docs/infra/tasks/INF-031_DEPARTMENT_PLANNING_SUCCESSION.md#handoff-record",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-031_DEPARTMENT_PLANNING_SUCCESSION.md#owner-transfer",
+        "docs/infra/tasks/INF-031_DEPARTMENT_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/planning/tasks/PLN-064_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/pull/281"
+      ],
+      "record_version": 1,
+      "notes": "Under Owner's explicit INF-031 delegation to select the successor ID and effective time, INF assigned Department Management planning generation 3, predecessor AGT-PLN-0017, effective 2026-12-06T16:50:28+09:00. Preserve DPT-00 and DPT-01: 102 approved policies and 100 expected cases NOT_RUN; DPT-01 has 61 approved policies, 60 expected cases NOT_RUN and 20 open follow-up groups. Continue DPT-02 through DPT-10 planning; initial focus DPT-OQ-005/006, department heads, team leads, subteams, staffing and assignment. Policy adoption, publication and product implementation require their own valid decisions. INF directly read HOF-20261206-PLN-0017-PENDING and observed successor's handoff-reading reply. Final confirmed-ID/effect acknowledgement and latest-main source review are NOT_VERIFIED; actual acknowledgement/work-start timestamps NOT_RECORDED, not backdated. Completed PLN-064 Git authority does not transfer. Other employee/HR, Region/RIF, company-state, HQ, design and development scopes stay separate. session_kind UNCONFIRMED; ACHC NOT_ASSESSED and T1-T10 NOT_RUN under INF-009 ordinary succession. Lifecycle status is not identity or approval authentication."
     }
   ],
   "unresolved_identity_checks": [
