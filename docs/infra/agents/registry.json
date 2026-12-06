@@ -701,6 +701,30 @@
       ],
       "record_version": 1,
       "notes": "INF-025 records the Owner-confirmed fourth-generation Region (REG) and Regional Information (RIF) planning successor to AGT-PLN-0012, effective 2026-12-06T10:44:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve REG-00, RIF-00 and RIF-01 approved baselines, dependencies and open decisions. RIF-02 remains a follow-up recommendation, not a newly approved publication or implementation. INF directly read the restricted handoff original HOF-20261206-PLN-0012-TBD and observed the successor's handoff-reading reply. At that reply, direct latest-main/policy review was not completed; a final source-review acknowledgement and actual work-start timestamps are NOT_RECORDED and must not be inferred or backdated. session_kind remains UNCONFIRMED. Completed PLN-059 Git authority does not transfer to new work. Existing MVP, employee/HR and company-state scopes remain separate. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication."
+    },
+    {
+      "agent_id": "AGT-PLN-0015",
+      "department": "PLN",
+      "generation": 1,
+      "status": "ACTIVE",
+      "role": "Game Designer / Department Management planning",
+      "session_scope": "PLANNING-DEPARTMENT-MANAGEMENT",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": null,
+      "activated_at": "2026-12-06T12:03:01.011+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-06",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-027_PLANNING_AGENT_REGISTRATION.md#owner-assignment",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-027_PLANNING_AGENT_REGISTRATION.md#owner-assignment",
+      "handoff_ref": null,
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-027_PLANNING_AGENT_REGISTRATION.md#owner-assignment",
+        "docs/infra/agents/REGISTRY_TRANSITION_RULES.md#planning-topic-start",
+        "docs/planning/README.md"
+      ],
+      "record_version": 1,
+      "notes": "INF-027 records Owner-confirmed AGT-PLN-0015 for the new independent Department Management planning topic, generation 1 with no predecessor. Owner explicitly stated this is not a succession. Owner designated the ID-confirmation message time as activation effectiveness; its source record 2026-12-06T03:03:01.011Z corresponds to 2026-12-06T12:03:01.011+09:00. Preserve the existing 27 agents and their histories, including AGT-PLN-0013 RETIRED and AGT-PLN-0014 ACTIVE. This assignment does not automatically transfer the entire employee/HR scope or change approved EMP-02, company-state, Region/RIF or MVP policies. Scope overlaps require the existing coordination process. session_kind remains UNCONFIRMED. Topic-specific source-review completion and actual work-start timestamps are NOT_RECORDED and are not backdated from activation. INF-016 permits assigned planning topic work without extra handoff/exam/INF/HQ acceptance or waiting for registry merge. Planning Git execution and product/policy approval remain separate from the INF registration authority. Provenance remains REPORT_ONLY with identity_authenticated=false, approval_authenticated=false and enforcement_enabled=false."
     }
   ],
   "unresolved_identity_checks": [
