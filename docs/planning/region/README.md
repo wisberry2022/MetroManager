@@ -22,3 +22,7 @@ RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의
 ## RIF-02 지역 경제 정보
 
 [RIF-02 v1.0](RIF-02_ECONOMY.md)는 지역 경제 정책 72건의 승인 정본이다. [결정 색인](RIF-02_DECISION_INDEX.md) · [통합 검토·기대 검증 48건·미결 20개](RIF-02-G_INTEGRATION_REVIEW.md) · [PLN-061 티켓](../tasks/PLN-061_RIF02_ECONOMY.md) · [결과](../tasks/PLN-061_RESULT.md). 제품 검증은 NOT_RUN이다. 기존 정책 101건을 보존하며 누적 정책 173건, 기대 사례 124건이다.
+
+## RIF-03 지역 교통 정보
+
+[RIF-03 v1.0](RIF-03_TRANSPORT.md)는 범용 POST-MVP 정책 90건의 승인 정본이다. [통합 명세](RIF-03_TRANSPORT.md) · [결정 색인](RIF-03_DECISION_INDEX.md) · [통합 검토](RIF-03-H_INTEGRATION_REVIEW.md) · [티켓](../tasks/PLN-063_RIF03_TRANSPORT.md) · [결과](../tasks/PLN-063_RESULT.md) · [기대 검증 62건](RIF-03-H_INTEGRATION_REVIEW.md#expected-cases) · [미결 24개](RIF-03-H_INTEGRATION_REVIEW.md#open-questions). 지역 기획 누적 승인 정책은 263건, 기대 사례는 186건이다. 시나리오 적용·제품 구현은 별도이며 제품 검증은 NOT_RUN이다.

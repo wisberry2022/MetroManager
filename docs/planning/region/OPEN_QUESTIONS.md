@@ -23,3 +23,7 @@
 ## PLN-061 지역 경제 후속 세칙
 
 [RIF-02 v1.0](RIF-02_ECONOMY.md) 기준선은 승인되었다. 위 표의 경제 지표 관련 미결은 실제 분류·수치·적용·공개 세칙을 뜻한다. [RIF-02-G의 미결 20개 묶음](RIF-02-G_INTEGRATION_REVIEW.md#open-questions)이 RIF-02 후속 목록이다. 기존 보류와 다른 분야의 미결 결정은 유지한다.
+
+## PLN-063 지역 교통 후속 세칙
+
+[RIF-03 v1.0](RIF-03_TRANSPORT.md)의 기본 정책은 승인되었다. 세부 데이터·산출·공개·시나리오 적용은 [RIF-03-H의 미결 24개 묶음](RIF-03-H_INTEGRATION_REVIEW.md#open-questions)을 따른다. 기존 보류 및 RIF-02 미결 항목은 자동 종료하지 않는다.

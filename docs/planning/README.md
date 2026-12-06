@@ -19,5 +19,5 @@
 |---|---|
 | 회사 내부 상태값 | [통합 설계서·상세 명세·승인 이력](company-state/README.md) |
 | 직원 및 인사관리 시스템 | [EMP-xx 모듈 명세·결정·의존성](employee/README.md) |
-| 지역 및 지역 정보 | [REG-00·RIF-00 승인 명세·결정·의존성](region/README.md) |
+| 지역 및 지역 정보 | [REG-00·RIF-00~03 승인 명세·결정·의존성](region/README.md) |
 | 부서 관리 | [DPT-00 승인 명세·결정·의존성](department/README.md) |

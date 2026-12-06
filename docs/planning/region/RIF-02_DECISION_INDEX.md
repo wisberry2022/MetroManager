@@ -78,3 +78,7 @@ v1.0 · PLN-061 · AGT-PLN-0014 · 2026-12-06 KST · 범용 POST-MVP · A~F 전 
 | [RIF-02-F-Q11](RIF-02-F_ECONOMY_INFORMATION.md#rif-02-f-q11) | B | 비교와 정렬 | RIF-02-T05, RIF-02-T47 |
 | [RIF-02-F-Q12](RIF-02-F_ECONOMY_INFORMATION.md#rif-02-f-q12) | B | 경영 보고와 알림 | RIF-02-T14, RIF-02-T47 |
 | [RIF-02-F-Q13](RIF-02-F_ECONOMY_INFORMATION.md#rif-02-f-q13) | B | 철도 기여 정보 | RIF-02-T48 |
+
+## 후속 참조 · PLN-063
+
+[RIF-03 결정 색인](RIF-03_DECISION_INDEX.md) · [RIF-03-C-Q06](RIF-03_TRANSPORT.md#rif-03-c-q06) · [RIF-03-E-Q12](RIF-03_TRANSPORT.md#rif-03-e-q12) · [RIF-03-F-Q15](RIF-03_TRANSPORT.md#rif-03-f-q15). 기존 경제 승인 ID와 기대 검증 상태는 유지한다.

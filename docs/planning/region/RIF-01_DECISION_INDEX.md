@@ -89,3 +89,7 @@ v1.0 · PLN-059 · AGT-PLN-0012 · 2026-12-06 KST · 범용 POST-MVP · [통합 
 | RIF-01-T30 | [RIF-01-E-Q05](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q05), [RIF-01-E-Q06](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q06) | 동일 조사 보고서를 열람하고 조건부 전망을 비교 | 조사값은 재생성하지 않고 추정·범위·가정을 드러내며 미래 실제값을 보장하지 않는다. |
 | RIF-01-T31 | [RIF-01-E-Q07](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q07), [RIF-01-E-Q08](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q08) | 장기 진행 후 과거 통계가 정정됨 | 핵심 이력과 당시 판단 근거를 보존하고 정산·계약을 자동 소급하지 않는다. |
 | RIF-01-T32 | [RIF-01-A-Q06](RIF-01-A_POPULATION_DEFINITION.md#rif-01-a-q06), [RIF-01-B-Q06](RIF-01-B_POPULATION_COMPOSITION.md#rif-01-b-q06), [RIF-01-E-Q06](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q06), [RIF-01-E-Q09](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q09), [RIF-01-E-Q10](RIF-01-E_POPULATION_INFORMATION.md#rif-01-e-q10) | 기준일이 다른 자료, 비공개 집계, 새 공개 자료를 비교·알림 | 다른 기준은 동등 순위에서 제외하며 비교·전망·알림으로 비공개 값이 드러나지 않는다. |
+
+## 후속 참조 · PLN-063
+
+[RIF-03 결정 색인](RIF-03_DECISION_INDEX.md) · [RIF-03-C-Q01](RIF-03_TRANSPORT.md#rif-03-c-q01) · [RIF-03-C-Q07](RIF-03_TRANSPORT.md#rif-03-c-q07) · [RIF-03-E-Q13](RIF-03_TRANSPORT.md#rif-03-e-q13). 기존 인구 승인 ID와 기대 검증 상태는 유지한다.
