@@ -6,6 +6,7 @@
 |---|---|
 | [REG-00 v1.0](REG-00_FOUNDATION.md) | 지역 기반 정책 26건 OWNER 승인, 20개 통합 기대 사례 |
 | [RIF-00 v1.0](RIF-00_FOUNDATION.md) | 지역 정보 기반 정책 31건 OWNER 승인, [기대 사례 24건](RIF-00_DECISION_INDEX.md) |
+| [RIF-01 v1.0](RIF-01_POPULATION.md) | 인구 정보 정책 44건 OWNER 승인, [기대 검증 32건](RIF-01_DECISION_INDEX.md), [통합 검토](RIF-01-F_INTEGRATION_REVIEW.md) |
 | [OWNER 원안 요약](OWNER_CONCEPT.md) | 시철·사철·국철 원안, 국가 목록, 초기 지역 분류의 보류 |
 | [통합 검토](REG-00-F_INTEGRATION_REVIEW.md) | 정책 수준 정적 검토, 제품 시험 미실행 |
 | [공통 용어](GLOSSARY.md) · [의존성](DEPENDENCIES.md) · [미결·보류](OPEN_QUESTIONS.md) | 후속 기획 기준 |
@@ -15,3 +16,5 @@
 [PLN-057 티켓](../tasks/PLN-057_RIF00_FOUNDATION.md) · [PLN-057 결과](../tasks/PLN-057_RESULT.md)
 
 RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의 지표·조사·갱신 세칙은 [의존성](DEPENDENCIES.md)과 [미결 사항](OPEN_QUESTIONS.md)을 따른다.
+
+[PLN-059 티켓](../tasks/PLN-059_RIF01_POPULATION.md) · [PLN-059 결과](../tasks/PLN-059_RESULT.md)
