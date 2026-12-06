@@ -91,3 +91,19 @@ EMP-06은 인사·승진·임금, 실제 급여·평가 기준을 이어받는�
 ## EMP-09 · PLN-047 통합과 장기 밸런스
 
 [통합 명세](EMP-09_INTEGRATION_AND_BALANCE.md) · [정책·검증 색인](EMP-09_DECISION_INDEX.md). A·B는 EMP-00의 이력·시나리오 경계와 선행 명세의 시간·책임·고용 규칙을 사용한다. C는 EMP-01의 성격과 EMP-08의 제안 자격·시위 및 파업 요건에 의존한다. D는 EMP-04의 처우 상한·공개 범위, EMP-08의 공개·실제 피해 기록, 회사 평가의 사회적 책임·이용자 신뢰 기준을 연결한다. E는 EMP-04~07의 실제 만족도·이탈 기회·복지 비용·관측 부담을 장기 비교하고, EMP-08~09 노사 사건이 운행에 도달하기까지 각 단계를 분리해 측정한다. 시나리오별 기능 묶음의 실제 채택과 인피니트 설정 항목은 개별 적용 결정에 남는다. 기존 세이브 전환·부분 복구 실험, 360게임일 플레이, 실제 이탈·제안·파업·결행 빈도, 소규모 회사의 평판 민감도, 대규모 처리 성능과 알림 사용성은 제품 검증 범위다.
+
+## EMP-EXT 도입 의존성
+
+[EMP-EXT-B](EMP-EXT-B.md)의 묶음은 기존 모듈을 대체하지 않는다. 아래는 명세 대조용 연결이며 묶음 전체를 필수로 강제하는 표가 아니다. 회사·시나리오별 필수 기능/자료 인벤토리는 EXT-OPEN-09다.
+
+| 묶음 | 승인 원본 | 의존성 경계 |
+|---|---|---|
+| 01 기본 인사 | [EMP-00](EMP-00_FOUNDATION.md) · [EMP-01](EMP-01_ATTRIBUTES.md) · [EMP-02](EMP-02_ORGANIZATION.md) · [EMP-05](EMP-05_EMPLOYMENT.md) · [EMP-06](EMP-06_HR_AND_COMPENSATION.md) | 유효 조직·신원·계약·기초 지급. |
+| 02 업무·운영 | [EMP-01](EMP-01_ATTRIBUTES.md) · [EMP-02](EMP-02_ORGANIZATION.md) · [EMP-03](EMP-03_PRODUCTIVITY.md) · [EMP-05](EMP-05_EMPLOYMENT.md) · [C01 배치](C01_EMP_SHIFT_AND_HANDOVER.md) | 실제 자리·인력·시간·자격·연속 운영. |
+| 03 만족도·관계 | [EMP-03](EMP-03_PRODUCTIVITY.md) · [EMP-04](EMP-04_SATISFACTION.md) · [EMP-04-E](EMP-04-E_AGGREGATION_AND_DISCLOSURE.md) · [EMP-05](EMP-05_EMPLOYMENT.md) | 실제 자료, 승인 적용 여부와 보호된 관측. |
+| 04 고급 인사 | [EMP-02](EMP-02_ORGANIZATION.md) · [EMP-04](EMP-04_SATISFACTION.md) · [EMP-05](EMP-05_EMPLOYMENT.md) · [EMP-06](EMP-06_HR_AND_COMPENSATION.md) · [EMP-06-E](EMP-06-E_DELEGATION_AND_COUNSELING.md) | 실제 평가·권한·보상 근거 및 의무 보존. |
+| 05 복지 | [EMP-04-E](EMP-04-E_AGGREGATION_AND_DISCLOSURE.md) · [EMP-06](EMP-06_HR_AND_COMPENSATION.md) · [EMP-07](EMP-07_EMPLOYEE_WELFARE.md) · [C01 급식](C01_EMP_CAFETERIA.md) | 실제 수혜·시설·비용과 귀속. C01은 승인 범위만 적용. |
+| 06 노사 | [EMP-04](EMP-04_SATISFACTION.md) · [EMP-05](EMP-05_EMPLOYMENT.md) · [EMP-06](EMP-06_HR_AND_COMPENSATION.md) · [EMP-07](EMP-07_EMPLOYEE_WELFARE.md) · [EMP-08](EMP-08_LABOR_RELATIONS.md) · [EMP-08-A](EMP-08-A_UNION_PETITION.md) · [EMP-08-B](EMP-08-B_VOTING_AND_DISSOLUTION.md) | 설치와 적용 분리, 약정·투표·기존 의무 보존. |
+| 공통 전환 | [EMP-09-A](EMP-09-A_SCENARIO_TRANSITION.md) · [EMP-09-B](EMP-09-B_EVENT_RECOVERY.md) | 승인·자료·중복 확인 → 명시 확인 → 효력 재검증 → 선행 건과 의무 보존. |
+
+[42개 결정별 원본 연결](EMP-EXT_DECISION_INDEX.md) · [공통 경계 대조](EMP-EXT-G.md) · [남은 실제 적용 조건](OPEN_QUESTIONS.md#emp-ext-미결-10건).

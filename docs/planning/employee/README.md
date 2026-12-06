@@ -151,3 +151,9 @@ EMP-00: 정책 16/16, 정적 검토 및 PR #207 main 병합 완료. EMP-01: A~E 
 ## C01 · PLN-058 지정 관제 직원의 징계해고·독립 검토 및 처분 결과 대조
 
 [명세 v1.0](C01_EMP_DISPATCHER_DISMISSAL.md) · [결정·검증 색인](C01_EMP_DISPATCHER_DISMISSAL_DECISION_INDEX.md) · [티켓](../tasks/PLN-058_C01_DISPATCHER_DISMISSAL.md) · [검토 결과](../tasks/PLN-058_RESULT.md). 승인 정책 5건(Y=A, Z=AA, AA=AB), 기대 사례 13건. C01 A~AA 누적 정책 54건. C01 기획 종료 확인은 별도다.
+
+## EMP-EXT · PLN-060 다중 시나리오·인피니트 직원관리
+
+[승인 명세 v1.0](EMP-EXT.md) · [결정 색인](EMP-EXT_DECISION_INDEX.md) · [통합 의존성·기대 검증](EMP-EXT-G.md) · [미결 10건](OPEN_QUESTIONS.md#emp-ext-미결-10건) · [공식 티켓](../tasks/PLN-060_EMP_EXT_PUBLICATION.md) · [결과](../tasks/PLN-060_RESULT.md).
+
+AGT-PLN-0013 · OWNER 승인 A~F B안 42건(3/6/7/8/8/10). G에는 신규 승인 결정이 없고 기대 검증 24건은 NOT_RUN이다. EMP-00~09 승인 315건 및 C01 A~AA 승인 54건, MVP 범위를 보존한다. 실제 프로필 채택·구현·제품 검증은 별도다.
