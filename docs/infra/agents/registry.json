@@ -681,15 +681,15 @@
       "agent_id": "AGT-PLN-0014",
       "department": "PLN",
       "generation": 4,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Region and Regional Information planning",
       "session_scope": "PLANNING-REGION-RIF",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0012",
       "activated_at": "2026-12-06T10:44:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-06T14:13:00+09:00",
       "role_observed_on": "2026-12-06",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-06",
       "owner_approval_ref": "docs/infra/tasks/INF-025_REGION_PLANNING_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-025_REGION_PLANNING_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-025_REGION_PLANNING_SUCCESSION.md#handoff-record",
@@ -697,10 +697,11 @@
         "docs/infra/tasks/INF-025_REGION_PLANNING_SUCCESSION.md#owner-transfer",
         "docs/infra/tasks/INF-025_REGION_PLANNING_SUCCESSION.md#handoff-record",
         "docs/planning/tasks/PLN-059_RESULT.md",
-        "https://github.com/wisberry2022/MetroManager/pull/266"
+        "https://github.com/wisberry2022/MetroManager/pull/266",
+        "docs/infra/tasks/INF-028_REGION_PLANNING_SUCCESSION.md#owner-transfer"
       ],
-      "record_version": 1,
-      "notes": "INF-025 records the Owner-confirmed fourth-generation Region (REG) and Regional Information (RIF) planning successor to AGT-PLN-0012, effective 2026-12-06T10:44:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve REG-00, RIF-00 and RIF-01 approved baselines, dependencies and open decisions. RIF-02 remains a follow-up recommendation, not a newly approved publication or implementation. INF directly read the restricted handoff original HOF-20261206-PLN-0012-TBD and observed the successor's handoff-reading reply. At that reply, direct latest-main/policy review was not completed; a final source-review acknowledgement and actual work-start timestamps are NOT_RECORDED and must not be inferred or backdated. session_kind remains UNCONFIRMED. Completed PLN-059 Git authority does not transfer to new work. Existing MVP, employee/HR and company-state scopes remain separate. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication."
+      "record_version": 2,
+      "notes": "INF-025 records the Owner-confirmed fourth-generation Region (REG) and Regional Information (RIF) planning successor to AGT-PLN-0012, effective 2026-12-06T10:44:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve REG-00, RIF-00 and RIF-01 approved baselines, dependencies and open decisions. RIF-02 remains a follow-up recommendation, not a newly approved publication or implementation. INF directly read the restricted handoff original HOF-20261206-PLN-0012-TBD and observed the successor's handoff-reading reply. At that reply, direct latest-main/policy review was not completed; a final source-review acknowledgement and actual work-start timestamps are NOT_RECORDED and must not be inferred or backdated. session_kind remains UNCONFIRMED. Completed PLN-059 Git authority does not transfer to new work. Existing MVP, employee/HR and company-state scopes remain separate. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication. INF-028 records the Owner-directed retirement effective 2026-12-06T14:13:00+09:00 and succession to AGT-PLN-0016 (generation 5). Preserve the original activation, authorship and approval history. Earlier RIF-02 follow-up wording is historical: PLN-061 / PR #274 is now merged; RIF-03 remains a follow-up recommendation requiring a separate Owner instruction."
     },
     {
       "agent_id": "AGT-PLN-0015",
@@ -725,6 +726,31 @@
       ],
       "record_version": 1,
       "notes": "INF-027 records Owner-confirmed AGT-PLN-0015 for the new independent Department Management planning topic, generation 1 with no predecessor. Owner explicitly stated this is not a succession. Owner designated the ID-confirmation message time as activation effectiveness; its source record 2026-12-06T03:03:01.011Z corresponds to 2026-12-06T12:03:01.011+09:00. Preserve the existing 27 agents and their histories, including AGT-PLN-0013 RETIRED and AGT-PLN-0014 ACTIVE. This assignment does not automatically transfer the entire employee/HR scope or change approved EMP-02, company-state, Region/RIF or MVP policies. Scope overlaps require the existing coordination process. session_kind remains UNCONFIRMED. Topic-specific source-review completion and actual work-start timestamps are NOT_RECORDED and are not backdated from activation. INF-016 permits assigned planning topic work without extra handoff/exam/INF/HQ acceptance or waiting for registry merge. Planning Git execution and product/policy approval remain separate from the INF registration authority. Provenance remains REPORT_ONLY with identity_authenticated=false, approval_authenticated=false and enforcement_enabled=false."
+    },
+    {
+      "agent_id": "AGT-PLN-0016",
+      "department": "PLN",
+      "generation": 5,
+      "status": "ACTIVE",
+      "role": "Game Designer / Region and Regional Information planning",
+      "session_scope": "PLANNING-REGION-RIF",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0014",
+      "activated_at": "2026-12-06T14:13:00+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-06",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-028_REGION_PLANNING_SUCCESSION.md#owner-transfer",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-028_REGION_PLANNING_SUCCESSION.md#owner-transfer",
+      "handoff_ref": "docs/infra/tasks/INF-028_REGION_PLANNING_SUCCESSION.md#handoff-record",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-028_REGION_PLANNING_SUCCESSION.md#owner-transfer",
+        "docs/infra/tasks/INF-028_REGION_PLANNING_SUCCESSION.md#handoff-record",
+        "docs/planning/tasks/PLN-061_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/pull/274"
+      ],
+      "record_version": 1,
+      "notes": "INF-028 records the Owner-confirmed fifth-generation Region (REG) and Regional Information (RIF) planning successor to AGT-PLN-0014, effective 2026-12-06T14:13:00+09:00. Owner specified identical retirement and activation effectiveness. Preserve the approved REG-00, RIF-00, RIF-01 and RIF-02 baselines, dependencies and open decisions. RIF-02 publication is merged under PLN-061 / PR #274; RIF-03 requires a separate Owner start instruction. INF directly read restricted handoff HOF-20261206-PLN-0014-TBD and observed the successor's handoff-reading and latest-main review reply. Some mandatory-source outputs were truncated, so full source-review completion is NOT_VERIFIED. Final acknowledgement of the confirmed ID/effectiveness and actual work-start timestamps are NOT_RECORDED and must not be inferred or backdated. session_kind remains UNCONFIRMED. Completed PLN-061 Git authority does not transfer to new work. Existing MVP/C01, employee/HR, company-state and department-management scopes remain separate. Ordinary INF-009 succession requires no extra acceptance exam or repeated HQ/Owner acceptance. ACTIVE is lifecycle status, not identity or approval authentication."
     }
   ],
   "unresolved_identity_checks": [
