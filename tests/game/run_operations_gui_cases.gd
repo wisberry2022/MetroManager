@@ -290,7 +290,7 @@ func _common_windows(host: Control) -> void:
 	var original_size := plan.size
 	_drag_panel(plan.title_label.get_global_rect().get_center(), Vector2(-50, 0), false)
 	_expect("DR04/drag_moves_window", plan.position.x < original_position.x, true)
-	var handle: Control = plan.get_node("Inset/Stack/Footer/Resize")
+	var handle: Control = plan.get_node("ResizeRight")
 	_drag_panel(handle.get_global_rect().get_center(), Vector2(-40, -54))
 	_expect("DR04/resize_changes_window", plan.size.x < original_size.x, true)
 	_expect("DR04/resize_preserves_map", host.map_view.get_global_rect(), map_bounds)
@@ -349,7 +349,7 @@ func _overlapping_settings_menu(plan: Panel, finance: Panel) -> void:
 	finance._apply_setting(2)
 	await process_frame
 	var rear_title: Label = plan.title_label
-	var corner: Control = finance.footer.get_node("Resize")
+	var corner: Control = finance.get_node("ResizeRight")
 	_drag_panel(corner.get_global_rect().get_center(), Vector2(0, -90))
 	var aim := rear_title.get_global_rect().position + Vector2(24, 12)
 	var shift := aim - settings.get_global_rect().get_center()

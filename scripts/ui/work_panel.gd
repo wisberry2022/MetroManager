@@ -14,6 +14,7 @@ const COMPACT_WIDTH := 354.0
 const WIDE_WIDTH := 720.0
 const TRANSPARENCY_FIRST := 10
 const RESET_PLACEMENT := 4
+const TITLE_LINE_ADVANCE := 25
 const HEADER_SURFACE := Color("#F3EEE3")
 const BODY_SURFACE := Color("#FFFCF6")
 const FOOTER_SURFACE := Color("#FAF6EB")
@@ -43,9 +44,9 @@ var _layout_side := -1.0
 @onready var transparency: HSlider = $Inset/Stack/Header/Tools/Transparency
 @onready var scroll: ReadingScroll = $Inset/Stack/Reading
 @onready var body: VBoxContainer = $Inset/Stack/Reading/Body
-@onready var footer: HBoxContainer = $Inset/Stack/Footer
+@onready var footer: HBoxContainer = $Inset/Stack/FooterInset/Footer
 @onready var _left_grip: Control = $ResizeLeft
-@onready var _right_grip: Control = $Inset/Stack/Footer/Resize
+@onready var _right_grip: Control = $ResizeRight
 @onready var _transparency_value: Label = $Inset/Stack/Header/Tools/Value
 
 
@@ -60,7 +61,10 @@ func _ready() -> void:
 	transparency.focus_entered.connect(queue_redraw)
 	transparency.focus_exited.connect(queue_redraw)
 	var title_font := title_label.get_theme_font("font")
-	title_label.add_theme_constant_override("line_spacing", 25 - int(title_font.get_height(20)))
+	var title_size := title_label.get_theme_font_size("font_size")
+	title_label.add_theme_constant_override(
+		"line_spacing", TITLE_LINE_ADVANCE - roundi(title_font.get_height(title_size))
+	)
 	title_label.clip_text = false
 	close_button.pressed.connect(func() -> void: close_requested.emit())
 	header.gui_input.connect(_drag.bind(Gesture.MOVE))
@@ -139,7 +143,7 @@ func _reset_placement(workspace: Vector2) -> void:
 func _draw() -> void:
 	var alpha := 1.0 - _transparency / 100.0
 	var upper := scroll.get_global_rect().position.y - get_global_rect().position.y
-	var lower := footer.get_global_rect().position.y - get_global_rect().position.y - 4.0
+	var lower := scroll.get_global_rect().end.y - get_global_rect().position.y
 	upper = clampf(upper, 1.0, maxf(size.y - 1.0, 1.0))
 	lower = clampf(lower, upper, maxf(size.y - 1.0, upper))
 	_draw_band(1.0, upper, HEADER_SURFACE, alpha)
@@ -148,11 +152,12 @@ func _draw() -> void:
 	var divider := Color(Color("#DEDCD3"), alpha)
 	draw_line(Vector2(1, upper), Vector2(size.x - 1, upper), divider)
 	draw_line(Vector2(1, lower), Vector2(size.x - 1, lower), divider)
-	if transparency.has_focus():
-		var slider_rect := Rect2(
-			transparency.get_global_position() - global_position, transparency.size
-		)
-		draw_rect(slider_rect.grow(2), Color("#1D63AD"), false, 3.0)
+	# 컨트롤 가장자리와 초점선의 인접 표면도 불투명하게 유지한다.
+	for control: Control in [transparency, settings, close_button]:
+		var area := Rect2(control.get_global_position() - global_position, control.size)
+		draw_rect(area.grow(5.0), HEADER_SURFACE)
+		if control == transparency and transparency.has_focus():
+			draw_rect(area.grow(2.0), Color("#1D63AD"), false, 3.0)
 
 
 func _draw_band(top: float, bottom: float, color: Color, alpha: float) -> void:
@@ -162,8 +167,8 @@ func _draw_band(top: float, bottom: float, color: Color, alpha: float) -> void:
 
 func _draw_grip(grip: Control, left: bool) -> void:
 	var area := Rect2(Vector2.ZERO, grip.size)
-	if get_viewport().gui_get_hovered_control() == grip:
-		grip.draw_rect(area, Color("#E9EEF5"))
+	var hovered := get_viewport().gui_get_hovered_control() == grip
+	grip.draw_rect(area.grow(-2.0), Color("#E9EEF5") if hovered else FOOTER_SURFACE)
 	var direction := 1.0 if left else -1.0
 	var corner := area.end - Vector2(5, 5)
 	if left:
@@ -173,7 +178,7 @@ func _draw_grip(grip: Control, left: bool) -> void:
 			corner - Vector2(0, length),
 			corner + Vector2(direction * length, 0),
 			Color("#4F5F73"),
-			1.0,
+			2.0,
 			true
 		)
 

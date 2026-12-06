@@ -41,10 +41,20 @@ func _run() -> void:
 	_check("asset status", _host._labels.asset_status.text == "자산 평가 자료 미공급")
 	_check("asset help hit area", _host.controls.open_assets.size >= Vector2(32, 32))
 	_check("title 20", plan.title_label.get_theme_font_size("font_size") == 20)
+	var title_font: Font = plan.title_label.get_theme_font("font")
+	var title_advance: int = (
+		roundi(title_font.get_height(20)) + plan.title_label.get_theme_constant("line_spacing")
+	)
+	_check("title line advance 25", title_advance == 25)
+	_check("header controls 32", plan.settings.size.y == 32 and plan.close_button.size.y == 32)
+	_check(
+		"footer fixed after reading",
+		plan.footer.position.y >= 0 and not plan.scroll.is_ancestor_of(plan.footer)
+	)
 	await _capture("00-S01")
 
 	var left: Control = plan.get_node("ResizeLeft")
-	var right: Control = plan.get_node("Inset/Stack/Footer/Resize")
+	var right: Control = plan.get_node("ResizeRight")
 	var x: float = plan.position.x
 	_drag(plan.title_label, Vector2(-32, 8))
 	await _layout()
@@ -118,9 +128,11 @@ func _run() -> void:
 	_check("occluded marker", covered != null and covered.disabled)
 	if covered != null:
 		var selected: String = _host._selected_id
-		_click(covered.get_global_rect().get_center())
-		await _layout()
-		_check("no click through translucent panel", _host._selected_id == selected)
+		for opacity: int in [0, 45]:
+			company.transparency.value = opacity
+			_click(covered.get_global_rect().get_center())
+			await _layout()
+			_check("no click through panel at %d%%" % opacity, _host._selected_id == selected)
 	company.close_button.grab_focus()
 	_key(KEY_TAB, true)
 	await _layout()
