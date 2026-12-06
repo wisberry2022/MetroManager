@@ -428,7 +428,7 @@ func _business_flow() -> void:
 	_expect("P05_return_proposal", _view.visible, true)
 	_expect("P05_return_same_slot", _view.selected_slot, "P-A")
 	var before := _session.snapshot()
-	_host.controls.open_operations.pressed.emit()
+	_host._open_reading("operations")
 	_host.operations_view.controls.finance.pressed.emit()
 	_host.finance_view.controls.first.pressed.emit()
 	_expect("P07_selected_report_day", _session.snapshot().finance_ui.report.day_id, 3)
