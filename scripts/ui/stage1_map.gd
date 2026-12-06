@@ -15,6 +15,13 @@ const MAP_INK := Color("#192940")
 const MAP_MUTED := Color("#4F5F73")
 const MAP_PAPER := Color("#FFFCF6")
 const MAP_GRID := Color("#D7DDD8")
+const TAG_BORDER := Color("#E2E3DF")
+const ROUTE_INK := Color("#203E6A")
+const MAP_FOCUS := Color("#1D63AD")
+const MAP_KEY_INSET := Vector2(24, 18)
+const KEY_PADDING := Vector2(11, 8)
+const KEY_GAP := Vector2(14, 9)
+const KEY_SWATCH_WIDTH := 18.0
 # 이 도형과 투영 오프셋은 W01 행정 경계나 좌표를 대신하지 않는다.
 const SCHEMATIC_COLORS := [
 	Color("#E0E8DEC5"), Color("#EBE7DACB"), Color("#E6E9DFCA"), Color("#DAE4E1CC")
@@ -410,7 +417,7 @@ func _draw() -> void:
 		var b := _point(operating_stops[index])
 		if use_station_reading:
 			_draw_line_with_ends(a, b, Color("#FFFCF6"), 9.0)
-			_draw_line_with_ends(a, b, Color("#203E6A"), 7.0)
+			_draw_line_with_ends(a, b, ROUTE_INK, 7.0)
 		else:
 			draw_line(a, b, Color(0.95, 0.65, 0.2), 9.0)
 	for marker: Dictionary in flow_markers:
@@ -486,7 +493,11 @@ func _draw_cartography() -> void:
 
 func _draw_station_symbols() -> void:
 	var font := get_theme_default_font()
-	for id: String in markers:
+	var ids := markers.keys()
+	if ids.has(_focused_station):
+		ids.erase(_focused_station)
+		ids.append(_focused_station)
+	for id: String in ids:
 		var button: Button = markers[id]
 		var center := _point(id)
 		var stop := operating_stops.find(id)
@@ -495,11 +506,22 @@ func _draw_station_symbols() -> void:
 		var selected := id == _focused_station
 		var emphasized := selected or button.has_focus() or button.is_hovered()
 		var stroke := MARKER_ROUTE if stop >= 0 or emphasized else MARKER_CANDIDATE
-		var fill := Color("#203E6A") if stop >= 0 or selected else MAP_PAPER
+		var fill := ROUTE_INK if stop >= 0 or selected else MAP_PAPER
 		draw_circle(center, 14, fill, true, -1, true)
-		draw_arc(center, 13, 0.0, TAU, 24, stroke, 2, true)
+		draw_arc(
+			center,
+			12.5,
+			0.0,
+			TAU,
+			32,
+			MAP_PAPER if selected else stroke,
+			2 if not selected else 3,
+			true
+		)
 		if button.has_focus() or selected:
-			draw_arc(center, 16, 0.0, TAU, 32, Color("#1D63AD"), 3, true)
+			draw_arc(
+				center, 16, 0.0, TAU, 32, MAP_FOCUS if button.has_focus() else ROUTE_INK, 3, true
+			)
 		var caption := str(stop + 1) if stop >= 0 else id.trim_prefix("S")
 		var ink := MAP_INK if fill == MAP_PAPER else Color.WHITE
 		var digits := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
@@ -513,15 +535,17 @@ func _draw_station_symbols() -> void:
 			ink
 		)
 		var text: String = _station_titles.get(id, id)
-		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12
-		var left := clampf(center.x - width * 0.5, 0, maxf(0, size.x - width))
-		var tag := Rect2(left, center.y + 19, width, 25)
-		var tag_fill := Color("#203E6A") if emphasized else MAP_PAPER
+		var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 16.0
+		var left := clampf(roundf(center.x - width * 0.5), 0, maxf(0, size.x - width))
+		var tag := Rect2(left, roundf(center.y + 19), width, 25)
+		var tag_fill := ROUTE_INK if emphasized else MAP_PAPER
+		draw_rect(Rect2(tag.position + Vector2(0, 1), tag.size), Color("#19294020"))
 		draw_rect(tag, tag_fill)
-		draw_rect(tag, stroke if emphasized else MAP_GRID, false, 1.0)
+		draw_rect(tag, ROUTE_INK if emphasized else TAG_BORDER, false, 1.0)
+		var baseline := (tag.size.y - font.get_height(12)) * 0.5 + font.get_ascent(12)
 		draw_string(
 			font,
-			tag.position + Vector2(6, 17),
+			tag.position + Vector2(8, baseline),
 			text,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
@@ -532,34 +556,72 @@ func _draw_station_symbols() -> void:
 
 func _draw_map_key() -> void:
 	var font := get_theme_default_font()
-	var active := "계획 노선"
+	var entries: Dictionary[StringName, String] = {}
+	if operating_stops.is_empty() or (_stops.size() > 1 and _stops != operating_stops):
+		entries[&"plan"] = "계획 노선"
 	if not operating_stops.is_empty():
-		active = "운영 노선" if _project.is_empty() else "%s 운영 노선" % _project
-	var labels := [active, "연결 후보", "선택 역", "개략 배경 · 소속은 역 정보"]
-	var widths: Array[float] = []
-	var total := 20.0
-	for label: String in labels:
-		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 26
-		widths.append(width)
-		total += width
-	var panel := Rect2(24, size.y - 50, total, 32)
-	draw_rect(panel, MAP_PAPER)
-	draw_rect(panel, MAP_GRID, false, 1.0)
-	var start := panel.position + Vector2(10, 17)
-	for index: int in labels.size():
-		match index:
-			0:
-				draw_line(start, start + Vector2(16, 0), MARKER_ROUTE, 3.0)
-			1:
-				draw_dashed_line(start, start + Vector2(16, 0), MARKER_CANDIDATE, 2.0, 4.0)
-			2:
-				draw_arc(start + Vector2(8, 0), 4, 0, TAU, 16, MARKER_ROUTE, 2.0, true)
-			3:
-				draw_rect(Rect2(start + Vector2(2, -4), Vector2(12, 8)), SCHEMATIC_COLORS[0])
-		draw_string(
-			font, start + Vector2(21, 4), labels[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MAP_INK
+		entries[&"operating"] = "운영 노선" if _project.is_empty() else "%s 운영 노선" % _project
+	entries[&"candidate"] = "연결 후보"
+	entries[&"selected"] = "선택 역"
+	entries[&"schematic"] = "개략 배경 · 소속은 역 정보"
+	var positions: Dictionary[StringName, Vector2] = {}
+	var line_height := ceilf(font.get_height(12))
+	var max_width := size.x - 2.0 * (MAP_KEY_INSET.x + KEY_PADDING.x)
+	var row := Vector2.ZERO
+	var widest := 0.0
+	for kind: StringName in entries:
+		var entry_width := (
+			KEY_SWATCH_WIDTH
+			+ 5.0
+			+ font.get_string_size(entries[kind], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		)
-		start.x += widths[index]
+		if row.x > 0 and row.x + entry_width > max_width:
+			row = Vector2(0, row.y + line_height + KEY_GAP.y)
+		positions[kind] = row
+		widest = maxf(widest, row.x + entry_width)
+		row.x += entry_width + KEY_GAP.x
+	var panel_size := Vector2(
+		2.0 * KEY_PADDING.x + widest, 2.0 * KEY_PADDING.y + row.y + line_height
+	)
+	var panel := Rect2(
+		Vector2(MAP_KEY_INSET.x, size.y - MAP_KEY_INSET.y - panel_size.y), panel_size
+	)
+	draw_rect(panel, MAP_PAPER)
+	draw_rect(panel, Color("#DEDDD4"), false, 1.0)
+	for kind: StringName in entries:
+		var start: Vector2 = panel.position + KEY_PADDING + positions[kind]
+		_draw_key_swatch(kind, start + Vector2(0, line_height * 0.5))
+		draw_string(
+			font,
+			start + Vector2(KEY_SWATCH_WIDTH + 5, font.get_ascent(12)),
+			entries[kind],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			12,
+			MAP_INK
+		)
+
+
+func _draw_key_swatch(kind: StringName, start: Vector2) -> void:
+	var end := start + Vector2(KEY_SWATCH_WIDTH, 0)
+	match kind:
+		&"plan":
+			_draw_line_with_ends(start, end, MARKER_ROUTE, 3.0)
+		&"operating":
+			_draw_line_with_ends(start, end, ROUTE_INK, 5.0)
+			_draw_line_with_ends(start, end, MAP_PAPER, 1.0)
+		&"candidate":
+			var segments := PackedVector2Array()
+			_add_dashes(segments, start, end, 4.0, 3.0)
+			draw_multiline(segments, MAP_MUTED, 2.0, true)
+		&"selected":
+			draw_arc(
+				start + Vector2(KEY_SWATCH_WIDTH * 0.5, 0), 4.5, 0, TAU, 24, ROUTE_INK, 2.0, true
+			)
+		&"schematic":
+			var swatch := Rect2(start + Vector2(3, -4), Vector2(12, 8))
+			draw_rect(swatch, Color("#E0E8DE"))
+			draw_rect(swatch, MARKER_CANDIDATE, false, 1.0)
 
 
 func _present_flow(state: Dictionary) -> void:

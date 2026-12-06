@@ -55,7 +55,7 @@ accessibility_name = "창 배경 투명도"
 tooltip_text = "창 배경 투명도 0~45%"
 
 [node name="Value" type="Label" parent="Inset/Stack/Header/Tools"]
-custom_minimum_size = Vector2(33, 0)
+custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"WorkPanelCaption"
@@ -67,7 +67,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Settings" type="MenuButton" parent="Inset/Stack/Header/Tools"]
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(97, 32)
 layout_mode = 2
 focus_mode = 2
 flat = false
