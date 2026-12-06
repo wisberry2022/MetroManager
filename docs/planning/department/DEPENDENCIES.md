@@ -1,0 +1,37 @@
+# DPT-00 의존성
+
+대조 기준 `038823a6fee2ef0e8d8cb7be25782c655f3275fe`. 원본은 해당 주제에 보존한다. 아래 링크의 고정 SHA는 이번 대조 근거이며 다른 주제의 변경 권한을 부여하지 않는다.
+
+| 원본 | DPT-00 적용 경계 |
+| --- | --- |
+| [EMP-01-E v1.0 · §12](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-01-E_PERSONAL_TRAIT_OBSERVATION_AND_DISCLOSURE.md) | 실제값·관측·열람 권한 분리 및 비공개 정보에 의한 순위·추천 금지. EMP의 개인 평가 구간·30일 조건은 부서 평가에 자동 복제하지 않는다. |
+| [EMP-02-A v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-02-A_ORGANIZATION_STRUCTURE.md) | Q03/Q06의 무인 부서 관련 범위만 DPT 활성화 환경에 한해 개정한다. Q07의 계획형 폐지와 기존 주 소속·겸임 구조 유지. |
+| [EMP-02-C v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-02-C_JOBS_AND_QUALIFICATIONS.md) | 공통 직무 19개 및 노동시간·자격·권한·독립 인력 조건 유지. |
+| [EMP-02-D v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-02-D_ORGANIZATIONAL_TRANSITIONS.md) | 실제 효력, 연계 변경, 독립 확정 퇴사, 업무 인계·권한과 이력 보존 유지. |
+| [EMP-02-E v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-02-E_INTEGRATION_REVIEW.md) | DEP-01~08 및 기본 역할 배정 보존. DPT 활성화 시 인사·시설·전산·회계총무 초기 배치 원칙은 확정됐지만 DEP-ID·명칭 대응, 신규 유형·직무 및 선택 부서 사항은 DPT-01에서 결정한다. |
+| [EMP-03-C v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-03-C_TASK_EXECUTION.md) | 개인 업무 처리·가용시간·품질·위험·실제 협업 효과 및 비중복. 개인 대표 P 집계 7일을 부서 집계에 자동 적용하지 않는다. |
+| [EMP-03-D v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-03-D_LEARNING_AND_EVALUATION.md) | 평가 당시의 단계와 비공개 내부값 및 기존 객관 사실의 구분을 유지한다. |
+| [EMP-04 v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-04_SATISFACTION.md) | 직원 이동과 만족도 및 개인 산식 유지. 부서 만족도 효과의 중복 가산 금지. |
+| [EMP-05-A v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-05-A_EMPLOYMENT_RELATIONSHIPS.md) | CEO 최초 모집, 예정 부서·자리 예약, 고용 효력 전 조건 확인을 보존한다. DPT의 첫 고용/부서 신설 접합은 미결 004·016이다. |
+| [EMP-09-B](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-09-B_EVENT_RECOVERY.md) | 유효 시각·원천·정정 및 중복 방지. DPT 구체 적용·복구는 DPT-10. |
+| [EMP-EXT-A v1.0](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/employee/EMP-EXT-A.md) | 도입 후보와 별도 시나리오 적용 승인 구분. 성장만으로 자동 활성화하지 않는다. |
+| [회사 상태값 v0.35 · §1·§223~225](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/company-state/PLN-004_POST_MVP_COMPANY_STATE_V0_7.md) | 0~10, 말단 평가·직접 자식 평균·정확한 내부 수치 비공개. 5개 평가형/2개 규모형 의미와 첫 적용 기준선을 유지한다. |
+| [REG·RIF 기획 색인](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/region/README.md) | 책임 지역·인력·지역 경제 자료는 후속 연계 후보이며 RIF-02의 지역 경제 정책을 DPT 부서 지표로 자동 환산하지 않는다. |
+| [MVP Gate 2 최종 승인](https://github.com/wisberry2022/MetroManager/blob/038823a6fee2ef0e8d8cb7be25782c655f3275fe/docs/planning/PLN-001_GATE2_FINAL_APPROVAL.md) | MVP·C01 기준선을 변경하지 않는다. 승인 및 제품 검증 범위를 분리한다. |
+
+## 후속 모듈의 의존성
+
+| 모듈 | DPT-00 선행 | 후속 결정 대상 |
+| --- | --- | --- |
+| DPT-01 | A, B, C, E | 표준 유형·역할·책임 범위와 공백 대체. EMP-02-E 표준 목록과 대조 |
+| DPT-02 | A, B, C | 직책·팀·정원 및 배치 원칙. EMP-02 기반 |
+| DPT-03 | C, D | 실제 업무 집계·생산성 산식 및 자료 경계. EMP-03 기반 |
+| DPT-04 | D, E 및 DPT-01/03 | 영향 대상·근거·중첩·순환 안정성. 회사 상태값 기준선 기반 |
+| DPT-05 | A, D, E 및 DPT-04 | 사용자 선택 목록·유효 조합·설정 권한 |
+| DPT-06 | B, C 및 DPT-01/02 | 신설·통합·폐지·인계·한도 및 고용 효력 교차 조건 |
+| DPT-07 | B, C 및 DPT-02 | 근무 체계·실제 휴식·만족도와 기존 EMP/C01 경계 |
+| DPT-08 | C, D 및 DPT-03/04/07 | 실제 업무 우선순위·부서 예산·협업 |
+| DPT-09 | D, E 및 DPT-03/05 | 부서 평가의 보고·최신성·접근 경계 |
+| DPT-10 | A~E 및 적용 대상의 상세 모듈 | 시나리오/인피니트·게임 시각·저장·장기 밸런스 |
+
+[OPEN 추적](OPEN_QUESTIONS.md) · [통합 검토](DPT-00-F_INTEGRATION_REVIEW.md).
