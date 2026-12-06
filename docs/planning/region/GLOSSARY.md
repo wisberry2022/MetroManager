@@ -24,3 +24,14 @@
 | 최신성 / 신뢰도 | 자료가 나타내는 시점의 최근성 / 자료를 신뢰할 수 있는 정도 | [D-Q02~Q03](RIF-00-D_RELIABILITY_AND_STATUS.md) |
 | 생산 / 회사 확보 / 예측 대상 시점 | 조사·산출된 시점 / 회사가 자료를 취득한 시점 / 전망 대상 시점 | [E-Q01](RIF-00-E_TIME_HISTORY_AND_AGGREGATION.md) |
 | 완전 / 부분 집계 | 필요한 집계 조건을 충족한 값 / 승인된 범위에서 대상과 누락을 구분한 값 | [E-Q05](RIF-00-E_TIME_HISTORY_AND_AGGREGATION.md) |
+
+## RIF-03 참조 용어
+
+| 용어 | 구분 | 근거 |
+|---|---|---|
+| 시설 / 서비스 / 실질 공급 | 물리 인프라 / 실제 운행 / 제약을 반영한 수용 가능량 | [RIF-03-B-Q02](RIF-03_TRANSPORT.md#rif-03-b-q02) · [RIF-03-B-Q05](RIF-03_TRANSPORT.md#rif-03-b-q05) |
+| 방향성 OD | 출발지와 목적지의 방향별 관계. 직접 연결·사업 권한과 별개 | [RIF-03-C-Q04](RIF-03_TRANSPORT.md#rif-03-c-q04) |
+| 목적 이동 / 승차 / 환승 | 편도 이동 1건 / 서비스 탑승 / 서비스 간 연결 | [RIF-03-A-Q05](RIF-03_TRANSPORT.md#rif-03-a-q05) · [RIF-03-D-Q07](RIF-03_TRANSPORT.md#rif-03-d-q07) |
+| 대표 수단 분담률 / 철도 시장 점유율 | 목적 이동 전체 중 수단 비중 / 같은 범위의 철도 시장 내 회사 비중 | [RIF-03-D-Q05](RIF-03_TRANSPORT.md#rif-03-d-q05) · [RIF-03-D-Q14](RIF-03_TRANSPORT.md#rif-03-d-q14) |
+| 접근성 / 활동 기회 | 도달 가능성과 이동 부담 / 도달 가능한 일자리·시설 등의 규모 | [RIF-03-E-Q01](RIF-03_TRANSPORT.md#rif-03-e-q01) · [RIF-03-E-Q08](RIF-03_TRANSPORT.md#rif-03-e-q08) |
+| 조건부 전망 | 확보 자료와 사업 가정에 따른 예상. 실제 미래치가 아님 | [RIF-03-G-Q09](RIF-03_TRANSPORT.md#rif-03-g-q09) · [RIF-03-G-Q11](RIF-03_TRANSPORT.md#rif-03-g-q11) |

@@ -27,3 +27,16 @@ OWNER가 각 문항에 답변한 정책 승인과, 공식 게시 및 조건부 �
 | 합계 | B 31건 | 31 |
 
 [명세](RIF-00_FOUNDATION.md) · [결정·기대 검증 색인](RIF-00_DECISION_INDEX.md). 앞의 REG-00 26건과 별개의 승인 기록이다.
+
+## 후속 승인 정본과 누적 집계
+
+| 모듈 | 정책 | 기대 검증 | 승인 정본·색인 |
+|---|---:|---:|---|
+| REG-00 | 26 | 20 | [색인](REG-00_DECISION_INDEX.md) |
+| RIF-00 | 31 | 24 | [색인](RIF-00_DECISION_INDEX.md) |
+| RIF-01 | 44 | 32 | [색인](RIF-01_DECISION_INDEX.md) |
+| RIF-02 | 72 | 48 | [색인](RIF-02_DECISION_INDEX.md) |
+| RIF-03 | 90 | 62 | [정본](RIF-03_TRANSPORT.md) · [결정 색인](RIF-03_DECISION_INDEX.md) · [기대 검증 62건](RIF-03-H_INTEGRATION_REVIEW.md#expected-cases) |
+| 합계 | 263 | 186 | 기대 사례 수는 실행·통과 건수가 아니다. |
+
+RIF-03은 A~G 전체 B안이며 H의 신규 정책은 없다.
