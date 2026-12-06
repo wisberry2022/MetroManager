@@ -5,6 +5,7 @@ extends RefCounted
 const Clock = preload("res://scripts/simulation/game_clock.gd")
 const Queue = preload("res://scripts/simulation/command_queue.gd")
 const Ledger = preload("res://scripts/model/company_ledger.gd")
+const Assets = preload("res://scripts/model/company_asset_ledger.gd")
 const Tenders = preload("res://scripts/simulation/tender_service.gd")
 const TenderLoader = preload("res://scripts/data/tender_data_loader.gd")
 const CompanyLoader = preload("res://scripts/data/gate2_data_loader.gd")
@@ -27,6 +28,7 @@ var _proposal_error: String = ""
 var _verified_sources: Dictionary = {}
 var _tenders: Tenders
 var _construction: Construction
+var _assets: Assets
 var _operations: Operations
 var _events: Dictionary = {}
 var _revision: int = 0
@@ -37,6 +39,22 @@ var _boarding: Dictionary = {}
 func _init(initial: Dictionary = {}, start_minute: int = 360) -> void:
 	clock = Clock.new(start_minute)
 	ledger = Ledger.new(initial)
+
+
+## 정상 새 회사의 초기 범위에서만 자산 장부를 연결한다.
+func enable_asset_valuation(run_scope: String, company_id: String) -> bool:
+	if (
+		_assets != null
+		or _construction != null
+		or _revision != 0
+		or clock.minute != 360
+		or run_scope.is_empty()
+		or company_id.is_empty()
+		or not ledger.entries().is_empty()
+	):
+		return false
+	_assets = Assets.new(run_scope, company_id)
+	return true
 
 
 ## W04A 제품 공급의 명시적 진입점. 실패한 데이터로 부분 사업 상태를 설치하지 않는다.
@@ -68,7 +86,7 @@ func bid_result(command_id: String) -> Dictionary:
 func enable_construction() -> Dictionary:
 	if (_tenders == null and _proposals == null) or _construction != null:
 		return {"accepted": false, "reason": "CONSTRUCTION_ENABLE_PREREQUISITE"}
-	_construction = Construction.new(ledger)
+	_construction = Construction.new(ledger, _assets)
 	return {"accepted": true}
 
 
@@ -162,6 +180,8 @@ func _snapshot(include_trace: bool) -> Dictionary:
 		"funds": ledger.snapshot(),
 		"boarding": _boarding.duplicate(true)
 	}
+	if _assets != null:
+		value["asset_valuation"] = _assets.observation(value.funds.cash, clock.minute, _revision)
 	if include_trace:
 		value["trace"] = _trace.duplicate(true)
 	if _proposals != null:
@@ -188,10 +208,16 @@ func _tick(minute: int) -> void:
 		_construction.accrue(minute)
 	reports.sync(ledger.entries())
 	if minute % 1440 == 0:
+		var day := minute / 1440
 		if _operations != null:
-			var day := minute / 1440
 			reports.sync_operations(day, _operations.close_day(day, reports.current(day).fare))
-		reports.close(minute / 1440, ledger.snapshot())
+		var funds := ledger.snapshot()
+		if _assets == null:
+			reports.close(day, funds)
+		else:
+			reports.close_with_assets(
+				day, funds, _assets.observation(funds.cash, minute, _revision, day)
+			)
 	if _proposals != null:
 		var reviewed := _proposals.process_review_phase(minute)
 		_revision += int(reviewed.get("changes", 0))

@@ -140,13 +140,13 @@ func payment(paid: bool, minute: int) -> void:
 		state.completed_at = minute
 
 
-func validate_at(minute: int) -> void:
+func validate_at(minute: int) -> bool:
 	if state.procedure.is_empty() or minute < int(state.procedure_completes_at):
-		return
+		return false
 	var action: String = state.procedure
 	state.procedure = ""
 	if state.procedure_revision != state.condition_revision:
-		return
+		return false
 	match action:
 		"trial":
 			state.trial_status = "PASSED"
@@ -160,6 +160,8 @@ func validate_at(minute: int) -> void:
 		"repair":
 			state.defects = 0
 			state.safety_status = "NOT_STARTED"
+			return true
+	return false
 
 
 ## 후속 조건 변경 어댑터용. 플레이어 조건 편집 기능은 이 티켓에 없다.

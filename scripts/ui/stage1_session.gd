@@ -2,6 +2,7 @@ extends RefCounted
 ## Stage 1 공급 중개. 경제/관할/예측 판정은 기존 모델만 수행한다.
 
 const Pipeline = preload("res://scripts/simulation/minute_pipeline.gd")
+const Assets = preload("res://scripts/model/company_asset_ledger.gd")
 const Network = preload("res://scripts/model/administrative_network.gd")
 const Plan = preload("res://scripts/model/route_plan.gd")
 const Prediction = preload("res://scripts/model/prediction_state.gd")
@@ -25,6 +26,7 @@ var _input_revision: int = 1
 var _last_command: String = ""
 var _results: Dictionary = {}
 var _report_scope: String
+var _asset_company_id := ""
 var _tender_enabled: bool = false
 var _tender_error: String = ""
 var _bid_requests: Dictionary = {}
@@ -53,6 +55,20 @@ func _init(data: Dictionary, initial: Dictionary, parameters: Dictionary = {}) -
 	prediction.change_input(0, _input_revision, pipeline.clock.minute)
 
 
+func enable_asset_valuation(city_id: String) -> bool:
+	if city_id.is_empty() or not _asset_company_id.is_empty():
+		return false
+	# 엔진 인스턴스 ID는 프로세스 간 재사용될 수 있다. 제품 난수와 별개로 소속을 고정한다.
+	var nonce := Crypto.new().generate_random_bytes(16)
+	if nonce.size() != 16:
+		return false
+	var company_id := "%s/company-%s-%s" % [_report_scope, city_id, nonce.hex_encode()]
+	if not pipeline.enable_asset_valuation(_report_scope, company_id):
+		return false
+	_asset_company_id = company_id
+	return true
+
+
 func advance_usec(elapsed: int) -> void:
 	var previous := pipeline.clock.minute
 	pipeline.advance_usec(elapsed)
@@ -76,6 +92,7 @@ func view_snapshot() -> Dictionary:
 
 func _snapshot(clock: Dictionary, current: Dictionary) -> Dictionary:
 	var daily := pipeline.reports.current(current.day_id)
+	var assets := _current_assets(current)
 	var day: int = current.day_id - 1
 	var report := pipeline.reports.report(day) if day > 0 else {}
 	var report_state := (
@@ -90,6 +107,7 @@ func _snapshot(clock: Dictionary, current: Dictionary) -> Dictionary:
 		"data_version": current.data_version,
 		"clock": clock,
 		"current": current,
+		"asset_valuation": assets,
 		"daily_activity":
 		{
 			"day_id": daily.day_id,
@@ -131,7 +149,7 @@ func _snapshot(clock: Dictionary, current: Dictionary) -> Dictionary:
 		"tender_ui": _tender_snapshot(current),
 		"construction_ui": _construction_snapshot(current),
 		"operations_ui": _operations_snapshot(current),
-		"finance_ui": _finance_snapshot(current, daily),
+		"finance_ui": _finance_snapshot(current, daily, assets),
 		"next_business_ui": _next_business_snapshot(current),
 		"proposal_ui": _proposal_snapshot(current)
 	}
@@ -373,12 +391,16 @@ func _operations_snapshot(current: Dictionary) -> Dictionary:
 	return packet
 
 
-func _finance_snapshot(current: Dictionary, daily: Dictionary) -> Dictionary:
+func _finance_snapshot(
+	current: Dictionary, daily: Dictionary, assets: Dictionary = {}
+) -> Dictionary:
 	var packet := _ui_packet(current)
 	var day: int = current.day_id - 1 if _finance_day < 0 else _finance_day
 	packet.merge(
 		{
 			"current_funds": {},
+			"current_assets":
+			_current_assets(current) if assets.is_empty() else assets.duplicate(true),
 			"current_activity": {},
 			"report_day_range": {"first": 1, "last": current.day_id - 1},
 			"report_selection": "LATEST_CLOSED" if _finance_day < 0 else "FIXED_DAY",
@@ -402,6 +424,24 @@ func _finance_snapshot(current: Dictionary, daily: Dictionary) -> Dictionary:
 	return packet
 
 
+func _current_assets(current: Dictionary) -> Dictionary:
+	var identity := {
+		"company_id": _asset_company_id,
+		"run_scope": _report_scope,
+		"observed_at": current.get("simulation_minute"),
+		"day_id": current.get("day_id"),
+		"snapshot_revision": current.get("snapshot_revision"),
+		"observation_phase": "T_COMPLETE",
+		"report_key": ""
+	}
+	var source: Variant = current.get("asset_valuation")
+	if source != null and not _same_observation(current, current):
+		return Assets.status_packet("FAILED", "INVALID_ASSET_OBSERVATION").merged(identity)
+	var cash: Variant = current.get("funds", {})
+	cash = cash.get("cash") if cash is Dictionary else null
+	return Assets.bound_supply(source, identity, cash, "ASSET_LEDGER_NOT_PROVIDED")
+
+
 func _finance_report(day: int) -> Dictionary:
 	var value := pipeline.reports.report(day) if day > 0 else {}
 	var packet := {
@@ -410,19 +450,36 @@ func _finance_report(day: int) -> Dictionary:
 		"reason_codes": [],
 		"day_id": day,
 		"display_key": "",
+		"asset_valuation": Assets.status_packet("NOT_PROVIDED", "REPORT_UNAVAILABLE"),
 		"value": {}
 	}
 	if not report_error.is_empty():
+		packet.asset_valuation = Assets.status_packet("FAILED", report_error)
 		return _ui_failure(packet, report_error)
 	if value.is_empty():
 		packet.reason_codes = ["REPORT_UNAVAILABLE"]
 		return packet
 	if not _valid_report_totals(value, day) or not _valid_funds(value.get("closing_funds")):
+		packet.asset_valuation = Assets.status_packet("FAILED", "INVALID_REPORT_SUPPLY")
 		return _ui_failure(packet, "INVALID_REPORT_SUPPLY")
 	packet.status = "READY"
 	packet.available = true
 	packet.display_key = "%s/day-%d" % [_report_scope, day]
-	packet.value = value.duplicate(true)
+	packet.asset_valuation = Assets.bound_supply(
+		value.get("asset_valuation"),
+		{
+			"company_id": _asset_company_id,
+			"run_scope": _report_scope,
+			"observed_at": day * 1440,
+			"day_id": day,
+			"observation_phase": "PRE_EVENT_CLOSE",
+			"report_key": packet.display_key
+		},
+		value.closing_funds.cash,
+		"LEGACY_REPORT_ASSETS_NOT_PROVIDED"
+	)
+	value.erase("asset_valuation")
+	packet.value = value
 	return packet
 
 

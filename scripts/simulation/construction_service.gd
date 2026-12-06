@@ -3,6 +3,7 @@ extends RefCounted
 ## W05 명령과 단계 어댑터. 실제 사업 지급 증거를 소비하며 정부금을 다시 지급하지 않는다.
 
 const Project = preload("res://scripts/model/construction_project.gd")
+const Assets = preload("res://scripts/model/company_asset_ledger.gd")
 const Ledger = preload("res://scripts/model/company_ledger.gd")
 const Sources = preload("res://scripts/simulation/business_sources.gd")
 const COMMAND_KEYS := [
@@ -18,14 +19,16 @@ const COMMAND_KEYS := [
 ]
 
 var _ledger: Ledger
+var _assets: Assets
 var _projects: Dictionary = {}
 var _pending: Dictionary = {}
 var _results: Dictionary = {}
 var _verified_sources: Dictionary = {}
 
 
-func _init(ledger: Ledger) -> void:
+func _init(ledger: Ledger, assets: Assets = null) -> void:
 	_ledger = ledger
+	_assets = assets
 
 
 func submit(command: Dictionary, completed: int) -> Dictionary:
@@ -54,7 +57,10 @@ func result(id: String) -> Dictionary:
 ## PREVIOUS_INTERVAL: 발생 비용은 끝난 구간에 귀속, 지급은 뒤 PROGRESS에 귀속한다.
 func accrue(minute: int) -> void:
 	for project: Project in _projects.values():
-		_ledger.construction_accrual(project.accrue(minute), minute - 1)
+		var amount := project.accrue(minute)
+		var accepted := _ledger.construction_accrual(amount, minute - 1)
+		if _assets != null and amount > 0:
+			_assets.check_accrual(accepted)
 
 
 func process_phase(phase: String, minute: int, revision: int, tenders: Dictionary) -> int:
@@ -65,7 +71,12 @@ func process_phase(phase: String, minute: int, revision: int, tenders: Dictionar
 				_pay(project, minute)
 	if phase == "VALIDATION":
 		for project: Project in _projects.values():
-			project.validate_at(minute)
+			var was_repair: bool = project.state.procedure == "repair"
+			var completed_repair := project.validate_at(minute)
+			if _assets != null:
+				if was_repair and project.state.procedure.is_empty():
+					_assets.repair_finished(project, completed_repair, minute)
+				_assets.qualify(project, minute)
 	var ids: Array = _pending.keys()
 	ids.sort()
 	for id: String in ids:
@@ -163,6 +174,8 @@ func _execute(command: Dictionary, minute: int, tenders: Dictionary) -> String:
 	if command.action == "repair" and not _ledger.repair_payment(id, 20000, minute):
 		return "REPAIR_FUNDS_INSUFFICIENT"
 	project.apply(command.action, minute)
+	if _assets != null and command.action == "repair":
+		_assets.repair_paid(project, command.command_id, minute)
 	return ""
 
 
@@ -185,7 +198,10 @@ func _contract(command: Dictionary, minute: int, tenders: Dictionary) -> String:
 	var total: int = Project.MODES[command.mode][0]
 	if total > int(source.business_contract.government_payment.amount):
 		return "MODE_RESERVATION_POLICY_REQUIRED"
-	_projects[command.project_id] = Project.new(source, command.mode, minute)
+	var project := Project.new(source, command.mode, minute)
+	_projects[command.project_id] = project
+	if _assets != null:
+		_assets.register(project)
 	return ""
 
 
