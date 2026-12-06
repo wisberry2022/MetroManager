@@ -22,6 +22,8 @@ func _ready() -> void:
 	var state: Dictionary = initialized.state
 	var view := Stage1.instantiate()
 	view.session = Session.new(loaded.data, state)
+	if not view.session.enable_asset_valuation(state.city_id):
+		push_warning("AR-01~05 asset valuation startup is unavailable")
 	var operations: Dictionary = view.session.enable_operations_ui()
 	print("DEV023_ACTIVATION ", JSON.stringify(operations))
 	var seed_choice := proposal_seed(OS.get_cmdline_user_args())

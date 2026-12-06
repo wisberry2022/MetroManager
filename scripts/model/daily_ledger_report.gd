@@ -30,9 +30,15 @@ func sync_operations(day: int, summary: Dictionary) -> bool:
 
 
 func close(day: int, funds: Dictionary) -> void:
+	close_with_assets(day, funds, {})
+
+
+func close_with_assets(day: int, funds: Dictionary, assets: Dictionary) -> void:
 	if not _closed.has(day):
 		var report: Dictionary = _days.get(day, _blank(day)).duplicate(true)
 		report.closing_funds = funds.duplicate(true)
+		if not assets.is_empty():
+			report["asset_valuation"] = assets.duplicate(true)
 		_closed[day] = report
 
 
