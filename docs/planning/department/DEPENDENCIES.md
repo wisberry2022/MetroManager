@@ -35,3 +35,21 @@
 | DPT-10 | A~E 및 적용 대상의 상세 모듈 | 시나리오/인피니트·게임 시각·저장·장기 밸런스 |
 
 [OPEN 추적](OPEN_QUESTIONS.md) · [통합 검토](DPT-00-F_INTEGRATION_REVIEW.md).
+
+## DPT-01 승인 정본과 확장 경계
+
+DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최초 대조표는 당시 기록으로 보존한다.
+
+| 원본 | DPT-01의 경계 또는 후속 조치 |
+| --- | --- |
+| [DPT-00 B/C](DPT-00-B_LIFECYCLE.md) · [직원 연계](DPT-00-C_EMPLOYEE_INTEGRATION.md) | 초기 배치·동일 효력 최종 0명 폐쇄·직접 고용·주 소속 보존. DPT 활성화에 한한 기존 빈 부서 정책 개정 범위를 확대하지 않는다. |
+| [EMP-02-C](../employee/EMP-02-C_JOBS_AND_QUALIFICATIONS.md) · [EMP-02-E](../employee/EMP-02-E_INTEGRATION_REVIEW.md) | 기존 공통 직무 19종과 기존 유형 8종을 보존한다. 신규 공통 명세 및 DPT의 DEP-07 대응은 [A](DPT-01-A_TYPE_FOUNDATION.md)·[E](DPT-01-E_STANDARD_JOBS.md) 확장 문서에서만 관리한다. |
+| [EMP-02-B](../employee/EMP-02-B_GRADES_POSITIONS_AND_AUTHORITY.md) · [EMP-02-D](../employee/EMP-02-D_ORGANIZATIONAL_TRANSITIONS.md) | 결재·위임·겸직에 따른 실제 권한과 효력, 계획형 폐지·독립 퇴사·이력 보존. 개별 업무 인수는 [F](DPT-01-F_RESPONSIBILITY_AND_GAPS.md)를 따른다. |
+| [EMP-05-A](../employee/EMP-05-A_EMPLOYMENT_RELATIONSHIPS.md) · [EMP-05-B](../employee/EMP-05-B_RECRUITMENT.md) | 최초 모집, 실무 위임, 자리 예약, 조건과 보류를 보존한다. 최초 효력의 접합은 004·016 및 DPT-06으로 이월한다. |
+| [EMP-03-C](../employee/EMP-03-C_TASK_EXECUTION.md) · [EMP-09-B](../employee/EMP-09-B_EVENT_RECOVERY.md) | 개인 업무 결과·실제 실적과 정정 이력 유지. 협력의 평가·집계와 저장 복구는 DPT-03/08/10. |
+| [C01 관제 인수인계](../employee/C01_EMP_SHIFT_AND_HANDOVER.md) · [관제 대체](../employee/C01_EMP_DISPATCHER_REPLACEMENT.md) | 운행·관제 자격과 책임 인수·독립 인력 조건을 전산과 역무로 대체하지 않는다. |
+| [PLN-028](../tasks/PLN-028_C01_OPENING_NEWS_DISTRIBUTION.md) · [REG/RIF](../region/README.md) · [RIF-03](../region/RIF-03_TRANSPORT.md) | 홍보와 기존 보도·배포·공개, 관측 자료와 실제 교통 조건을 구분한다. 신규 정보·효과를 자동 개방하지 않는다. |
+| [회사 상태값 v0.35](../company-state/PLN-004_POST_MVP_COMPANY_STATE_V0_7.md) · [DPT-00 E](DPT-00-E_INFORMATION_AND_EXTENSION.md) | 객관 사실과 내부값·단계 평가를 분리한다. 신규 지표·효과·평가 방식은 DPT-04/09에서 별도 결정한다. |
+| [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) · [EMP-EXT-A](../employee/EMP-EXT-A.md) | 기존 MVP/C01 및 세이브 자동 변경 없음. 새 콘텐츠 적용은 별도 승인과 DPT-10 범위다. |
+
+[후속 이관](OPEN_QUESTIONS.md) · [통합 검토](DPT-01-G_INTEGRATION_REVIEW.md).
