@@ -27,6 +27,7 @@ const WINDOW_CAPTIONS := {
 const WINDOW_SLOTS := [
 	Vector2(1, 18), Vector2(0, 44), Vector2(0.5, 96), Vector2(1, 145), Vector2(0, 184)
 ]
+const READING_WINDOW_HEIGHTS := {"company": 390.0, "assets": 480.0}
 const PAGE_TITLES := {
 	"business": "사업 유형",
 	"tenders": "공공입찰",
@@ -44,8 +45,8 @@ var _work_hint: Label
 var _hint_key := ""
 var _slots: Dictionary[String, int] = {}
 var _openers: Dictionary[String, Control] = {}
-var _finance_labels: Array[WordWrapLabel] = []
-var _funds_labels: Array[WordWrapLabel] = []
+var _company_fields: Dictionary = {}
+var _company_report: Button
 
 
 func setup(root: Control) -> void:
@@ -251,7 +252,8 @@ func open_panel(key: String) -> WorkPanel:
 			"사업 관리 · " + PAGE_TITLES[business_page], 760, slot.x == 1, 452, slot.y, slot.x == 0.5
 		)
 	else:
-		panel.open_window(WINDOW_TITLES[key], width, slot.x == 1, 0, slot.y, slot.x == 0.5)
+		var height: float = READING_WINDOW_HEIGHTS.get(key, 0.0)
+		panel.open_window(WINDOW_TITLES[key], width, slot.x == 1, height, slot.y, slot.x == 0.5)
 	update_buttons()
 	return panel
 
@@ -427,22 +429,70 @@ func select_business(page: String, content: Control) -> void:
 	open_panel("business")
 
 
-func build_company(open_finance: Callable) -> void:
+func build_company(open_finance: Callable, close_assets: Callable) -> void:
 	for key: String in ["company", "assets"]:
-		var body := panels[key].body
-		if key == "company":
-			_add_text(body, "현재 회사 자금", &"WindowTitle")
+		var panel := panels[key]
+		if key == "assets":
+			var help := reading_card(panel.body)
+			_add_text(help, "총 자산 — · 자산 평가 자료 미공급", &"ClosingHeading")
+			_add_text(help, "총자산은 부채 차감 전 인식 자산의 장부금액 합계입니다. 아래는 현재 자금입니다.", &"CompactReadingText")
+			_add_funds_action(panel, "AssetsBack", "돌아가기", close_assets)
 		else:
-			_add_text(body, "총 자산 — · 자산 평가 자료 미공급", &"ValueText")
-			_add_text(body, "총자산은 회사가 통제하는 자산의 장부금액 합계입니다. 부채를 차감하기 전의 금액입니다.")
-			_add_text(body, "신규 약정 가용금은 현재 새 약정에 사용할 수 있는 금액입니다.")
-		_finance_labels.append(_add_text(body, "", &"StatusText"))
-		_funds_labels.append(_add_text(body, "", &"ValueText"))
-		var report := Button.new()
-		report.text = "재무·보고 열기"
-		report.custom_minimum_size.y = 36
-		report.pressed.connect(open_finance)
-		body.add_child(report)
+			_company_report = _add_funds_action(panel, "CompanyFinance", "재무·보고 열기", open_finance)
+		var card := reading_card(panel.body, &"CurrentFundsCard")
+		card.name = "CurrentFunds"
+		card.add_theme_constant_override("separation", 3)
+		var status := _add_text(card, "현재 자금 자료를 확인 중입니다", &"ClosingHeading")
+		_funds_divider(card)
+		var fields := {
+			"status": status,
+			"cash": _add_text(card, "—", &"CurrentFundsAmount"),
+			"caption": _add_text(card, "총현금 · 게임 통화", &"CompactReadingText"),
+			"rows": {},
+		}
+		for field: String in Finance.FUND_NAMES:
+			if field == "cash":
+				continue
+			var row := HBoxContainer.new()
+			card.add_child(row)
+			var label := _add_text(row, Finance.FUND_NAMES[field], &"CompactReadingText")
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var amount := _add_text(row, "—", &"CompactReadingText")
+			amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			amount.custom_minimum_size.x = 140
+			fields.rows[field] = amount
+			if field != "unpaid":
+				_funds_divider(card)
+		fields.breakdown = _add_text(card, "", &"CompactReadingText")
+		_company_fields[key] = fields
+
+
+func _funds_divider(parent: Control) -> void:
+	var line := HSeparator.new()
+	line.theme_type_variation = &"CurrentFundsDivider"
+	parent.add_child(line)
+
+
+static func reading_card(
+	parent: Control, variation: StringName = &"ClosingSummary"
+) -> VBoxContainer:
+	var surface := PanelContainer.new()
+	surface.theme_type_variation = variation
+	parent.add_child(surface)
+	var content := VBoxContainer.new()
+	surface.add_child(content)
+	return content
+
+
+func _add_funds_action(panel: WorkPanel, id: String, caption: String, pressed: Callable) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.text = caption
+	button.theme_type_variation = &"PrimaryAction"
+	button.custom_minimum_size.y = 36
+	button.pressed.connect(pressed)
+	panel.footer.add_child(button)
+	return button
 
 
 func present_clock(
@@ -478,17 +528,46 @@ func present_clock(
 		button.set_pressed_no_signal(regions.clock and shown.clock.speed == speed)
 
 
-func present_company(state: Dictionary, funds_valid: bool) -> void:
+func present_company(state: Dictionary, funds_valid: bool, finance_valid: bool) -> void:
+	_company_report.disabled = not finance_valid
 	if not panels["company"].visible and not panels["assets"].visible:
 		return
-	var status := "현재 자금 자료를 확인하지 못했습니다"
-	var amounts := ""
+	var status := "현재 자금 · 자료 미공급"
+	var funds: Dictionary = {}
 	if funds_valid:
-		status = "현재 자금 · 관측 게임분 %d" % state.current.simulation_minute
-		amounts = Finance.funds_text(state.current.funds)
-	for index: int in _finance_labels.size():
-		_finance_labels[index].content = status
-		_funds_labels[index].content = amounts
+		var current: Dictionary = state.current
+		status = "현재 자금 · 관측 게임일 %d · T%d" % [current.day_id, current.simulation_minute]
+		funds = current.funds
+	var breakdown := _project_funds(funds)
+	for fields: Dictionary in _company_fields.values():
+		fields.status.content = status
+		fields.cash.content = Finance.amount_text(funds.cash) if funds_valid else "—"
+		for field: String in fields.rows:
+			fields.rows[field].content = Finance.amount_text(funds[field]) if funds_valid else "—"
+		fields.breakdown.content = breakdown
+		fields.breakdown.visible = not breakdown.is_empty()
+
+
+func _project_funds(funds: Dictionary) -> String:
+	var items := PackedStringArray()
+	for field: String in ["restricted_by_project", "reserved_by_project"]:
+		var amounts := Contract.dictionary(funds.get(field))
+		var title := "사업별 제한현금" if field == "restricted_by_project" else "사업별 예약금"
+		for id: Variant in amounts:
+			if not id is String or not amounts[id] is int:
+				items.append(title + " · 자료를 확인할 수 없습니다")
+				continue
+			items.append("%s · %s %s" % [title, id, Finance.amount_text(amounts[id])])
+	if (
+		funds.get("restricted_by_project") is Dictionary
+		and funds.get("reserved_by_project") is Dictionary
+		and funds.restricted_by_project.is_empty()
+		and funds.reserved_by_project.is_empty()
+		and funds.get("restricted") == 0
+		and funds.get("reserved") == 0
+	):
+		return "사업별 제한현금·예약금 없음"
+	return "\n".join(items)
 
 
 func _fit_choices() -> void:

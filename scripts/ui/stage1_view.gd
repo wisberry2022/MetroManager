@@ -1,7 +1,7 @@
 extends MarginContainer
 ## S01 및 P07 업무 창을 연결한다. 화면은 공급값만 소비한다.
 
-const WordWrapLabel = preload("res://scripts/ui/word_wrap_label.gd")
+const PlanView = preload("res://scripts/ui/route_plan_view.gd")
 const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 const Session = preload("res://scripts/ui/stage1_session.gd")
 const TenderPanel = preload("res://scenes/tender_panel.tscn")
@@ -41,7 +41,6 @@ var _displayed_revision: int = -1
 var _last_usec: int = 0
 var _refresh_usec: int = 0
 var _selected_id: String = ""
-var _candidates: GridContainer
 var _list_stops: Array = []
 var _focus_feedback: String = ""
 var _scroll: ReadingScroll
@@ -52,7 +51,7 @@ var _plan_window: WorkPanel
 var _finance_window: WorkPanel
 var _active_window: WorkPanel
 var _screen: String = "plan"
-var _previous_disclosure: Button
+var _plan_ui := PlanView.new()
 
 var _focus_sequence: int = 0
 var _bound_session: Session
@@ -99,7 +98,7 @@ func _ready() -> void:
 			"open_operations": ["운영 현황", _open_reading.bind("operations")]
 		}
 	)
-	_desktop.build_company(_open_reading.bind("finance"))
+	_desktop.build_company(_open_reading.bind("finance"), _close_work.bind("assets"))
 	Operations.add_action(
 		_business_window.footer, controls, "query_proposals", "조회한 회사 제안", _open_proposals
 	)
@@ -147,59 +146,7 @@ func _ready() -> void:
 	finance_view.report_requested.connect(_select_report)
 	finance_view.query_requested.connect(_query_business)
 	finance_view.refresh_requested.connect(_refresh_finance)
-	var right := _plan_window.body
-	var validation := WordWrapLabel.new()
-	validation.name = "validation"
-	right.add_child(validation)
-	validation.content = "계획 확인 중"
-	_labels.validation = validation
-	_label(right, "connections", "")
-	_label(right, "prediction", "예측: 미계산")
-	Operations.add_action(
-		right, controls, "business_from_plan", "사업 유형 확인", _show_reading.bind("business")
-	)
-	_label(right, "candidates_title", "후보역 · 읽을 역을 선택하세요")
-	_candidates = GridContainer.new()
-	_candidates.columns = 2
-	right.add_child(_candidates)
-	station_reader = MapView.StationNameReader.new()
-	station_reader.context_valid = _station_reading_context
-	station_reader.station_read.connect(_read_station.bind(false))
-	right.add_child(station_reader)
-	_label(right, "selection", "선택한 역 없음")
-	plan_list = ItemList.new()
-	plan_list.name = "PlanList"
-	plan_list.custom_minimum_size.y = 125
-	plan_list.auto_width = false
-	plan_list.item_selected.connect(_plan_selected)
-	right.add_child(plan_list)
-	var edit := HFlowContainer.new()
-	right.add_child(edit)
-	Operations.add_action(_plan_window.footer, controls, "add", "계획에 추가", _add_station)
-	_plan_window.footer.move_child(controls.add, 0)
-	controls.add.theme_type_variation = &"PrimaryAction"
-	for action: Array in [
-		["up", "위로", "reorder", {"direction": -1}],
-		["down", "아래로", "reorder", {"direction": 1}],
-		["remove", "제거", "remove", {}],
-		["undo", "되돌리기", "undo", {}],
-		["predict", "예측 계산", "predict", {}]
-	]:
-		Operations.add_action(edit, controls, action[0], action[1], _act.bind(action[2], action[3]))
-	_previous_disclosure = Button.new()
-	_previous_disclosure.text = "이전 예측"
-	_previous_disclosure.toggle_mode = true
-	_previous_disclosure.hide()
-	right.add_child(_previous_disclosure)
-	_label(right, "previous", "")
-	_previous_disclosure.toggled.connect(func(open: bool) -> void: _labels.previous.visible = open)
-	_label(right, "funds", "현재 자금 확인 중")
-	_label(right, "activity", "당일 운영비 확인 중")
-	_label(right, "report", "확정 보고 없음")
-	_label(right, "feedback", "후보역을 선택해 노선을 편집하세요.")
-	_label(right, "operations_summary", "")
-	_labels.validation.theme_type_variation = &"StatusText"
-	right.resized.connect(func() -> void: _candidates.columns = 1 if right.size.x <= 370 else 2)
+	_build_plan()
 	operations_view.bind_session(session)
 	finance_view.bind_session(session)
 	_labels.title.focus_mode = Control.FOCUS_ALL
@@ -210,6 +157,42 @@ func _ready() -> void:
 	_show_reading("plan")
 	_workspace.resized.connect(_fit_map_input)
 	_business_window.geometry_changed.connect(_fit_business)
+
+
+func _build_plan() -> void:
+	(
+		_plan_ui
+		. build(
+			_plan_window,
+			_labels,
+			controls,
+			{
+				"read_context": _station_reading_context,
+				"plan_selected": _plan_selected,
+				"read_station": _read_station.bind(false),
+				"add": _add_station,
+				"up": _act.bind("reorder", {"direction": -1}),
+				"down": _act.bind("reorder", {"direction": 1}),
+				"remove": _act.bind("remove"),
+				"undo": _act.bind("undo"),
+				"predict": _act.bind("predict"),
+				"toggle_editing": _toggle_plan_editing,
+				"next_work": _next_plan_work,
+			}
+		)
+	)
+	plan_list = _plan_ui.plan_list
+	station_reader = _plan_ui.station_reader
+
+
+func _toggle_plan_editing() -> void:
+	if _station_reading_context() and not controls.edit_plan.disabled:
+		_plan_ui.set_editing(not _plan_ui.edit_actions.visible)
+
+
+func _next_plan_work() -> void:
+	if _station_reading_context() and not controls.business_from_plan.disabled:
+		_open_reading("business")
 
 
 func _make_window(key: String) -> WorkPanel:
@@ -353,30 +336,35 @@ func present(state: Variant) -> bool:
 		station_reader.clear()
 		_list_stops = []
 		plan_list.clear()
-		_labels.validation.content = "계획 자료를 확인하지 못했습니다"
-		_labels.selection.text = "선택 정보 확인 중"
-		_labels.connections.text = ""
+		_plan_ui.unavailable()
 		_disable_plan()
-	_desktop.present_company(shown, region.funds)
+	_desktop.present_company(shown, region.funds, region.finance_ui)
 	var finance_text := Finance.summary_text(shown, region)
 	for key: String in finance_text:
 		_labels[key].text = finance_text[key]
-	if region.prediction:
+	_labels.forecast_reason.text = ""
+	if not region.prediction:
+		_labels.prediction.text = "예측 · 자료 없음"
+		_labels.forecast_reason.text = "예측 관측 자료가 공급되지 않아 요청할 수 없습니다."
+	else:
 		var text := Operations.prediction_messages(shown.prediction, region.previous)
 		_labels.prediction.text = text.current
-		_labels.previous.text = text.previous
-	else:
-		_labels.prediction.text = "예측을 확인하지 못했습니다 · 자료 없음"
-		_labels.previous.text = ""
+		if not region.plan:
+			_labels.forecast_reason.text = "계획 관측 자료를 확인할 수 없습니다."
+		elif not shown.plan.validation.valid:
+			_labels.forecast_reason.text = "계획 검증 조건을 먼저 충족하세요."
+		elif controls.predict.disabled:
+			_labels.forecast_reason.text = "현재 관측에서 새 예측 요청이 허용되지 않습니다."
+	_labels.forecast_reason.visible = not _labels.forecast_reason.text.is_empty()
 	if region.previous:
 		var previous: Dictionary = shown.prediction.previous
 		_labels.previous.text = (
 			"이전 입력판 %d (비교용): %s" % [previous.input_revision, Operations.prediction_value(previous)]
 		)
-	_previous_disclosure.visible = region.previous
-	_labels.previous.visible = region.previous and _previous_disclosure.button_pressed
+	_plan_ui.previous_disclosure.visible = region.previous
+	_labels.previous.visible = region.previous and _plan_ui.previous_disclosure.button_pressed
 	if not region.previous:
-		_previous_disclosure.set_pressed_no_signal(false)
+		_plan_ui.previous_disclosure.set_pressed_no_signal(false)
 	_render_result(region.command)
 	_fit_map_input()
 	if owned_focus and not Contract.focus_valid(get_viewport().gui_get_focus_owner()):
@@ -394,7 +382,7 @@ func _render_plan(state: Dictionary) -> void:
 	}
 	var names := station_reader.present(state, _observation.regions.map)
 	if _observation.regions.map:
-		map_view.sync_candidate_buttons(_candidates, candidate_buttons, state.stations)
+		map_view.sync_candidate_buttons(_plan_ui.candidates, candidate_buttons, state.stations)
 		if not _selected_id.is_empty() and not candidate_buttons.has(_selected_id):
 			_selected_id = ""
 		var map_state := state.duplicate()
@@ -406,7 +394,8 @@ func _render_plan(state: Dictionary) -> void:
 		_list_stops = route.station_ids.duplicate()
 		plan_list.clear()
 		for id: String in route.station_ids:
-			plan_list.add_item(id)
+			var chip := plan_list.add_item(id)
+			plan_list.set_item_custom_bg_color(chip, Color("#e9eef5"))
 	for index: int in route.station_ids.size():
 		var id: String = route.station_ids[index]
 		var title := "%d. %s" % [index + 1, Contract.station_title(id, names)]
@@ -431,7 +420,13 @@ func _render_plan(state: Dictionary) -> void:
 		candidate_buttons, names, _observation.regions.map, _selected_id
 	)
 	var text := MapView.plan_text(state, route, _selected_id, _observation.regions.map)
+	_plan_ui.present_brief(state, route, _observation.regions.map)
+	if selected >= 0:
+		text.selection += " · 계획 %d번째" % (selected + 1)
+	elif _observation.regions.map and candidate_buttons.has(_selected_id):
+		text.selection += " · 후보역"
 	_labels.validation.content = text.validation
+	_labels.connections.visible = not text.connections.is_empty()
 	text.erase("validation")
 	for key: String in text:
 		_labels[key].text = text[key]
@@ -935,7 +930,9 @@ func _render_children(region: Dictionary) -> void:
 
 
 func _disable_plan() -> void:
-	for id: String in ["add", "up", "down", "remove", "undo", "predict"]:
+	for id: String in [
+		"add", "up", "down", "remove", "undo", "predict", "edit_plan", "business_from_plan"
+	]:
 		controls[id].disabled = true
 	for button: Button in candidate_buttons.values():
 		button.disabled = true

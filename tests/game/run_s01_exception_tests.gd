@@ -383,6 +383,7 @@ func _selection_and_fallback() -> void:
 	gone.stations = gone.stations.filter(func(row: Dictionary) -> bool: return row.id != "S02")
 	gone.edges = gone.edges.filter(func(edge: Array) -> bool: return "S02" not in edge)
 	gone.plan.station_ids.erase("S02")
+	_view._plan_ui.candidate_disclosure.button_pressed = true
 	_view.candidate_buttons.S02.grab_focus()
 	_view.present(gone)
 	_expect("gone_id_clear", _view._selected_id, "")

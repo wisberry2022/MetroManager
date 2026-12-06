@@ -545,12 +545,10 @@ func _workbar_navigation(host: Control) -> void:
 		assets.visible and host._desktop.panels.company.visible,
 		true
 	)
-	_expect("DR05/assets_missing", assets.body.get_child(0).text.contains("자료 미공급"), true)
-	_expect(
-		"DR05/read_funds",
-		host._desktop.panels.company.body.get_child(2).text.contains("1,000,000"),
-		true
-	)
+	var help_labels: Array[Node] = assets.body.find_children("*", "Label", true, false)
+	var is_missing := func(label: Label) -> bool: return "자료 미공급" in label.text
+	_expect("DR05/assets_missing", help_labels.any(is_missing), true)
+	_expect("DR05/read_funds", host._desktop._company_fields.company.cash.content, "1,000,000")
 	assets.settings.grab_focus()
 	_key(KEY_ENTER)
 	await process_frame
