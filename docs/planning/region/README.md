@@ -34,3 +34,9 @@ RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의
 [승인 명세](RIF-04_ATTRACTIVENESS.md) · [결정 색인](RIF-04_DECISION_INDEX.md) · [통합 검토](RIF-04-I_INTEGRATION_REVIEW.md) · [작업 티켓](../tasks/PLN-065_RIF04_ATTRACTIVENESS.md) · [결과](../tasks/PLN-065_RESULT.md)
 
 시나리오 적용·제품 구현·기존 저장 전환은 별도 승인 범위다.
+
+## RIF-05 하위 행정구역 정보
+
+[RIF-05 v1.0](RIF-05_SUBREGION.md)은 범용 POST-MVP OWNER 승인 정본이다. A~C 20건 모두 B안이며 D 신규 정책은 0건이다. [결정 색인](RIF-05_DECISION_INDEX.md) · [통합 검토](RIF-05-D_INTEGRATION_REVIEW.md) · [기대 검증 24건](RIF-05-D_INTEGRATION_REVIEW.md#expected-cases) NOT_RUN · [미결 12개](RIF-05-D_INTEGRATION_REVIEW.md#open-questions) OPEN · [PLN-067 티켓](../tasks/PLN-067_RIF05_SUBREGION.md) · [결과](../tasks/PLN-067_RESULT.md). 지역 기획 누적은 승인 정책 379건, 기대 검증 246건이며 실제 제품 통과 수가 아니다.
+
+행정 위계·경계와 변경 기능, 실제 제품 적용·구현, 기존 MVP·C01 및 세이브는 별도다.
