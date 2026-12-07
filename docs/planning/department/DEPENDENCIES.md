@@ -78,3 +78,21 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | DPT-10 | 시나리오·기존 세이브·이력 보존 및 장기 검증. |
 
 [통합 명세](DPT-02_ORGANIZATION_AND_STAFFING.md) · [통합 검토](DPT-02-G_INTEGRATION_REVIEW.md) · [후속 미결](OPEN_QUESTIONS.md#dpt-02-후속-검토-20개-묶음). 이 표는 착수·구현·적용 승인이나 일정 배정이 아니다.
+
+## DPT-03 승인 정본과 확장 경계
+
+기획 대조 기준 `30b6e2d77f6149a5e3b4039c2ef79fed66d64401`. [DPT-03 승인 정본](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) 및 [통합 검토](DPT-03-G_INTEGRATION_REVIEW.md).
+
+| 선행 근거 | 유지하는 경계 |
+| --- | --- |
+| [EMP-03-A/B/C](../employee/EMP-03_PRODUCTIVITY.md) | 직무 적합성·개인 P와 실제 처리량·품질·위험은 EMP-03이 소유한다. 7일 개인 대표 P를 부서 산식이나 예상 처리속도에 그대로 넣지 않는다. |
+| [DPT-00-C](DPT-00-C_EMPLOYEE_INTEGRATION.md) · [DPT-00-D](DPT-00-D_PRODUCTIVITY_AND_EFFECTS.md) · [DPT-00-E](DPT-00-E_INFORMATION_AND_EXTENSION.md) | 개인과 조직 효과 중복 금지, 조직 존속 및 승인된 효과·공개 경계 유지. 내부 지표의 일일 산출이 공개나 자동 상태값 효과를 만들지 않는다. |
+| [DPT-01-F](DPT-01-F_RESPONSIBILITY_AND_GAPS.md) · [DPT-02-G](DPT-02-G_INTEGRATION_REVIEW.md) | 필수 책임·적격·독립 조건 및 정원·예약·겸임 유지. 실제 업무 이력을 소속 변경 때문에 다시 배분하지 않는다. |
+| [EMP-09-B](../employee/EMP-09-B_EVENT_RECOVERY.md) · [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) | 실제 효력·이력·복구의 경계를 보존한다. 새 규칙을 기존 MVP/C01이나 세이브에 자동 적용하지 않는다. |
+
+| 후속 모듈 | DPT-03 이후 확정할 항목 |
+| --- | --- |
+| DPT-04/05 | 유효 업무 결과의 회사 지표 효과, 상한·중첩·순환, 사용자 지정 허용 조합 |
+| DPT-06/07 | 조직 규모·기본 정원 권고·효력 순서, 실제 근무·교대·겸임 일정 |
+| DPT-08 | 업무 우선순위 상세, 부서 간 협업, 예산·비용 귀속과 배분 |
+| DPT-09/10 | 공개 평가·최신성·접근, 적용 시나리오·저장·복구·장기 밸런스 |

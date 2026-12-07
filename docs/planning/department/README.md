@@ -2,7 +2,7 @@
 
 v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 
-[**DPT-00 부서 관리 기반 v1.0**](DPT-00_FOUNDATION.md)은 POST-MVP 부서 관리의 OWNER 승인 기준선이다. 정책 41건, 기대 검증 40건(NOT_RUN), 후속 미결 20건(OPEN). MVP/C01 및 기존 세이브에는 자동 적용하지 않는다.
+[**DPT-00 부서 관리 기반 v1.0**](DPT-00_FOUNDATION.md)은 POST-MVP 부서 관리의 OWNER 승인 기준선이다. 정책 41건, 기대 검증 40건(NOT_RUN), 최초 후속 미결 20건은 아래 현행 추적표를 따른다. MVP/C01 및 기존 세이브에는 자동 적용하지 않는다.
 
 - [OWNER 원안 요약](OWNER_CONCEPT.md) · [통합 검토](DPT-00-F_INTEGRATION_REVIEW.md) · [DPT-00 결정 색인](DPT-00_DECISION_INDEX.md)
 - [누적 결정](DECISIONS.md) · [용어](GLOSSARY.md) · [의존성](DEPENDENCIES.md) · [후속 미결](OPEN_QUESTIONS.md)
@@ -13,7 +13,14 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 - [결정 색인](DPT-01_DECISION_INDEX.md) · [통합 정합성 및 기대 검증](DPT-01-G_INTEGRATION_REVIEW.md) · [공식 티켓](../tasks/PLN-064_DEPARTMENT_TYPES_AND_JOBS.md) · [결과 보고서](../tasks/PLN-064_RESULT.md)
 - 다음 조직·인력 설계의 정본은 아래 DPT-02다. 이 색인은 후속 정책 채택, 실제 구현, 시나리오 활성화 또는 출시를 승인하지 않는다.
 
-[**DPT-02 부서 조직·정원 및 인력 배치 v1.0**](DPT-02_ORGANIZATION_AND_STAFFING.md)은 직책·대행, 하위 팀, 보고·권한, 정원·자리, 배치·겸임, 이동·책임 충돌을 다룬다. A~F 승인 51건, G 신규 0건, 기대 검증 60건 전부 `NOT_RUN`, 후속 검토 20개 묶음 `OPEN`이다.
+[**DPT-02 부서 조직·정원 및 인력 배치 v1.0**](DPT-02_ORGANIZATION_AND_STAFFING.md)은 직책·대행, 하위 팀, 보고·권한, 정원·자리, 배치·겸임, 이동·책임 충돌을 다룬다. A~F 승인 51건, G 신규 0건, 기대 검증 60건 전부 `NOT_RUN`, 후속 검토 20개 묶음은 승인 시점에 `OPEN`이었으며, 이후 상태는 연결된 추적표를 따른다.
 
 - [결정 색인](DPT-02_DECISION_INDEX.md) · [통합 검토](DPT-02-G_INTEGRATION_REVIEW.md) · [기대 검증](DPT-02_EXPECTED_VALIDATION.md) · [후속 미결](OPEN_QUESTIONS.md#dpt-02-후속-검토-20개-묶음) · [공식 티켓](../tasks/PLN-066_DEPARTMENT_ORGANIZATION_AND_STAFFING.md) · [결과](../tasks/PLN-066_RESULT.md)
-- 후속 주제 DPT-03의 생산성과 필요 인력 세부 산식은 별도 결정이다. DPT-02가 기존 MVP/C01·세이브를 자동 변경하거나 다음 모듈·제품 구현을 승인하지 않는다.
+- DPT-03의 생산성과 필요 인력 세부 산식은 아래 별도 정본을 따른다. DPT-02가 기존 MVP/C01·세이브를 자동 변경하거나 다음 모듈·제품 구현을 승인하지 않는다.
+
+## DPT-03 부서 생산성·실제 업무량·필요 인력 추정
+
+[DPT-03 v1.0](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md)은 별도 활성화되는 POST-MVP 부서 관리의 승인 명세다. A~F 69건 모두 B안, G 신규 정책 0건, 제품 기대 검증 14건은 전부 NOT_RUN이다. 기존 DPT-00~02를 포함한 누적 승인 정책은 222건이다.
+
+- [결정 색인](DPT-03_DECISION_INDEX.md) · [통합 정합성 검토](DPT-03-G_INTEGRATION_REVIEW.md) · [기대 검증](DPT-03_EXPECTED_VALIDATION.md) · [미결](OPEN_QUESTIONS.md#dpt-03-후속-검토) · [PLN-068 티켓](../tasks/PLN-068_DPT03_DEPARTMENT_PRODUCTIVITY.md) · [결과](../tasks/PLN-068_RESULT.md)
+- 회사 지표와의 효과 연결 및 상세 인력·공개·저장 규칙은 후속 소관에 남는다. 기존 MVP/C01 및 세이브에 자동 적용하지 않는다.
