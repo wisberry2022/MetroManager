@@ -99,6 +99,7 @@ func _main_entry() -> void:
 	_host = product
 	_view = product.proposal_view
 	_session = product.session
+	await _activate(product.controls.open_business, "DEV034:business_entry")
 	await _activate(product.controls.open_proposals, "K01:main_initial")
 	_expect("main_real_view", product.proposal_view.visible, true)
 	_expect("first_no_selection", product.proposal_view.selected_slot, "")
@@ -496,6 +497,21 @@ func _focus_state() -> Dictionary:
 	return FX.focus_state(_host, _session, root)
 
 
+func _target_visible(target: Control) -> bool:
+	if target == null or not target.is_visible_in_tree():
+		return false
+	var window: Control = _host._active_window
+	if window != null and window.is_ancestor_of(target):
+		var scroll: ScrollContainer = window.scroll
+		var region: Control = scroll if scroll.is_ancestor_of(target) else window
+		return region.get_global_rect().intersects(target.get_global_rect())
+	var layer: Control = _host.get_node("Shell/HeaderSurface")
+	return (
+		layer.is_ancestor_of(target)
+		and layer.get_global_rect().intersects(target.get_global_rect())
+	)
+
+
 func _tab_to(target: Control, id: String, reverse: bool = false) -> bool:
 	var trace: Array = []
 	for step: int in range(100):
@@ -508,11 +524,7 @@ func _tab_to(target: Control, id: String, reverse: bool = false) -> bool:
 		trace.append(str(owner.get_path()) if owner != null else "")
 	var reached: bool = root.gui_get_focus_owner() == target
 	_expect(id + ":tab_reached", reached, true)
-	_expect(
-		id + ":focus_intersects_scroll",
-		reached and _host._scroll.get_global_rect().intersects(target.get_global_rect()),
-		true
-	)
+	_expect(id + ":focus_intersects_scroll", reached and _target_visible(target), true)
 	_access_cases.append(
 		{
 			"id": id,
@@ -700,50 +712,33 @@ func _keyboard_actions() -> void:
 		_route()
 		await _frames()
 		_view.labels.title.grab_focus()
+		var analysis := _session.snapshot()
+		await _activate(_view.controls.next_submission, "DEV034:submission:" + str(seed_value))
+		_expect("DEV034:submission_no_effect", _session.snapshot(), analysis)
 		await _tab_to(_view.controls.submit_city_review, "K08:reverse:" + str(seed_value), true)
 		await _command_key("submit_city_review", "K08:city:" + str(seed_value))
 		_at(361)
 		await _frames()
 		_expect("K12:locked_owner_valid", Guard.focus_valid(root.gui_get_focus_owner()), true)
 		var before := _session.snapshot()
+		await _activate(_view.controls.back_analysis, "DEV034:locked_analysis:" + str(seed_value))
 		await _activate(_view.station_buttons.S05, "K03:locked_list:" + str(seed_value))
 		_expect("K03:locked_read_effect0", _session.snapshot(), before)
 		await _tab_cycle("K12:locked:" + str(seed_value))
 		_at(391)
 		await _frames()
+		before = _session.snapshot()
+		await _activate(_view.controls.review, "DEV034:review:" + str(seed_value))
+		_expect("DEV034:review_no_effect", _session.snapshot(), before)
 		await _command_key("submit_government_review", "K09:government:" + str(seed_value))
-		await _step_to(
-			_view.controls.submit_government_review,
-			_view.controls.refresh,
-			"K01-12:request_pending:" + str(seed_value)
-		)
 		_at(392)
-		await _step_to(
-			_view.name_input, _view.controls.refresh, "K01-12:review_pending:" + str(seed_value)
-		)
+		await _tab_cycle("DEV034:pending_review_cycle:" + str(seed_value))
 		_at(452)
 		await _frames()
 		if seed_value == 8:
-			await _step_to(
-				_view.controls.refresh, _view.controls.submit_persuasion, "K01-14:reverse", true
-			)
-			await _step_to(
-				_view.controls.predict, _view.controls.submit_city_review, "K01-14:forward_city"
-			)
-			await _step_to(
-				_view.controls.submit_city_review,
-				_view.controls.submit_persuasion,
-				"K01-14:forward_persuasion"
-			)
 			await _command_key("submit_persuasion", "K09:persuasion", KEY_SPACE)
 			_at(483)
 			await _frames()
-		await _step_to(
-			_view.controls.refresh,
-			_view.controls.sign_proposal_contract,
-			"K01-13:reverse:" + str(seed_value),
-			true
-		)
 		await _command_key("sign_proposal_contract", "K09:contract:" + str(seed_value))
 		_at(_session.pipeline.clock.minute + 1)
 		await _frames()
@@ -755,6 +750,7 @@ func _keyboard_actions() -> void:
 		)
 		await _activate(_host.construction_view.controls.back, "K10:return:" + str(seed_value))
 		_expect("K10:return_slot", _view.selected_slot, "P-A")
+		_expect("DEV034:return_review", _view.reading_context().stage, "review")
 		before = _session.snapshot()
 		await _activate(_host.controls.open_finance, "K11:finance:" + str(seed_value))
 		await _activate(_host.finance_view.controls.back, "K11:saved_return:" + str(seed_value))
@@ -773,7 +769,9 @@ func _focus_probe(mode: String, input: String, delay: int) -> void:
 		_click("sign_proposal_contract")
 		_at(453)
 	await _frames()
-	_view.controls["P-A"].grab_focus()
+	if mode == "return_p05":
+		_view.controls.review.pressed.emit()
+	_view.controls["P-A" if mode != "return_p05" else "review"].grab_focus()
 	await _frames()
 	var limit: int = _focus_state().limit
 	_host._scroll.scroll_vertical = limit / 2
@@ -782,7 +780,7 @@ func _focus_probe(mode: String, input: String, delay: int) -> void:
 		_view.controls.construction.grab_focus()
 		await _frames()
 		context = _host._reading_context()
-		_expect("F01:P05_saved_focus_visible", _focus_state().owner_intersects_scroll, true)
+		_expect("F01:P05_saved_focus_visible", _target_visible(_view.controls.construction), true)
 	var trace: Array = [_focus_state()]
 	var before := _session.snapshot()
 	if mode == "ensure":
@@ -873,7 +871,7 @@ func _focus_probe(mode: String, input: String, delay: int) -> void:
 		_expect("F01:restore_without_input", last.scroll, context.scroll)
 		if mode == "return_p05":
 			_expect("F01:P05_no_input_owner", last.owner, str(context.focus.get_path()))
-			_expect("F01:P05_no_input_visible", last.owner_intersects_scroll, true)
+			_expect("F01:P05_no_input_visible", _target_visible(_view.controls.construction), true)
 	if input in ["tab", "navigate"]:
 		_expect("F05:late_callback_keeps_new_owner", last.owner, after_input.owner)
 		_expect("F05:late_callback_keeps_screen", last.screen, after_input.screen)
@@ -881,7 +879,7 @@ func _focus_probe(mode: String, input: String, delay: int) -> void:
 	await _frames()
 	_expect("F06:follow_reenabled", _host._scroll.follow_focus, true)
 	_expect("F06:focus_valid", Guard.focus_valid(root.gui_get_focus_owner()), true)
-	_expect("F06:focus_visible", _focus_state().owner_intersects_scroll, true)
+	_expect("F06:focus_visible", _target_visible(root.gui_get_focus_owner()), true)
 	await _dispose()
 
 
@@ -919,7 +917,7 @@ func _step_to(start: Control, target: Control, id: String, reverse: bool = false
 	await _frames()
 	trace.append(_focus_state())
 	_expect(id + ":settled_owner", root.gui_get_focus_owner(), target)
-	_expect(id + ":settled_visible", _focus_state().owner_intersects_scroll, true)
+	_expect(id + ":settled_visible", _target_visible(target), true)
 	_expect(id + ":read_effect0", _session.snapshot(), before)
 	_expect(id + ":valid", Guard.focus_valid(root.gui_get_focus_owner()), true)
 	_access_cases.append(

@@ -9,6 +9,7 @@ signal focus_region_requested(region: Control)
 
 const Operations = preload("res://scripts/ui/operations_view.gd")
 
+const PHASES := ["업체 선택", "공사", "시범운행", "안전 검증", "개통"]
 const ACTIONS := {
 	"contract": "공사 계약 요청",
 	"start": "착공 요청",
@@ -54,7 +55,18 @@ var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
 var selected_id: String = ""
-var _modes: OptionButton
+var _mode := "STANDARD"
+var _vendor_buttons: Dictionary = {}
+var _vendor_group := ButtonGroup.new()
+var _footer_rows: Dictionary = {}
+var _action_rows: VBoxContainer
+var _footer: HFlowContainer
+var _primary: VBoxContainer
+var _phases: GridContainer
+var _phase_labels: Array[Label] = []
+var _phase_styles: Array[StyleBoxFlat] = []
+var _progress: ProgressBar
+var _primary_id := ""
 var _vendors: GridContainer
 var _history: Dictionary = {}
 var _view_revision: int = -1
@@ -67,36 +79,123 @@ var _focus_signature: String = ""
 
 
 func _ready() -> void:
-	_label("title")
-	var navigation := HFlowContainer.new()
-	add_child(navigation)
-	_button(navigation, "back", "사업 인계로 복귀", func() -> void: exit_requested.emit())
-	_button(navigation, "refresh", "재조회", func() -> void: refresh_requested.emit())
-	for id: String in ["source", "status", "contract", "mode", "progress", "funds", "procedure"]:
-		_label(id)
-	_modes = OptionButton.new()
-	_modes.name = "ConstructionMode"
-	_modes.add_item("표준 공사", 0)
-	_modes.add_item("빠른 공사", 1)
-	_modes.item_selected.connect(func(_index: int) -> void: _render())
+	var summary := _section()
+	_label("identity", summary)
+	labels.identity.theme_type_variation = &"CompactReadingText"
+	_label("title", summary)
+	labels.title.theme_type_variation = &"ClosingHeading"
+	_label("status", summary)
+	labels.status.theme_type_variation = &"CompactReadingText"
+	_phases = GridContainer.new()
+	_phases.columns = PHASES.size()
+	_phases.add_theme_constant_override("h_separation", 4)
+	_phases.add_theme_constant_override("v_separation", 4)
+	add_child(_phases)
+	for title: String in PHASES:
+		var chip := PanelContainer.new()
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var border := StyleBoxFlat.new()
+		border.content_margin_left = 6
+		border.content_margin_right = 6
+		border.content_margin_top = 4
+		border.content_margin_bottom = 4
+		border.border_width_bottom = 2
+		chip.add_theme_stylebox_override("panel", border)
+		_phases.add_child(chip)
+		var phase := Label.new()
+		phase.text = title
+		phase.theme_type_variation = &"CompactReadingText"
+		phase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip.add_child(phase)
+		_phase_labels.append(phase)
+		_phase_styles.append(border)
 	_vendors = GridContainer.new()
+	_vendors.add_theme_constant_override("h_separation", 8)
+	_vendors.add_theme_constant_override("v_separation", 8)
 	add_child(_vendors)
 	for mode: String in ["STANDARD", "FAST"]:
-		_label("vendor_" + mode, _vendors)
-	add_child(_modes)
-	controls["mode"] = _modes
-	_focus_regions["mode"] = _modes
-	_modes.focus_entered.connect(_request_focus_visibility)
+		_button(_vendors, mode, "", _select_vendor.bind(mode))
+		var button: Button = controls[mode]
+		button.toggle_mode = true
+		button.button_group = _vendor_group
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 66
+		_vendor_buttons[mode] = button
+	var detail := _section()
+	_label("mode", detail)
+	_progress = ProgressBar.new()
+	_progress.name = "ConstructionProgress"
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress.custom_minimum_size.y = 24
+	_progress.add_theme_color_override("font_color", Color("#192940"))
+	var empty := StyleBoxFlat.new()
+	empty.bg_color = Color("#edf1f6")
+	_progress.add_theme_stylebox_override("background", empty)
+	var filled := StyleBoxFlat.new()
+	filled.bg_color = Color("#92acc9")
+	_progress.add_theme_stylebox_override("fill", filled)
+	detail.add_child(_progress)
+	for id: String in ["progress", "procedure", "contract", "funds", "source"]:
+		_label(id, detail)
+	labels.source.theme_type_variation = &"CompactReadingText"
+	_action_rows = VBoxContainer.new()
+	add_child(_action_rows)
 	for action: String in ACTIONS:
 		var row := VBoxContainer.new()
-		add_child(row)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_action_rows.add_child(row)
+		_footer_rows[action] = row
 		_button(row, action, ACTIONS[action], _request.bind(action))
 		_label(action + "_reason", row)
-	_button(self, "operations", "같은 사업 운영 현황", _request_operations)
+		labels[action + "_reason"].theme_type_variation = &"CompactReadingText"
+	_label("history")
+	_footer = HFlowContainer.new()
+	_footer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_footer)
+	_button(_footer, "back", "사업 인계로 복귀", func() -> void: exit_requested.emit())
+	_button(_footer, "refresh", "재조회", func() -> void: refresh_requested.emit())
+	_button(_footer, "operations", "같은 사업 운영 현황", _request_operations)
+	controls.operations.theme_type_variation = &"PrimaryAction"
 	controls.operations.disabled = true
 	controls.operations.hide()
-	_vendors.hide()
-	_label("history")
+	_primary = VBoxContainer.new()
+	_primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_primary)
+	visibility_changed.connect(_sync_footer)
+	_render()
+
+
+func _section() -> VBoxContainer:
+	var surface := PanelContainer.new()
+	surface.theme_type_variation = &"ClosingSummary"
+	add_child(surface)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	surface.add_child(body)
+	return body
+
+
+func mount_actions(footer: HBoxContainer) -> void:
+	var stack := VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(stack)
+	_footer.reparent(stack, false)
+	_primary.reparent(stack, false)
+	_sync_footer()
+
+
+func _sync_footer() -> void:
+	var host: Control = _footer.get_parent()
+	if host != self:
+		host.visible = is_visible_in_tree()
+
+
+func _select_vendor(mode: String) -> void:
+	if _vendor_buttons[mode].disabled or not _vendors.is_visible_in_tree():
+		return
+	_mode = mode
 	_render()
 
 
@@ -122,6 +221,7 @@ func _button(parent: Node, id: String, text: String, callback: Callable) -> void
 
 func set_compact(compact: bool) -> void:
 	_vendors.columns = 1 if compact else 2
+	_phases.columns = 3 if compact else PHASES.size()
 
 
 func can_open_operations(state: Dictionary) -> bool:
@@ -149,7 +249,9 @@ func _request_operations() -> void:
 
 
 func select_project(id: String) -> void:
-	selected_id = id
+	if selected_id != id:
+		_mode = "STANDARD"
+		selected_id = id
 	controls.operations.disabled = true
 	_render()
 
@@ -238,7 +340,7 @@ func _request(action: String) -> void:
 		"business_contract_id": row.business_contract.business_contract_id,
 		"snapshot_revision": shown.snapshot.snapshot_revision,
 		"target_revision": row.get("condition_revision", row.get("target_revision", -1)),
-		"mode": "STANDARD" if _modes.selected == 0 else "FAST"
+		"mode": _mode
 	}
 	command_requested.emit(
 		"construction-ui-%d-%d" % [get_instance_id(), _sequence], action, confirmed
@@ -248,16 +350,17 @@ func _request(action: String) -> void:
 func _render() -> void:
 	if labels.is_empty():
 		return
-	labels.title.text = "P05 · 공사/검증/개통 · " + selected_id
-	if not shown.get("fixture_label", "").is_empty():
-		labels.title.text += " · TEST_ONLY " + shown.fixture_label
 	for label: Label in labels.values():
-		if label != labels.title:
-			label.text = ""
-	for action: String in ACTIONS:
-		controls[action].disabled = true
-		labels[action + "_reason"].text = "권위 자료 없음"
-	_modes.disabled = true
+		label.text = ""
+	labels.title.text = "공사 상태를 확인하세요"
+	labels.identity.text = "P05 · " + (selected_id if not selected_id.is_empty() else "공사·검증·개통")
+	if not shown.get("fixture_label", "").is_empty():
+		labels.identity.text += " · TEST_ONLY " + shown.fixture_label
+	var project := _selected("projects")
+	var candidate := _selected("contract_candidates")
+	_vendors.visible = project.is_empty() and not candidate.is_empty()
+	_progress.visible = not project.is_empty()
+	_phases.visible = not project.is_empty() or not candidate.is_empty()
 	if not _ready_data:
 		labels.status.text = (
 			"공사 조회 실패: " + str(shown.get("reason", "자료 없음"))
@@ -265,10 +368,13 @@ func _render() -> void:
 			else "공사 자료 없음 · 미활성/미수신을 정상 0으로 처리하지 않습니다."
 		)
 	else:
-		_render_state()
+		_render_state(project, candidate)
+	_render_actions(project, candidate)
+	_set_primary(_progress_action(project, candidate))
 	_render_history()
 	for label: Label in labels.values():
 		label.visible = not label.text.is_empty()
+	_primary.visible = not _primary_id.is_empty()
 	_refresh_focus_visibility()
 
 
@@ -305,7 +411,7 @@ func _refresh_focus_visibility() -> void:
 		_request_focus_visibility()
 
 
-func _render_state() -> void:
+func _render_state(project: Dictionary, candidate: Dictionary) -> void:
 	var envelope: Dictionary = shown.snapshot
 	labels.source.text = (
 		"완료 관측 T=%d / revision %d / %s · 다음 처리 대상 T=%d (공사 계약은 야간 이연 가능)"
@@ -316,16 +422,30 @@ func _render_state() -> void:
 			shown.next_effective_at
 		]
 	)
-	var project := _selected("projects")
-	var candidate := _selected("contract_candidates")
-	_vendors.visible = project.is_empty() and not candidate.is_empty()
 	if _vendors.visible:
-		for mode: String in ["STANDARD", "FAST"]:
+		for mode: String in _vendor_buttons:
 			var terms: Array = candidate.modes[mode]
 			var title := "표준 공사" if mode == "STANDARD" else "빠른 공사"
-			labels["vendor_" + mode].text = (
-				"%s\n공사비 %s · 공기 %d게임분" % [title, str(terms[0]), terms[1]]
+			var button: Button = _vendor_buttons[mode]
+			var note := (
+				"표준 공기와 공사비를 적용합니다." if mode == "STANDARD" else "공기가 짧으며 결함 발생 시 수리와 재시험이 필요합니다."
 			)
+			button.text = (
+				"%s 업체\n공사비 %s · 공기 %s게임분\n%s"
+				% [title, _grouped(terms[0]), _grouped(terms[1]), note]
+			)
+			button.disabled = _pending()
+			button.set_pressed_no_signal(mode == _mode)
+	var phase := _phase(project)
+	var step := _progress_action(project, candidate)
+	labels.title.text = _headline(project, candidate, step)
+	for index: int in _phase_labels.size():
+		var active := index == phase
+		_phase_labels[index].text = (
+			"%s %s" % ["✓" if index < phase else str(index + 1), PHASES[index]]
+		)
+		_phase_styles[index].bg_color = Color("#e7edf4") if active else Color.TRANSPARENT
+		_phase_styles[index].border_color = Color("#254d7e") if active else Color("#d6d2c8")
 	if project.is_empty() and candidate.is_empty():
 		labels.status.text = "이 사업의 공사 계약/유효 인계 자료 없음"
 		return
@@ -345,17 +465,12 @@ func _render_state() -> void:
 	)
 	if project.is_empty():
 		labels.status.text = "공사 계약 NOT_CREATED · 착공/진행 없음"
-		var mode: String = "STANDARD" if _modes.selected == 0 else "FAST"
-		var terms: Array = candidate.modes[mode]
-		labels.mode.text = (
-			"%s · 공사비 %d / 공기 %d게임분 (실제 착공 효력부터)"
-			% [_modes.get_item_text(_modes.selected), terms[0], terms[1]]
-		)
-		_modes.disabled = _pending()
+		var terms: Array = candidate.modes[_mode]
+		var title := "표준 공사" if _mode == "STANDARD" else "빠른 공사"
+		labels.mode.text = ("%s · 공사비 %d / 공기 %d게임분 (실제 착공 효력부터)" % [title, terms[0], terms[1]])
 	else:
 		_render_project(project)
 	_render_funds(envelope.funds)
-	_render_actions(project, candidate)
 	_log_observation(project)
 
 
@@ -407,6 +522,8 @@ func _render_project(project: Dictionary) -> void:
 			project.duration_minutes
 		]
 	)
+	_progress.max_value = project.duration_minutes
+	_progress.value = project.elapsed_minutes
 	labels.progress.text = (
 		"수행 공정 %d / %d게임분\n발생 기성 %d / 실제 지급 %d / 공사 미지급 %d (운영비 B와 별도)"
 		% [
@@ -449,6 +566,80 @@ func _render_funds(funds: Dictionary) -> void:
 	)
 
 
+func _phase(project: Dictionary) -> int:
+	match project.get("status", ""):
+		"CONTRACTED", "BUILDING", "SUSPENDED":
+			return 1
+		"COMPLETED":
+			if project.get("trial_status") != "PASSED":
+				return 2
+			if project.get("safety_status") != "PASSED":
+				return 3
+			return 4
+		"OPEN":
+			return 4
+	return 0
+
+
+func _headline(project: Dictionary, candidate: Dictionary, action: String) -> String:
+	if _pending():
+		return "요청 처리 결과를 확인하세요"
+	if project.is_empty():
+		return "공사 업체를 선택하세요" if not candidate.is_empty() else "공사 인계 자료를 확인하세요"
+	if not project.procedure.is_empty():
+		return "%s 진행 중" % STATES.get(project.procedure, project.procedure)
+	var state_headlines := {
+		"BUILDING": "공사가 진행 중입니다", "SUSPENDED": "미지급 기성으로 공정이 중단됐습니다", "OPEN": "같은 사업의 운영 현황을 확인하세요"
+	}
+	var action_headlines := {
+		"start": "착공을 요청할 수 있습니다",
+		"trial": "시범운행을 확인하세요",
+		"safety": "안전 검증을 확인하세요",
+		"repair": "결함 수리와 재시험을 준비하세요",
+		"open": "개통을 요청할 수 있습니다"
+	}
+	return state_headlines.get(project.status, action_headlines.get(action, "공사 상태를 확인하세요"))
+
+
+func _progress_action(project: Dictionary, candidate: Dictionary) -> String:
+	match project.get("status", ""):
+		"CONTRACTED":
+			return "start"
+		"SUSPENDED":
+			return "resume"
+		"COMPLETED":
+			if project.trial_status != "PASSED":
+				return "trial"
+			if project.defects > 0:
+				return "repair"
+			return "open" if project.safety_status == "PASSED" else "safety"
+	return "contract" if project.is_empty() and not candidate.is_empty() else ""
+
+
+func _set_primary(action: String) -> void:
+	if action == _primary_id:
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	var restore: bool = not _primary_id.is_empty() and focused == controls[_primary_id]
+	if not _primary_id.is_empty():
+		var old_row: VBoxContainer = _footer_rows[_primary_id]
+		controls[_primary_id].reparent(old_row, false)
+		old_row.move_child(controls[_primary_id], 0)
+		labels[_primary_id + "_reason"].reparent(old_row, false)
+		old_row.show()
+		_focus_regions[_primary_id] = old_row
+		controls[_primary_id].theme_type_variation = &""
+	_primary_id = action
+	if not action.is_empty():
+		_footer_rows[action].hide()
+		controls[action].reparent(_footer, false)
+		labels[action + "_reason"].reparent(_primary, false)
+		_focus_regions[action] = controls[action]
+		controls[action].theme_type_variation = &"PrimaryAction"
+	if restore and focused != null and focused.is_visible_in_tree():
+		focused.grab_focus()
+
+
 func _render_actions(project: Dictionary, candidate: Dictionary) -> void:
 	for action: String in ACTIONS:
 		var row: Dictionary = candidate if action == "contract" else project
@@ -462,10 +653,14 @@ func _render_actions(project: Dictionary, candidate: Dictionary) -> void:
 		labels[action + "_reason"].text = (
 			"선행 요청 최종 결과 대기 · 성공 미확정"
 			if _pending()
-			else ("요청 가능 · 실제 효력에서 최종 판정" if allowed else _reasons(codes))
+			else (
+				"권위 자료 없음"
+				if row.is_empty()
+				else ("요청 가능 · 실제 효력에서 최종 판정" if allowed else _reasons(codes))
+			)
 		)
 		if action == "contract" and allowed:
-			labels[action + "_reason"].text += " · 계약만 06:00~24:00, 야간 요청은 다음 06:00 효력"
+			labels[action + "_reason"].text = "계약 효력 06:00~24:00 · 야간 요청은 다음 06:00 효력"
 
 
 func _render_history() -> void:
@@ -509,3 +704,12 @@ func _reasons(codes: Array) -> String:
 
 func _time(value: Variant) -> String:
 	return "자료 없음/미시작" if value == null else str(value)
+
+
+func _grouped(value: int) -> String:
+	var digits := str(value)
+	var index := digits.length() - 3
+	while index > 0:
+		digits = digits.insert(index, ",")
+		index -= 3
+	return digits

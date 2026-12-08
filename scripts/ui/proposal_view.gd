@@ -10,7 +10,11 @@ signal focus_region_requested(region: Control)
 const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
 const Text = preload("res://scripts/ui/proposal_presentation.gd")
 const Operations = preload("res://scripts/ui/operations_view.gd")
+const Finance = preload("res://scripts/ui/finance_view.gd")
 const MapView = preload("res://scripts/ui/stage1_map.gd")
+const ReadingScroll = preload("res://scripts/ui/stage1_reading_scroll.gd")
+const STAGES := ["analysis", "submission", "review"]
+const STAGE_NAMES := ["교통수요 분석", "제안서 확인", "심사·계약"]
 const GOVERNMENT_ACTION := "submit_government_review"
 
 var controls: Dictionary = {}
@@ -35,6 +39,17 @@ var _listed: Array = []
 var _name_dirty: bool = false
 var _applying_name: bool = false
 var _pending_feedback_id: String = ""
+var _stage := "analysis"
+var _sections: Dictionary = {}
+var _prediction_cards: Dictionary = {}
+var _summary: VBoxContainer
+var _review_summary: VBoxContainer
+var _review_states: Array[Label] = []
+var _review_amounts: Array[Label] = []
+var _stage_offsets: Dictionary = {}
+var _stage_focus: Dictionary = {}
+var _actions: HFlowContainer
+var _scroll: ReadingScroll
 
 
 func bind_session(value: RefCounted) -> void:
@@ -44,32 +59,67 @@ func bind_session(value: RefCounted) -> void:
 
 
 func _ready() -> void:
-	for id: String in ["title", "status", "identity"]:
-		Operations.add_text(self, labels, id, "")
-	labels.title.text = "회사 자체 제안"
+	_summary = _card(self)
+	var context := HBoxContainer.new()
+	context.add_theme_constant_override("h_separation", 8)
+	_summary.add_child(context)
+	Operations.add_text(context, labels, "status", "")
+	Operations.add_text(context, labels, "identity", "")
+	for id: String in ["status", "identity"]:
+		labels[id].theme_type_variation = &"CompactReadingText"
+	labels.status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.status.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	Operations.add_text(_summary, labels, "title", "")
+	labels.title.theme_type_variation = &"ClosingHeading"
 	labels.title.focus_mode = Control.FOCUS_ALL
+	var steps := HBoxContainer.new()
+	steps.add_theme_constant_override("separation", 4)
+	add_child(steps)
+	for index: int in STAGES.size():
+		var stage: String = STAGES[index]
+		_button(steps, stage, "%d %s" % [index + 1, STAGE_NAMES[index]], _show_stage.bind(stage))
+		var tab: Button = controls[stage]
+		tab.toggle_mode = true
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size.y = 32
+		tab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tab.add_theme_font_size_override("font_size", 12)
+		var selected := StyleBoxFlat.new()
+		selected.bg_color = Color("#eee8d9")
+		selected.border_color = Color("#76664a")
+		selected.border_width_bottom = 2
+		selected.content_margin_left = 6
+		selected.content_margin_right = 6
+		tab.add_theme_stylebox_override("pressed", selected)
+		tab.add_theme_stylebox_override("hover_pressed", selected)
+		_sections[stage] = _card(self)
+
+	var analysis: VBoxContainer = _sections.analysis
+	var submission: VBoxContainer = _sections.submission
+	var review: VBoxContainer = _sections.review
+	_make_prediction_card("analysis", analysis)
 	var slots := HFlowContainer.new()
-	add_child(slots)
+	analysis.add_child(slots)
 	for slot: String in ["P-A", "P-B"]:
 		_button(slots, slot, "제안 슬롯 " + slot, _select_slot.bind(slot))
-	Operations.add_text(self, labels, "plan_section", "노선 초안 · 역 읽기와 편집")
+	Operations.add_text(analysis, labels, "plan_section", "노선 초안 · 역 읽기와 편집")
 	labels.plan_section.theme_type_variation = &"WindowTitle"
-	Operations.add_text(self, labels, "names", "역 ID / 소속 동 표시 · 실제 역명 자료 미공급")
+	Operations.add_text(analysis, labels, "names", "역 ID / 소속 동 표시 · 실제 역명 자료 미공급")
 	map_view = MapView.new()
 	map_view.station_requested.connect(_select_station)
-	add_child(map_view)
+	analysis.add_child(map_view)
 	# 별도 지도는 좁은 사업 창의 가용 폭을 사용한다.
 	map_view.custom_minimum_size.x = 0
 	_station_box = HFlowContainer.new()
-	add_child(_station_box)
-	Operations.add_text(self, labels, "selection", "읽을 역을 선택하세요 (노선 변경 없음)")
+	analysis.add_child(_station_box)
+	Operations.add_text(analysis, labels, "selection", "읽을 역을 선택하세요 (노선 변경 없음)")
 	plan_list = ItemList.new()
 	plan_list.name = "ProposalPlan"
 	plan_list.custom_minimum_size = Vector2(0, 130)
 	plan_list.item_selected.connect(_plan_selected)
-	add_child(plan_list)
+	analysis.add_child(plan_list)
 	var editor := HFlowContainer.new()
-	add_child(editor)
+	analysis.add_child(editor)
 	name_input = LineEdit.new()
 	name_input.name = "ProposalName"
 	name_input.placeholder_text = "제안 이름 · 적용 버튼으로 변경"
@@ -81,22 +131,258 @@ func _ready() -> void:
 	]:
 		_button(editor, entry[0], entry[1], _edit.bind(entry[0]))
 	_button(editor, "predict", "예측 계산", _request.bind("predict_proposal"))
-	for id: String in ["validation", "prediction"]:
-		Operations.add_text(self, labels, id, "")
-	Operations.add_text(self, labels, "review_section", "심사와 계약 · 실제 상태 및 가능한 행동")
-	labels.review_section.theme_type_variation = &"WindowTitle"
+	Operations.add_text(analysis, labels, "validation", "")
+	_make_prediction_card("submission", submission)
+	Operations.add_text(submission, labels, "submission_plan", "")
+	_review_summary = VBoxContainer.new()
+	_review_summary.add_theme_constant_override("separation", 6)
+	review.add_child(_review_summary)
+	var review_states := GridContainer.new()
+	_review_summary.add_child(review_states)
+	_review_states = _build_metrics(review_states, ["시청 판정", "정부 판정", "계약 효력"])
+	var review_amounts := GridContainer.new()
+	_review_summary.add_child(review_amounts)
+	_review_amounts = _build_metrics(review_amounts, ["정부 허가액 · 게임 통화", "실제 지급 · 게임 통화"])
 	for id: String in ["review", "requests", "decisions", "contract"]:
-		Operations.add_text(self, labels, id, "")
+		Operations.add_text(review, labels, id, "")
 	for action: String in Text.ACTIONS:
-		_button(self, action, Text.ACTIONS[action], _request.bind(action))
-		Operations.add_text(self, labels, action, "")
-	Operations.add_text(self, labels, "facts", "")
-	Operations.add_text(self, labels, "feedback", "")
-	_button(self, "construction", "같은 사업 공사·검증 (P05)", _construction)
-	_button(self, "refresh", "현재 상태 다시 확인", _refresh)
-	_button(self, "back", "뒤로", func() -> void: exit_requested.emit())
+		if action != "submit_city_review":
+			_button(review, action, Text.ACTIONS[action], _request.bind(action))
+		var section := submission if action == "submit_city_review" else review
+		Operations.add_text(section, labels, action, "")
+	Operations.add_text(review, labels, "facts", "")
+	Operations.add_text(_summary, labels, "feedback", "")
+	labels.feedback.theme_type_variation = &"CompactReadingText"
+	_actions = HFlowContainer.new()
+	add_child(_actions)
+	_button(_actions, "back", "사업 유형으로", func() -> void: exit_requested.emit())
+	_button(_actions, "back_analysis", "교통수요 분석으로", _show_stage.bind("analysis"))
+	_button(_actions, "refresh", "재조회", _refresh)
+	_button(_actions, "next_submission", "제안서 확인", _show_stage.bind("submission"))
+	_button(_actions, "next_review", "심사·계약 보기", _show_stage.bind("review"))
+	_button(
+		_actions,
+		"submit_city_review",
+		Text.ACTIONS.submit_city_review,
+		_request.bind("submit_city_review")
+	)
+	_button(_actions, "construction", "같은 사업 공사·검증 (P05)", _construction)
+	for key: String in ["next_submission", "submit_city_review", "construction"]:
+		controls[key].theme_type_variation = &"PrimaryAction"
+	visibility_changed.connect(_sync_actions)
+	_sync_actions()
 	for id: String in labels:
 		labels[id].name = "Proposal_" + id
+
+
+func _card(parent: Control) -> VBoxContainer:
+	var surface := PanelContainer.new()
+	surface.theme_type_variation = &"ClosingSummary"
+	parent.add_child(surface)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	surface.add_child(body)
+	return body
+
+
+func _make_prediction_card(stage: String, parent: VBoxContainer) -> void:
+	var body := _card(parent)
+	var heading := Label.new()
+	heading.text = "예상 수요·비용"
+	heading.theme_type_variation = &"WindowTitle"
+	body.add_child(heading)
+	var grid := GridContainer.new()
+	body.add_child(grid)
+	var values := _build_metrics(grid, ["예상 승차", "완료 통행", "하루 사업성"])
+	var id := "prediction" if stage == "analysis" else "submission_prediction"
+	Operations.add_text(body, labels, id, "")
+	labels[id].theme_type_variation = &"CompactReadingText"
+	_prediction_cards[stage] = {"panel": body.get_parent(), "metrics": grid, "values": values}
+
+
+func _build_metrics(metrics: GridContainer, titles: Array[String]) -> Array[Label]:
+	metrics.columns = titles.size()
+	metrics.add_theme_constant_override("h_separation", 6)
+	var values: Array[Label] = []
+	for title: String in titles:
+		var metric := _card(metrics)
+		var surface: PanelContainer = metric.get_parent()
+		surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("#e7edf4")
+		fill.content_margin_left = 6
+		fill.content_margin_right = 6
+		fill.content_margin_top = 4
+		fill.content_margin_bottom = 4
+		surface.add_theme_stylebox_override("panel", fill)
+		metric.add_theme_constant_override("separation", 2)
+		var caption := Label.new()
+		caption.text = title
+		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caption.theme_type_variation = &"CompactReadingText"
+		metric.add_child(caption)
+		var value := Label.new()
+		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		value.theme_type_variation = &"ValueText"
+		value.add_theme_font_size_override("font_size", 14)
+		metric.add_child(value)
+		values.append(value)
+	return values
+
+
+func _present_review_summary() -> void:
+	_review_summary.visible = not row.is_empty()
+	if row.is_empty():
+		return
+	var contract: Dictionary = row.business_contract
+	var city: Dictionary = {}
+	var authority: Dictionary = {}
+	for decision: Dictionary in row.decisions:
+		if decision.kind == "CITY":
+			city = decision
+		elif contract.is_empty() or decision.decision_id == contract.get("decision_id"):
+			authority = decision
+
+	var review_kind: String = row.review.get("kind", "")
+	_review_states[0].text = _summary_decision(city, review_kind == "CITY")
+	_review_states[1].text = _summary_decision(
+		authority, review_kind in ["GOVERNMENT", "PERSUASION"]
+	)
+	_review_states[2].text = (
+		"미효력" if contract.is_empty() else "유효" + _summary_minute(contract.get("effective_at"))
+	)
+	var permit_text := "허가 전"
+	if authority.get("outcome") == "APPROVED":
+		permit_text = (
+			Finance.amount_text(authority.authorized_government)
+			+ _summary_minute(authority.completed_at)
+		)
+	elif not contract.is_empty():
+		permit_text = "허가 자료 미확인"
+	_review_amounts[0].text = permit_text
+	var payment: Dictionary = contract.get("government_payment", {})
+	var amount: Variant = payment.get("amount")
+	_review_amounts[1].text = "지급 전" if contract.is_empty() else "지급 자료 미확인"
+	if payment.get("available", false) == true and amount is int:
+		_review_amounts[1].text = (
+			Finance.amount_text(amount) + _summary_minute(payment.get("effective_at"))
+		)
+
+
+func _summary_decision(decision: Dictionary, in_progress: bool) -> String:
+	if in_progress:
+		return "심사 중"
+	if decision.is_empty():
+		return "판정 전"
+	var outcome: String = Text.OUTCOMES.get(decision.outcome, "미확인")
+	if decision.kind == "PERSUASION":
+		outcome = "설득 " + outcome
+	return outcome + _summary_minute(decision.completed_at)
+
+
+func _summary_minute(minute: Variant) -> String:
+	return " T%d" % minute if minute is int and minute >= 0 else ""
+
+
+func _present_predictions(prediction: Dictionary) -> void:
+	var current: Dictionary = (
+		prediction.get("current", {}) if prediction.get("available", false) else {}
+	)
+	var totals: Dictionary = current.get("value", {}).get("totals", {})
+	var known := Operations.numbers(
+		totals, ["boarded", "completed", "predicted_fare", "operating_cost"]
+	)
+	var details := "" if prediction.is_empty() else Text.prediction(prediction)
+	for stage: String in _prediction_cards:
+		var card: Dictionary = _prediction_cards[stage]
+		card.panel.visible = not details.is_empty()
+		card.metrics.visible = known
+		if known:
+			card.values[0].text = Finance.amount_text(totals.boarded) + "회"
+			card.values[1].text = Finance.amount_text(totals.completed) + "건"
+			var balance: int = totals.predicted_fare - totals.operating_cost
+			card.values[2].text = ("+" if balance > 0 else "") + Finance.amount_text(balance)
+	labels.prediction.text = details
+	labels.submission_prediction.text = details
+
+
+func _present_heading() -> void:
+	labels.title.text = ["교통수요 분석", "제출할 제안서 확인", "심사·사업계약"][STAGES.find(_stage)]
+	labels.identity.text = ""
+	if row.is_empty():
+		labels.status.text = "슬롯 선택" if available else "제안 자료 미공급"
+		return
+	labels.identity.text = "제안 슬롯 " + selected_slot
+	if not row.name.is_empty():
+		labels.identity.text += " · " + row.name
+	if not row.business_contract.is_empty():
+		labels.status.text = "사업계약 효력"
+		if _stage == "review":
+			labels.title.text = "사업 계약과 정부 지급을 확인하세요"
+	elif not row.review.is_empty():
+		labels.status.text = Text.KINDS.get(row.review.kind, "심사") + " 진행 중 · 편집 잠금"
+		if _stage == "review":
+			labels.title.text = "심사 진행 상태를 확인하세요"
+	elif _stage == "review" and not row.decisions.is_empty():
+		var last: Dictionary = row.decisions.back()
+		labels.status.text = (
+			"%s %s"
+			% [Text.KINDS.get(last.kind, "심사"), Text.OUTCOMES.get(last.outcome, last.outcome)]
+		)
+	else:
+		var forecast: Dictionary = row.draft.prediction
+		labels.status.text = ("예측 확인" if forecast.get("available", false) else "노선·예측 확인 필요")
+
+
+func mount_actions(footer: HBoxContainer, scroll: ReadingScroll) -> void:
+	_scroll = scroll
+	_actions.reparent(footer, false)
+	_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sync_actions()
+
+
+func _sync_actions() -> void:
+	_actions.visible = is_visible_in_tree()
+	var feedback_parent: VBoxContainer = _sections.review if _stage == "review" else _summary
+	if labels.feedback.get_parent() != feedback_parent:
+		labels.feedback.reparent(feedback_parent, false)
+		if _stage == "review":
+			feedback_parent.move_child(labels.feedback, _review_summary.get_index() + 1)
+	for stage: String in STAGES:
+		_sections[stage].get_parent().visible = stage == _stage
+		controls[stage].set_pressed_no_signal(stage == _stage)
+	controls.back.visible = _stage == "analysis"
+	controls.back_analysis.visible = _stage != "analysis"
+	controls.next_submission.visible = _stage == "analysis"
+	controls.next_review.visible = _stage == "submission"
+	controls.submit_city_review.visible = _stage == "submission"
+	controls.construction.visible = _stage == "review"
+
+
+func _show_stage(stage: String) -> void:
+	if stage == _stage or (stage != "analysis" and row.is_empty()):
+		controls[stage].set_pressed_no_signal(stage == _stage)
+		return
+	if _scroll != null:
+		_stage_offsets[_stage] = _scroll.scroll_vertical
+	_stage_focus[_stage] = get_viewport().gui_get_focus_owner()
+	_stage = stage
+	_render()
+	var target: Control = _stage_focus.get(stage, controls[stage])
+	if (
+		not is_instance_valid(target)
+		or not target.is_visible_in_tree()
+		or target.get("disabled") == true
+	):
+		target = controls[stage]
+	target.grab_focus()
+	if _scroll == null:
+		return
+	_scroll.mark_reading_move()
+	var generation: int = _scroll.reading_generation
+	await get_tree().process_frame
+	if _stage == stage and is_visible_in_tree() and _scroll.reading_generation == generation:
+		_scroll.scroll_vertical = _stage_offsets.get(stage, 0)
 
 
 func _button(parent: Node, id: String, text: String, callback: Callable) -> void:
@@ -165,6 +451,8 @@ func _select_slot(slot: String) -> void:
 		return
 	if slot != selected_slot:
 		_pending_feedback_id = ""
+		_stage_offsets.clear()
+		_stage_focus.clear()
 	selected_slot = slot
 	selected_station = ""
 	row = _selected_row()
@@ -187,38 +475,51 @@ func _plan_selected(index: int) -> void:
 
 
 func _render() -> void:
-	labels.status.text = "현재 제안 상태 확인 불가" if not available else "제안 슬롯을 선택하세요"
-	labels.identity.text = ""
+	_present_heading()
+	_present_review_summary()
 	labels.facts.text = "" if available else "추가 사실 자료 확인 불가"
 	controls[GOVERNMENT_ACTION].text = Text.ACTIONS[GOVERNMENT_ACTION]
 	for id: String in ["validation", "prediction", "review", "requests", "decisions", "contract"]:
 		labels[id].text = ""
 	for slot: String in ["P-A", "P-B"]:
 		controls[slot].disabled = not available
-	for id: String in ["add", "remove", "up", "down", "name", "predict", "construction"]:
-		controls[id].disabled = true
-	name_input.editable = false
-	for action: String in Text.ACTIONS:
-		controls[action].disabled = true
-		labels[action].text = "상태를 확인할 수 없습니다" if not available else "슬롯 선택 필요"
+	labels.submission_plan.text = ""
+	if row.is_empty():
+		for id: String in ["add", "remove", "up", "down", "name", "predict", "construction"]:
+			controls[id].disabled = true
+		name_input.editable = false
+		for action: String in Text.ACTIONS:
+			controls[action].disabled = true
+			labels[action].text = "상태를 확인할 수 없습니다" if not available else "슬롯 선택 필요"
+	controls.submission.disabled = row.is_empty()
+	controls.review.disabled = row.is_empty()
+	controls.next_submission.disabled = row.is_empty()
+	controls.next_review.disabled = row.is_empty()
+	_sync_actions()
 	if not row.is_empty():
-		labels.status.text = "현재 초안 · " + ("심사 중 편집 잠금" if row.draft.plan.locked else "편집 가능 여부 확인")
-		labels.identity.text = "선택 슬롯 %s · %s" % [selected_slot, row.name]
 		labels.validation.text = (
 			"노선 조건 충족"
 			if row.draft.plan.validation.valid
 			else Text.reasons(row.draft.plan.validation.reason_codes)
 		)
-		labels.prediction.text = Text.prediction(row.draft.prediction)
+		var route: Array = row.draft.plan.station_ids
+		labels.submission_plan.text = (
+			"제안 노선 · %d역\n%s" % [route.size(), " → ".join(route)]
+			if not route.is_empty()
+			else "제안 노선 없음"
+		)
 		labels.review.text = Text.review_text(row)
 		labels.requests.text = Text.request_text(shown.snapshot.commands, selected_slot)
 		labels.decisions.text = Text.decisions_text(row)
 		labels.contract.text = Text.contract_text(row)
 		labels.facts.text = Text.fact_text(shown.snapshot.fact_supply, row.business_alias_slots)
+	_present_predictions(row.draft.prediction if not row.is_empty() else {})
 	_render_map()
 	if not row.is_empty():
 		_render_actions()
 	_refresh_pending_feedback()
+	for label: Label in labels.values():
+		label.visible = not label.text.is_empty()
 
 
 func _render_actions() -> void:
@@ -390,6 +691,7 @@ func show_result(result: Dictionary) -> void:
 	if result.get("pending", false):
 		_pending_feedback_id = result.get("command_id", "")
 	labels.feedback.text = _request_feedback_text(result)
+	labels.feedback.show()
 
 
 func _refresh_pending_feedback() -> void:
@@ -438,10 +740,13 @@ func _refresh() -> void:
 
 
 func reading_context() -> Dictionary:
-	return {"slot": selected_slot, "station": selected_station}
+	return {"slot": selected_slot, "station": selected_station, "stage": _stage}
 
 
 func restore_context(context: Dictionary) -> void:
+	_stage = context.get("stage", "analysis")
+	if _stage not in STAGES:
+		_stage = "analysis"
 	selected_slot = context.get("slot", "")
 	selected_station = context.get("station", "")
 	row = _selected_row() if available else {}

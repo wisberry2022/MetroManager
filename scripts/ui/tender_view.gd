@@ -385,10 +385,11 @@ func _render() -> void:
 	controls.submit.visible = page == "P02"
 	controls.handoff.visible = page == "P02"
 	controls.construction.visible = page == "P05"
-	controls.construction.disabled = true
-	controls.submit.disabled = true
-	controls.handoff.disabled = true
-	if row.is_empty() or not _ready_data:
+	if row.is_empty() or not _ready_data or page == "P01":
+		# Disabling an eligible button during refresh cancels a press in progress.
+		controls.construction.disabled = true
+		controls.submit.disabled = true
+		controls.handoff.disabled = true
 		if _ready_data and page == "P01":
 			labels.status.text = (
 				"공고 번호를 선택하면 고정 조건과 응찰 상태를 볼 수 있습니다."
@@ -397,10 +398,7 @@ func _render() -> void:
 			)
 		_hide_empty_labels()
 		return
-	if page == "P01":
-		labels.status.text = "공고 번호를 선택하면 고정 조건과 응찰 상태를 볼 수 있습니다."
-	else:
-		_render_row(row)
+	_render_row(row)
 	_hide_empty_labels()
 
 
