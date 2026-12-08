@@ -45,3 +45,13 @@
 | 활동 선호 / 수용 능력 | 지역을 선택하려는 경향 / 실제 활동을 허용하는 자원·시설 조건 | [RIF-04-C-Q02](RIF-04_ATTRACTIVENESS.md#rif-04-c-q02) · [RIF-04-D-Q06](RIF-04_ATTRACTIVENESS.md#rif-04-d-q06) · [RIF-04-E-Q08](RIF-04_ATTRACTIVENESS.md#rif-04-e-q08) |
 | 실질 접근성 순증 / 회사 추정 기여 | 기존 교통망 대비 실제 추가 편익 / 불확실성을 가진 사업 기여 추정 | [RIF-04-F-Q05](RIF-04_ATTRACTIVENESS.md#rif-04-f-q05) · [RIF-04-F-Q11](RIF-04_ATTRACTIVENESS.md#rif-04-f-q11) |
 | 실제 변화 이력 / 확보 정보 이력 | 지역 세계의 상태 기록 / 해당 시점에 회사가 확보한 정보 기록 | [RIF-04-H-Q10](RIF-04_ATTRACTIVENESS.md#rif-04-h-q10) |
+
+## RIF-06 참조 용어
+
+| 용어 | 구분 | 근거 |
+|---|---|---|
+| L0·L1·L2 | 기본·확장·상세 갱신 수준. 사업 권한 및 정보 접근 등급과 별개 | [B-Q01·02](RIF-06-B_ACTIVATION_LEVELS.md#rif-06-b-q01) |
+| E0·E1·E2 | 실제 효력과 물리 제약 / 영향 범위 재평가 / 승인된 뒤이은 반응 | [D-Q02](RIF-06-D_EVENT_UPDATES.md#rif-06-d-q02) |
+| T0~T4 | 기준·대상 / 생산 / 공개 / 회사 확보 / 사용의 시점 | [E-Q01](RIF-06-E_INFORMATION_TIMING.md#rif-06-e-q01) |
+| H0·H1·H2 | 핵심 / 상세 / 보호 이력. 보호 의무가 기간에 우선 | [F-Q01](RIF-06-F_HISTORY_RETENTION.md#rif-06-f-q01) |
+| S0~S7 | 기준 확정부터 정보 공개까지의 논리 단계. 실행 스케줄러와 별개 | [G-Q01](RIF-06-G_UPDATE_SEQUENCE.md#rif-06-g-q01) |
