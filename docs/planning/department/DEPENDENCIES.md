@@ -96,3 +96,23 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | DPT-06/07 | 조직 규모·기본 정원 권고·효력 순서, 실제 근무·교대·겸임 일정 |
 | DPT-08 | 업무 우선순위 상세, 부서 간 협업, 예산·비용 귀속과 배분 |
 | DPT-09/10 | 공개 평가·최신성·접근, 적용 시나리오·저장·복구·장기 밸런스 |
+
+## DPT-04 승인 정본과 확장 경계
+
+기획 대조 main `d632738dad51fbb786d1643ed60623119ca03710`. [정본](DPT-04_DEPARTMENT_EFFECTS.md) · [통합 검토](DPT-04-G_INTEGRATION_REVIEW.md). 기존 대조 기록을 보존하며 여기서는 후속 승인 경계만 추가한다.
+
+| 선행 근거 | 적용 경계 |
+| --- | --- |
+| [DPT-00-D](DPT-00-D_PRODUCTIVITY_AND_EFFECTS.md) · [DPT-00-E](DPT-00-E_INFORMATION_AND_EXTENSION.md) | 유효 결과, 승인 말단, 동일 시각 내 재귀 금지 및 비공개를 보존한다. |
+| [DPT-01-F](DPT-01-F_RESPONSIBILITY_AND_GAPS.md) · [DPT-02-G](DPT-02-G_INTEGRATION_REVIEW.md) · [DPT-03](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) | 실제 업무 원장과 책임·기여·적격 대체·가용성을 보존한다. 조직 설치와 직책에 자동 효과를 주지 않는다. |
+| [EMP-03-C](../employee/EMP-03-C_TASK_EXECUTION.md) · [EMP-04](../employee/EMP-04_SATISFACTION.md) · [EMP-05-A](../employee/EMP-05-A_EMPLOYMENT_RELATIONSHIPS.md) · [EMP-09-B](../employee/EMP-09-B_EVENT_RECOVERY.md) | 기존 산식, 지원 한계, 개인 만족도, 고용 효력, 정정·복구를 보존한다. 동일 근거를 효과에 다시 적용하지 않는다. |
+| [회사 상태값 v0.35](../company-state/PLN-004_POST_MVP_COMPANY_STATE_V0_7.md) · [REG/RIF](../region/README.md) · [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) | 기존 평가·공개·보도·시나리오 기준 유지. 상세 신규 데이터 계약 요청은 별도다. |
+
+| 후속 | 연결 범위 |
+| --- | --- |
+| DPT-05 | 사용자 지정 부서·팀의 허용 경로·조합과 설정 권한. 표준 프로필을 자동 개방하지 않는다. |
+| DPT-06 | 조직 생명주기와 효력 이후 처리. 폐쇄·재설치의 과거 이력 보존. |
+| DPT-07 | 근무·교대·겸임 실제 조건. 양립·시간·만족도의 기존 경계 유지. |
+| DPT-08 | 지원 요청·기여 배분·예산 비용 귀속, 실제 독립 관리 효과 상세. |
+| DPT-09 | 평가·보고·최신성·접근. 기존 정확 수치 비공개 유지. |
+| DPT-10 | 활성화·저장 호환·복구·장기 검증. 기존 세이브에 자동 적용하지 않는다. |
