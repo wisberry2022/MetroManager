@@ -24,3 +24,10 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 
 - [결정 색인](DPT-03_DECISION_INDEX.md) · [통합 정합성 검토](DPT-03-G_INTEGRATION_REVIEW.md) · [기대 검증](DPT-03_EXPECTED_VALIDATION.md) · [미결](OPEN_QUESTIONS.md#dpt-03-후속-검토) · [PLN-068 티켓](../tasks/PLN-068_DPT03_DEPARTMENT_PRODUCTIVITY.md) · [결과](../tasks/PLN-068_RESULT.md)
 - 회사 지표와의 효과 연결 및 상세 인력·공개·저장 규칙은 후속 소관에 남는다. 기존 MVP/C01 및 세이브에 자동 적용하지 않는다.
+
+## DPT-04 부서 효과와 회사 상태 연계
+
+[**DPT-04 v1.0**](DPT-04_DEPARTMENT_EFFECTS.md)은 별도 활성화되는 POST-MVP 부서 관리의 승인 명세다. A~F 82건 모두 B안, G 신규 정책 0건, DPT-00~04 누적 304건이다. 세부 기대 사례 88건과 통합 교차 검증 12묶음은 전부 `NOT_RUN`이다.
+
+- [결정 색인](DPT-04_DECISION_INDEX.md) · [통합 검토](DPT-04-G_INTEGRATION_REVIEW.md) · [기대 검증](DPT-04_EXPECTED_VALIDATION.md) · [미결](OPEN_QUESTIONS.md#dpt-04-후속-검토) · [PLN-069 티켓](../tasks/PLN-069_DPT04_DEPARTMENT_EFFECTS.md) · [결과](../tasks/PLN-069_RESULT.md)
+- 기존 MVP/C01·세이브 및 타 소관 원본을 변경하지 않는다. 이번 문서는 제품 구현·적용·출시를 승인하지 않는다.
