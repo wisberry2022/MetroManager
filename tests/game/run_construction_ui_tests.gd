@@ -86,7 +86,7 @@ func _test_complete(mode: String) -> void:
 	_expect("contract_before", "NOT_CREATED" in panel.labels.status.text, true)
 	_expect("start_before_contract", panel.controls.start.disabled, true)
 	_expect("open_before_contract", panel.controls.open.disabled, true)
-	panel.controls.mode.select(0 if mode == "STANDARD" else 1)
+	panel.controls[mode].pressed.emit()
 	_step(session, panel, "contract")
 	_expect("contract_no_auto_start", FX.row(session).started_at, null)
 	_expect("contract_id", FX.row(session).construction_contract_id, "B01-R1-BUSINESS-CONSTRUCTION")
@@ -323,10 +323,9 @@ func _test_host() -> void:
 	host.controls.open_business.pressed.emit()
 	host.controls.open_tenders.pressed.emit()
 	var tender = host.tender_view
-	tender._list.get_root().get_child(0).select(0)
-	tender._list.item_selected.emit()
-	tender.controls.detail.pressed.emit()
-	_expect("R01_actual_start_copy", "실제 착공 효력부터" in tender.labels.summary.text, true)
+	tender._list.buttons.B01.pressed.emit()
+	_expect("R01_detail_selected", [tender.page, tender.selected_id], ["P02", "B01"])
+	_expect("R01_actual_start_copy", "실제 착공 효력부터" in tender._term_values[4].content, true)
 	tender.controls.handoff.pressed.emit()
 	tender.controls.construction.pressed.emit()
 	_expect("host_construction_visible", host.construction_view.visible, true)
@@ -450,10 +449,10 @@ func _test_focus_visibility(baseline: bool) -> void:
 				var button: Button = panel.controls[action]
 				button.grab_focus()
 				await _layout_frames()
-				var region: Control = button.get_parent() if action in View.ACTIONS else button
-				var visible := _inside_scroll(scroll, region)
+				var region: Control = panel.focus_region() if button.has_focus() else button
+				var visible := _inside_business(host, region)
 				clipped += int(not visible)
-				observations.append(_focus_observation(scroll, button, region, action))
+				observations.append(_focus_observation(scroll, button, region, action, visible))
 				_expect(case_id + "_focus_" + action, root.gui_get_focus_owner() == button, true)
 				if not baseline:
 					_expect(case_id + "_visible_" + action, visible, true)
@@ -495,14 +494,14 @@ func _test_focus_visibility(baseline: bool) -> void:
 			if not baseline:
 				_expect(
 					"return_focus_visible",
-					_inside_scroll(scroll, host.tender_view.controls.construction),
+					_inside_business(host, host.tender_view.controls.construction),
 					true
 				)
 			host.tender_view.controls.construction.pressed.emit()
 			await _layout_frames()
 			_expect("reentry_focus", root.gui_get_focus_owner() == panel.controls.back, true)
 			if not baseline:
-				_expect("reentry_visible", _inside_scroll(scroll, panel.controls.back), true)
+				_expect("reentry_visible", _inside_business(host, panel.controls.back), true)
 			_focus_cases.append(
 				{
 					"case": case_id,
@@ -547,6 +546,20 @@ func _tab_key(reverse: bool) -> void:
 	await _layout_frames()
 
 
+func _inside_business(host: Control, control: Control) -> bool:
+	var window: Control = host._business_window
+	var scroll: ScrollContainer = host._business_window.scroll
+	if control == null or not control.is_visible_in_tree():
+		return false
+	if scroll.is_ancestor_of(control):
+		return _inside_scroll(scroll, control)
+	return (
+		window.is_ancestor_of(control)
+		and window.get_global_rect().grow(1.0).encloses(control.get_global_rect())
+		and root.get_visible_rect().grow(1.0).encloses(control.get_global_rect())
+	)
+
+
 func _inside_scroll(scroll: ScrollContainer, control: Control) -> bool:
 	var clip := scroll.get_global_rect()
 	if scroll.get_v_scroll_bar().visible:
@@ -557,7 +570,7 @@ func _inside_scroll(scroll: ScrollContainer, control: Control) -> bool:
 
 
 func _focus_observation(
-	scroll: ScrollContainer, button: Button, region: Control, action: String
+	scroll: ScrollContainer, button: Button, region: Control, action: String, visible: bool
 ) -> Dictionary:
 	return {
 		"action": action,
@@ -568,7 +581,7 @@ func _focus_observation(
 		"region_rect": str(region.get_global_rect()),
 		"scroll_rect": str(scroll.get_global_rect()),
 		"scroll": scroll.scroll_vertical,
-		"region_visible": _inside_scroll(scroll, region)
+		"region_visible": visible
 	}
 
 
