@@ -39,3 +39,7 @@
 ## PLN-070 지역 상태·정보 갱신 후속 세칙
 
 [RIF-06 v1.0](RIF-06_UPDATE_AND_HISTORY.md)에서 공통 갱신 주기, 지정 공개 시차·상세 이력 보존 기간 및 논리 순서의 원칙을 확정했다. 상세 산식·상한·지연·기여도와 실무·기술 기준 등 [24개 후속 묶음](RIF-06-H_INTEGRATION_REVIEW.md#open-questions)은 OPEN이다. 앞선 모듈의 미결을 일괄 종료하지 않으며 RIF-05-OQ10의 일반 갱신·시차·보존은 RIF-06을 참조하고 해당 적용·검증의 잔여는 별도 추적한다.
+
+## PLN-072 철도 사업과 지역 성장 후속 세칙
+
+[RIF-07 v1.0](RIF-07_RAILWAY_REGIONAL_GROWTH.md)은 [RIF-06-OQ09~11](RIF-06-H_INTEGRATION_REVIEW.md#rif-06-oq09)의 정책 방향을 F~H에서 정했다. 실제 수치·계수·시간·정량 비교와 귀속은 [해당 미결 대조표](RIF-07-I_INTEGRATION_REVIEW.md#open-questions)에서 OPEN으로 유지한다. RIF-06-OQ05~08과 기타 선행 미결, 기존 보류는 종료하지 않는다. 시나리오 적용 및 제품 검증은 별도다.
