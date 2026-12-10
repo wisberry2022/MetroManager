@@ -40,7 +40,8 @@ OWNER가 각 문항에 답변한 정책 승인과, 공식 게시 및 조건부 �
 | RIF-04 | 96 | 36 | [정본](RIF-04_ATTRACTIVENESS.md) · [결정 색인](RIF-04_DECISION_INDEX.md) · [기대 검증](RIF-04-I_INTEGRATION_REVIEW.md#expected-cases) |
 | RIF-05 | 20 | 24 | [정본](RIF-05_SUBREGION.md) · [결정 색인](RIF-05_DECISION_INDEX.md) · [기대 검증](RIF-05-D_INTEGRATION_REVIEW.md#expected-cases) |
 | RIF-06 | 98 | 56 | [정본](RIF-06_UPDATE_AND_HISTORY.md) · [결정 색인](RIF-06_DECISION_INDEX.md) · [기대 검증](RIF-06-H_INTEGRATION_REVIEW.md#expected-cases) |
-| 합계 | 477 | 302 | 기대 사례 수는 실행·통과 건수가 아니다. |
+| RIF-07 | 120 | 24 | [정본](RIF-07_RAILWAY_REGIONAL_GROWTH.md) · [결정 색인](RIF-07_DECISION_INDEX.md) · [기대 검증](RIF-07-I_INTEGRATION_REVIEW.md#expected-cases) |
+| 합계 | 597 | 326 | 기대 사례 수는 실행·통과 건수가 아니다. |
 
 RIF-03은 A~G 전체 B안이며 H의 신규 정책은 없다.
 
@@ -49,3 +50,5 @@ RIF-04는 A~H 전체 B안이며 I는 신규 정책 없이 통합 검토만 수�
 RIF-05는 A~C (4/8/8건) 전체 B안이며 D 신규 정책은 0건이다. [후속 미결 12개](RIF-05-D_INTEGRATION_REVIEW.md#open-questions)는 OPEN이다.
 
 RIF-06의 A~G (8/12/14/14/16/16/18건)는 모두 B안이며 H는 신규 정책 0건이다. 기대 검증 56건 NOT_RUN과 [후속 미결 24개](RIF-06-H_INTEGRATION_REVIEW.md#open-questions) OPEN은 정책 승인과 별개다.
+
+RIF-07은 A~H (8/12/14/16/16/18/18/18건) 전부 B안이다. I의 승인 권고안 8건은 신규 정책이 아니며 기대 검증 24건은 NOT_RUN이다. [후속 미결](RIF-07-I_INTEGRATION_REVIEW.md#open-questions).

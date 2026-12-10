@@ -46,3 +46,9 @@ RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의
 [승인 정본 v1.0](RIF-06_UPDATE_AND_HISTORY.md)은 범용 POST-MVP 정책이다. A~G 승인 98건 모두 B안, H 신규 정책 0건, 결정 보류 0건이다. [결정 색인](RIF-06_DECISION_INDEX.md) · [통합 검토](RIF-06-H_INTEGRATION_REVIEW.md) · [기대 검증 56건](RIF-06-H_INTEGRATION_REVIEW.md#expected-cases) NOT_RUN · [미결 24개](RIF-06-H_INTEGRATION_REVIEW.md#open-questions) OPEN · [PLN-070 티켓](../tasks/PLN-070_RIF06_UPDATE_AND_HISTORY.md) · [결과](../tasks/PLN-070_RESULT.md).
 
 지역 누적은 정책 477건·기대 사례 302건이다. 기존 시나리오·코드·세이브 변경이나 제품 검증은 포함하지 않는다.
+
+## RIF-07 철도 사업에 따른 지역 변화 및 성장 영향
+
+[승인 정본 v1.0](RIF-07_RAILWAY_REGIONAL_GROWTH.md)은 범용 POST-MVP 정책이다. A~H 120건 모두 B안, 보류 0건. I 권고안 8건 승인, 신규 정책 0건이다. [결정 색인](RIF-07_DECISION_INDEX.md) · [통합 검토](RIF-07-I_INTEGRATION_REVIEW.md) · [기대 검증 24건](RIF-07-I_INTEGRATION_REVIEW.md#expected-cases) NOT_RUN · [후속 미결](RIF-07-I_INTEGRATION_REVIEW.md#open-questions) · [PLN-072 티켓](../tasks/PLN-072_RIF07_RAILWAY_REGIONAL_GROWTH.md) · [결과](../tasks/PLN-072_RESULT.md).
+
+지역 누적은 승인 정책 597건과 기대 검증 326건이다. 기대 검증은 제품 통과 수가 아니다. 기존 MVP·C01·세이브와 실제 제품 적용은 변경하지 않는다.

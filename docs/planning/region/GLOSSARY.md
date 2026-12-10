@@ -55,3 +55,13 @@
 | T0~T4 | 기준·대상 / 생산 / 공개 / 회사 확보 / 사용의 시점 | [E-Q01](RIF-06-E_INFORMATION_TIMING.md#rif-06-e-q01) |
 | H0·H1·H2 | 핵심 / 상세 / 보호 이력. 보호 의무가 기간에 우선 | [F-Q01](RIF-06-F_HISTORY_RETENTION.md#rif-06-f-q01) |
 | S0~S7 | 기준 확정부터 정보 공개까지의 논리 단계. 실행 스케줄러와 별개 | [G-Q01](RIF-06-G_UPDATE_SEQUENCE.md#rif-06-g-q01) |
+
+## RIF-07 참조 용어
+
+| 용어 | 구분 | 근거 |
+|---|---|---|
+| 직접 영향권 / 간접 영향권 | 실제 역·서비스 접근 조건을 통한 범위 / 연계 교통·통근·경제 관계 등을 통해 실질 변화가 발생하는 범위. 행정·사업 범위와 별개 | [RIF-07-B-Q05](RIF-07-B_TRIGGERS_AND_SCOPE.md#rif-07-b-q05) · [RIF-07-B-Q06](RIF-07-B_TRIGGERS_AND_SCOPE.md#rif-07-b-q06) |
+| 적정 수용 수준 / 물리적·법적 한계 | 초과 시 실제 부담을 평가하는 수준 / 적용되는 활동을 실제로 제약하는 한계 | [RIF-07-F-Q02](RIF-07-F_CAPACITY_AND_LIMITS.md#rif-07-f-q02) |
+| 일시적 / 조건 유지형 / 구조적 영향 | 종료·감쇠하는 반응 / 실제 제공 조건에 따라 유지되는 편익 / 이미 형성된 세계 상태 | [RIF-07-G-Q08](RIF-07-G_TIMING_PERSISTENCE_RECOVERY.md#rif-07-g-q08) · [RIF-07-G-Q11](RIF-07-G_TIMING_PERSISTENCE_RECOVERY.md#rif-07-g-q11) |
+| 관측 변화 / 미시행 기준선 / 추정 순효과 | 실제 전후 차이 / 동등한 외부 가정에서 사업 없이 진행됐을 상태의 추정 / 그 기준선과 시행 결과의 비교 | [RIF-07-H-Q01](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q01) · [RIF-07-H-Q02](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q02) · [RIF-07-H-Q03](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q03) |
+| 공동 효과 / 귀속 불가 / 산정 불가 | 복수 사업·주체의 상호 효과 / 개별 기여를 배분할 근거 부족 / 효과량을 산출할 근거 부족. 확인된 0과 별개 | [RIF-07-H-Q09](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q09) · [RIF-07-H-Q10](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q10) · [RIF-07-H-Q14](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q14) |
