@@ -39,8 +39,10 @@ static func advance_to(value: Session, minute: int) -> void:
 		value.advance_usec(elapsed)
 
 
-static func opened() -> Dictionary:
+static func opened(with_assets: bool = false) -> Dictionary:
 	var value := session()
+	if with_assets:
+		assert(value.enable_asset_valuation("C01"))
 	var steps: Array[Dictionary] = []
 	steps.append({"stage": "enable", "result": value.enable_operations_ui()})
 	var before := value.snapshot()

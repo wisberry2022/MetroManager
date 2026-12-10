@@ -317,9 +317,12 @@ static func envelope(state: Dictionary, key: String) -> Dictionary:
 	return value
 
 
-static func finance_report(state: Dictionary, scope: String, expected_day: int) -> Dictionary:
+static func finance_report(
+	state: Dictionary, scope: String, expected_day: int, first_operations: bool = false
+) -> Dictionary:
 	var outer := envelope(state, "finance_ui")
-	var report := dictionary(outer.get("report"))
+	var key := "first_operations_report" if first_operations else "report"
+	var report := dictionary(outer.get(key))
 	var days := dictionary(outer.get("report_day_range"))
 	if not integers(days, ["first", "last"]) or days.first != 1:
 		return {}
@@ -332,7 +335,11 @@ static func finance_report(state: Dictionary, scope: String, expected_day: int) 
 		or outer.report_selection not in ["LATEST_CLOSED", "FIXED_DAY"]
 	):
 		return {}
-	if outer.report_selection == "LATEST_CLOSED" and expected_day != days.last:
+	if (
+		not first_operations
+		and outer.report_selection == "LATEST_CLOSED"
+		and expected_day != days.last
+	):
 		return {}
 	if enabled(report.get("available")):
 		var value := dictionary(report.get("value"))
@@ -357,6 +364,42 @@ static func finance_report(state: Dictionary, scope: String, expected_day: int) 
 		if not operations.is_empty() and not operations.get("satisfaction_available") is bool:
 			return {}
 	return report if report_valid(report, scope, expected_day) else {}
+
+
+## 운영의 첫 실적과 불변 보고 원값은 공고 봉투와 독립적으로 대조한다.
+static func first_operations_report(state: Dictionary) -> Dictionary:
+	var outer := envelope(state, "operations_ui")
+	if outer.get("status") != "READY" or not enabled(outer.get("available")):
+		return {}
+	var snapshot := dictionary(outer.get("snapshot"))
+	var first := dictionary(snapshot.get("first_valid_report"))
+	if not integers(first, ["day_id", "service_minutes", "completed", "fare"]):
+		return {}
+	if first.day_id < 1 or first.service_minutes < 1 or first.completed < 1:
+		return {}
+	if first.fare % 100 != 0 or first.fare / 100 != first.completed:
+		return {}
+	if not enabled(snapshot.get("service_ready")):
+		return {}
+	for key: String in ["simulation_minute", "day_id", "snapshot_revision"]:
+		if not is_same(snapshot.get(key), outer.observation[key]):
+			return {}
+	var report := finance_report(state, state.run_scope, first.day_id, true)
+	return report if matches_first_report(report, first) else {}
+
+
+static func matches_first_report(report: Dictionary, first: Dictionary) -> bool:
+	if report.get("status") != "READY" or not enabled(report.get("available")):
+		return false
+	var value := dictionary(report.get("value"))
+	var operations := dictionary(value.get("operations"))
+	return (
+		is_same(report.get("day_id"), first.get("day_id"))
+		and is_same(value.get("day_id"), first.get("day_id"))
+		and is_same(operations.get("completed"), first.get("completed"))
+		and is_same(operations.get("service_minutes"), first.get("service_minutes"))
+		and is_same(value.get("fare"), first.get("fare"))
+	)
 
 
 static func action_allowed(state: Dictionary, regions: Dictionary, action: String) -> bool:

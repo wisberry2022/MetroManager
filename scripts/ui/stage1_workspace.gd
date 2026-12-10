@@ -33,7 +33,8 @@ const PAGE_TITLES := {
 	"tenders": "공공입찰",
 	"proposal": "회사 제안",
 	"construction": "공사·검증 · P05",
-	"operations": "운영 · P06"
+	"operations": "영업 현황 · P06",
+	"first_report": "재무·보고 · P07"
 }
 
 var panels: Dictionary[String, WorkPanel] = {}
@@ -537,7 +538,7 @@ func build_company(open_finance: Callable, close_assets: Callable) -> void:
 		var panel := panels[key]
 		if key == "assets":
 			var help := reading_card(panel.body)
-			_add_text(help, "총 자산 — · 자산 평가 자료 미공급", &"ClosingHeading")
+			_add_text(help, "총자산 평가 기준", &"ClosingHeading")
 			_add_text(help, "총자산은 부채 차감 전 인식 자산의 장부금액 합계입니다. 아래는 현재 자금입니다.", &"CompactReadingText")
 			_add_funds_action(panel, "AssetsBack", "돌아가기", close_assets)
 		else:
@@ -551,6 +552,7 @@ func build_company(open_finance: Callable, close_assets: Callable) -> void:
 			"status": status,
 			"cash": _add_text(card, "—", &"CurrentFundsAmount"),
 			"caption": _add_text(card, "총현금 · 게임 통화", &"CompactReadingText"),
+			"assets": _add_text(card, "현재 총 자산 —", &"CompactReadingText"),
 			"rows": {},
 		}
 		for field: String in Finance.FUND_NAMES:
@@ -631,20 +633,38 @@ func present_clock(
 		button.set_pressed_no_signal(regions.clock and shown.clock.speed == speed)
 
 
-func present_company(state: Dictionary, funds_valid: bool, finance_valid: bool) -> void:
+func present_company(
+	state: Dictionary, funds_valid: bool, finance_valid: bool, company: String, labels: Dictionary
+) -> void:
+	var current := Contract.dictionary(state.get("current")) if funds_valid else {}
+	var funds := Contract.dictionary(current.get("funds"))
+	var assets := Finance.current_assets(
+		state,
+		state.get("asset_valuation") if funds_valid else null,
+		company,
+		current,
+		funds.get("cash")
+	)
+	labels.asset.text = "총 자산 " + Finance.asset_value(assets)
+	labels.asset_status.text = Finance.asset_status(assets)
+	_render_company_funds(current, funds, assets, finance_valid)
+
+
+func _render_company_funds(
+	current: Dictionary, funds: Dictionary, assets: Dictionary, finance_valid: bool
+) -> void:
 	_company_report.disabled = not finance_valid
 	if not panels["company"].visible and not panels["assets"].visible:
 		return
 	var status := "현재 자금 · 자료 미공급"
-	var funds: Dictionary = {}
+	var funds_valid := not funds.is_empty()
 	if funds_valid:
-		var current: Dictionary = state.current
 		status = "현재 자금 · 관측 게임일 %d · T%d" % [current.day_id, current.simulation_minute]
-		funds = current.funds
 	var breakdown := _project_funds(funds)
 	for fields: Dictionary in _company_fields.values():
 		fields.status.content = status
 		fields.cash.content = Finance.amount_text(funds.cash) if funds_valid else "—"
+		fields.assets.content = Finance.asset_text("현재 총 자산", assets)
 		for field: String in fields.rows:
 			fields.rows[field].content = Finance.amount_text(funds[field]) if funds_valid else "—"
 		fields.breakdown.content = breakdown
