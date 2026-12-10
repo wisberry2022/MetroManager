@@ -116,3 +116,23 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | DPT-08 | 지원 요청·기여 배분·예산 비용 귀속, 실제 독립 관리 효과 상세. |
 | DPT-09 | 평가·보고·최신성·접근. 기존 정확 수치 비공개 유지. |
 | DPT-10 | 활성화·저장 호환·복구·장기 검증. 기존 세이브에 자동 적용하지 않는다. |
+
+## DPT-05 승인 정본과 확장 경계
+
+[통합 명세](DPT-05_CUSTOM_DEPARTMENTS_AND_TEAMS.md) · [교차 검토](DPT-05-G_INTEGRATION_REVIEW.md) · [미결 4개](OPEN_QUESTIONS.md#dpt-05-followups)
+
+| 선행 소관 | 유지하는 경계 |
+| --- | --- |
+| [DPT-00-E](DPT-00-E_INFORMATION_AND_EXTENSION.md) · [회사 상태값](../company-state/PLN-004_POST_MVP_COMPANY_STATE_V0_7.md) | 선택과 공개에 한정된 예외다. 소유 시스템·승인된 평가 의미·말단 입력·상위 평균을 바꾸지 않는다. |
+| [DPT-01](DPT-01_STANDARD_DEPARTMENTS.md) · [DPT-02](DPT-02_ORGANIZATION_AND_STAFFING.md) · [EMP-02-D](../employee/EMP-02-D_ORGANIZATIONAL_TRANSITIONS.md) | 필수 유형·책임·존속·정원·권한·인력 적격성 및 독립 퇴사/만료를 보존한다. |
+| [DPT-03](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) · [DPT-04](DPT-04_DEPARTMENT_EFFECTS.md) | 설정 목표는 실제 인정 시간·DP·내부 계수와 별개다. 업무 원장, 승인 효과, 상한·중복 방지·감쇠·동일 평가 재귀 금지를 보존한다. |
+| [REG/RIF](../region/README.md) · [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) | 지역 지정으로 계획의 실제 관할·보도·공개 권한을 확장하지 않고 기존 MVP/C01 적용 및 저장 계약을 보존한다. |
+
+| 후속 | 연결할 사항 |
+| --- | --- |
+| 별도 카탈로그 승인 | 업무·영향 대상의 허용 항목, 조합·중복 분류, 표준 하위 팀 23종 후보의 기본 업무·호환성 및 개별 설정 범위. |
+| DPT-06 | 설치·정원·비용과 해체·첫 고용 효력, 기본 최대 선택 수의 승인된 확장 조건. |
+| DPT-07 | 실제 근무시간·업무 배정 경계, 비중의 신규 배정 적용 시점. |
+| DPT-08 | 예산·자원 배분·지원·우선순위, 잔여 자원 활용과 협업 비용·실적 귀속. |
+| DPT-09 | 목표 대비 실제 유효시간, 확인된 차이 사유 및 변경 이력의 권한별 보고. |
+| DPT-10 | 적용·활성화, 설정 버전·업무 이력의 저장/복구·재처리 정합성, 제품 및 장기 밸런스 검증. |

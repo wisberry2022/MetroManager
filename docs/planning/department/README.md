@@ -31,3 +31,10 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 
 - [결정 색인](DPT-04_DECISION_INDEX.md) · [통합 검토](DPT-04-G_INTEGRATION_REVIEW.md) · [기대 검증](DPT-04_EXPECTED_VALIDATION.md) · [미결](OPEN_QUESTIONS.md#dpt-04-후속-검토) · [PLN-069 티켓](../tasks/PLN-069_DPT04_DEPARTMENT_EFFECTS.md) · [결과](../tasks/PLN-069_RESULT.md)
 - 기존 MVP/C01·세이브 및 타 소관 원본을 변경하지 않는다. 이번 문서는 제품 구현·적용·출시를 승인하지 않는다.
+
+## DPT-05 사용자 지정 부서 및 팀
+
+[**DPT-05 v1.0**](DPT-05_CUSTOM_DEPARTMENTS_AND_TEAMS.md)은 별도 활성화가 승인될 POST-MVP 부서 관리의 기획 명세다. A~F 75건 모두 OWNER B안, G 권고안 8건 승인 및 신규 결정 0건, DPT-00~05 누적 379건이다.
+
+- [결정 색인](DPT-05_DECISION_INDEX.md) · [통합 정합성 검토](DPT-05-G_INTEGRATION_REVIEW.md) · [기대 검증 48건 NOT_RUN](DPT-05_EXPECTED_VALIDATION.md) · [공식 티켓](../tasks/PLN-071_DPT05_CUSTOM_DEPARTMENTS_AND_TEAMS.md) · [결과 보고](../tasks/PLN-071_RESULT.md)
+- [관련 미결 4개](OPEN_QUESTIONS.md#dpt-05-followups)는 PARTIAL_OPEN이다. 업무·효과·조합 및 표준 팀 카탈로그는 별도 승인 대상이다. 기존 MVP/C01·세이브와 타 소관 계약은 바꾸지 않으며 이 게시 자체로 제품 활성화·구현을 승인하지 않는다.
