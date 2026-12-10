@@ -2,6 +2,7 @@ extends VBoxContainer
 ## P06 읽기 전용 소비. 바깥 봉투 실패 시 내부 허용값을 현재 상태로 사용하지 않는다.
 
 signal finance_requested
+signal first_report_requested
 signal exit_requested
 signal focus_region_requested(region: Control)
 
@@ -11,6 +12,7 @@ var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
 var _metrics: GridContainer
+var _actions: VBoxContainer
 var _binding: RefCounted
 var _scope: String = ""
 var _floor_revision: int = -1
@@ -23,24 +25,61 @@ func bind_session(value: RefCounted) -> void:
 
 
 func _ready() -> void:
-	add_text(self, labels, "title", "운영 현황 · P06")
+	var summary_card := _card(self)
+	add_text(summary_card, labels, "title", "영업 현황 · P06")
+	labels.title.theme_type_variation = &"ClosingHeading"
 	labels.title.focus_mode = Control.FOCUS_ALL
-	add_text(self, labels, "status", "")
-	add_text(self, labels, "source", "")
+	add_text(summary_card, labels, "status", "")
+	add_text(summary_card, labels, "source", "")
 	_metrics = GridContainer.new()
+	_metrics.add_theme_constant_override("h_separation", 8)
+	_metrics.add_theme_constant_override("v_separation", 8)
 	add_child(_metrics)
-	add_text(_metrics, labels, "totals", "")
-	add_text(_metrics, labels, "satisfaction", "")
+	add_text(_card(_metrics), labels, "totals", "")
+	add_text(_card(_metrics), labels, "satisfaction", "")
 	add_text(self, labels, "prediction", "")
 	add_text(self, labels, "notice", "운행 흐름은 대표 표시이며 실제 열차·시민 수와 같지 않습니다.")
-	add_action(self, controls, "finance", "재무·보고 (P07)", func() -> void: finance_requested.emit())
-	add_action(self, controls, "back", "뒤로", func() -> void: exit_requested.emit())
+	_actions = VBoxContainer.new()
+	_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_actions)
+	add_text(_actions, labels, "first_report", "")
+	labels.first_report.theme_type_variation = &"FinanceActionMessage"
+	var buttons := HFlowContainer.new()
+	_actions.add_child(buttons)
+	add_action(buttons, controls, "back", "개통 결과로 돌아가기", func() -> void: exit_requested.emit())
+	add_action(buttons, controls, "finance", "독립 재무·보고", func() -> void: finance_requested.emit())
+	add_action(
+		buttons,
+		controls,
+		"first_report",
+		"첫 실적 보고 보기",
+		func() -> void: first_report_requested.emit()
+	)
+	controls.first_report.theme_type_variation = &"PrimaryAction"
+	for button: Button in controls.values():
+		button.custom_minimum_size = Vector2(32, 32)
+	visibility_changed.connect(func() -> void: _actions.visible = visible)
 	for button: Button in controls.values():
 		button.focus_entered.connect(func() -> void: focus_region_requested.emit(button))
 	for id: String in labels:
 		labels[id].name = "P06_" + id
 	for id: String in controls:
 		controls[id].name = "P06_" + id
+
+
+func mount_actions(footer: HBoxContainer) -> void:
+	_actions.reparent(footer, false)
+	_actions.visible = visible
+
+
+static func _card(parent: Control) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"ClosingSummary"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(panel)
+	var rows := VBoxContainer.new()
+	panel.add_child(rows)
+	return rows
 
 
 func set_compact(compact: bool) -> void:
@@ -97,6 +136,18 @@ func present(state: Variant) -> bool:
 	labels.prediction.text = prediction_text(
 		Contract.dictionary(state.get("prediction")) if check.regions.prediction else {}
 	)
+	var first := Contract.first_operations_report(state)
+	controls.first_report.disabled = first.is_empty()
+	labels.first_report.text = (
+		"첫 실적 보고 · 마감일 %d" % first.day_id
+		if not first.is_empty()
+		else "유효한 영업 실적이 마감되면 첫 보고를 볼 수 있습니다"
+	)
+	if value.is_empty():
+		labels.first_report.text = "정상 영업 관측에서 첫 보고를 확인할 수 있습니다"
+	elif first.is_empty() and not dictionary(value.get("first_valid_report")).is_empty():
+		labels.first_report.text = "확정된 첫 영업 보고 자료를 확인할 수 없습니다"
+	controls.first_report.tooltip_text = labels.first_report.text
 	controls.finance.disabled = packet(state, "finance_ui").is_empty()
 	return check.global_current_valid and _binding != null
 

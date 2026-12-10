@@ -13,6 +13,7 @@ const ProposalPanel = preload("res://scenes/proposal_panel.tscn")
 const Operations = preload("res://scripts/ui/operations_view.gd")
 const MapView = preload("res://scripts/ui/stage1_map.gd")
 const ReadingScroll = preload("res://scripts/ui/stage1_reading_scroll.gd")
+const ReportFlow = preload("res://scripts/ui/stage1_report_flow.gd")
 const WorkPanel = preload("res://scripts/ui/work_panel.gd")
 const Workspace = preload("res://scripts/ui/stage1_workspace.gd")
 const SharedTheme = preload("res://assets/ui/metro_manager_theme.tres")
@@ -33,7 +34,7 @@ var _construction_return: Dictionary = {}
 var _business_pages: Dictionary = {}
 var _proposal_candidates: bool = false
 var _screen_history: Array[Dictionary] = []
-var _report_return: Dictionary = {}
+var _reports := ReportFlow.new()
 var _finance_origin: Dictionary = {}
 var _labels: Dictionary = {}
 var _sequence: int = 0
@@ -139,9 +140,11 @@ func _ready() -> void:
 		panel.hide()
 		panel.exit_requested.connect(_return_reading)
 		panel.focus_region_requested.connect(_ensure_focus_region)
+	operations_view.mount_actions(_business_window.footer)
 	operations_view.finance_requested.connect(_open_reading.bind("finance"))
+	_reports.setup(self, FinancePanel)
 	finance_view.report_requested.connect(_select_report)
-	finance_view.query_requested.connect(_query_business)
+	finance_view.query_requested.connect(_reports.query.bind(finance_view))
 	finance_view.refresh_requested.connect(_refresh_finance)
 	_build_plan()
 	operations_view.bind_session(session)
@@ -335,7 +338,9 @@ func present(state: Variant) -> bool:
 		plan_list.clear()
 		_plan_ui.unavailable()
 		_disable_plan()
-	_desktop.present_company(shown, region.funds, region.finance_ui)
+	_desktop.present_company(
+		shown, region.funds, region.finance_ui, session.asset_company_id(), _labels
+	)
 	var finance_text := Finance.summary_text(shown, region)
 	for key: String in finance_text:
 		_labels[key].text = finance_text[key]
@@ -439,7 +444,6 @@ func reset_observation() -> void:
 func _open_tenders() -> void:
 	if not _binding_valid() or not _observation.regions.tender_ui:
 		return
-	tender_view.controls.exit.text = ("재무·보고로 돌아가기" if not _report_return.is_empty() else "사업 유형으로")
 	_show_reading("tenders")
 	if tender_view.page == "P01":
 		tender_view.focus_list()
@@ -450,20 +454,8 @@ func _open_tenders() -> void:
 func _close_tenders() -> void:
 	if not _binding_valid():
 		return
-	if not _report_return.is_empty():
-		var report := _report_return
-		_report_return = {}
-		_proposal_candidates = false
-		tender_view.restore_context(report.tender)
-		_business_pages = report.pages
-		_set_business_page(report.business.screen)
-		_business_window.visible = report.business_open
-		if report.business.screen == "proposal":
-			proposal_view.restore_context(report.business.proposal)
-		_restore_reading(report)
-		_desktop.restore_scroll(
-			_scroll, report.business, func() -> int: return _navigation_generation
-		)
+	if not _reports.query_return.is_empty():
+		_reports.return_from_query()
 		return
 	_show_reading("business")
 	controls.open_tenders.grab_focus()
@@ -472,7 +464,7 @@ func _close_tenders() -> void:
 func _open_proposals() -> void:
 	if not _binding_valid() or not proposal_view.available:
 		return
-	if not _report_return.is_empty() and not _proposal_candidates:
+	if not _reports.query_return.is_empty() and not _proposal_candidates:
 		return
 	_show_reading("proposal")
 	proposal_view.controls["P-A"].grab_focus()
@@ -653,8 +645,11 @@ func _toggle_work(key: String) -> void:
 func _close_work(key: String) -> void:
 	if not _binding_valid():
 		return
-	if key == "business" and not _report_return.is_empty():
+	if key == "business" and not _reports.query_return.is_empty():
 		_close_tenders()
+		return
+	if key == "business" and _desktop.business_page == "first_report":
+		_reports.back_to_operations()
 		return
 	if key == "finance":
 		_close_finance()
@@ -682,13 +677,14 @@ func _reading_context(screen: String = "") -> Dictionary:
 	if screen.is_empty():
 		screen = _screen
 	var scroll := _reading_scroll(screen)
+	var report := _reports.view_for(screen)
 	return {
 		"scope": _scope,
 		"screen": screen,
 		"focus": get_viewport().gui_get_focus_owner(),
 		"scroll": scroll.scroll_vertical,
 		"proposal": proposal_view.reading_context() if screen == "proposal" else {},
-		"report": finance_view.reading_context() if screen == "finance" else {}
+		"report": report.reading_context() if report != null else {}
 	}
 
 
@@ -698,8 +694,13 @@ func _set_business_page(screen: String) -> void:
 		"tenders": tender_view,
 		"proposal": proposal_view,
 		"construction": construction_view,
-		"operations": operations_view
+		"operations": operations_view,
+		"first_report": _reports.embedded
 	}[screen]
+	if screen == "tenders":
+		tender_view.controls.exit.text = (
+			"사업 유형으로" if _reports.query_return.is_empty() else "재무·보고로 돌아가기"
+		)
 	_desktop.select_business(screen, page)
 	controls.query_proposals.visible = screen == "tenders" and _proposal_candidates
 
@@ -741,21 +742,16 @@ func _open_reading(screen: String) -> void:
 		_finance_origin = _reading_context()
 	_show_reading(screen)
 	var target := _fallback(screen)
-	if screen == "operations" and not operations_view.controls.finance.disabled:
-		target = operations_view.controls.finance
 	if target != null:
 		target.grab_focus()
 		_ensure_focus_region(target)
 
 
 func _close_finance() -> void:
+	if _reports.query_return.get("screen") == "finance":
+		_reports.return_from_query()
 	_finance_window.hide()
 	finance_view.hide()
-	if not _report_return.is_empty():
-		_report_return = {}
-		_proposal_candidates = false
-		tender_view.controls.exit.text = "사업 유형으로"
-		controls.query_proposals.hide()
 	var previous := _finance_origin
 	_finance_origin = {}
 	var next := _desktop.front_panel()
@@ -788,11 +784,11 @@ func _restore_reading(context: Dictionary) -> void:
 		return
 	if context.screen == "proposal":
 		proposal_view.restore_context(context.get("proposal", {}))
+	_reports.keep_report_day(context)
 	_show_reading(context.screen, false)
 	var scroll := _reading_scroll(context.screen)
-	var same_report: bool = (
-		context.screen != "finance" or finance_view.restore_context(context.get("report", {}))
-	)
+	var report := _reports.view_for(context.screen)
+	var same_report := report == null or report.restore_context(context.report)
 	var current := func() -> bool: return _binding_valid() and _screen == context.screen
 	_desktop.restore_focus(
 		scroll,
@@ -810,7 +806,7 @@ func _select_report(day: int) -> void:
 	var result := session.select_finance_report(day)
 	present(_session_observation())
 	finance_view.show_result(result)
-	_log_reading("REPORT", result)
+	_reports.log_reading("REPORT", result, finance_view)
 
 
 func _refresh_finance() -> void:
@@ -818,46 +814,12 @@ func _refresh_finance() -> void:
 		return
 	present(_session_observation())
 	finance_view.show_result({"accepted": true})
-	_log_reading("REFRESH", {})
+	_reports.log_reading("REFRESH", {}, finance_view)
 
 
+## 기존 검증과 독립 P07 진입을 같은 조회 흐름에 연결한다.
 func _query_business(confirmed: Dictionary) -> void:
-	if (
-		not _binding_valid()
-		or not finance_view.visible
-		or _active_window != _finance_window
-		or not _report_return.is_empty()
-	):
-		return
-	if not finance_view.confirmation_current(confirmed):
-		finance_view.labels.feedback.text = "표시한 보고와 현재 허용 행동을 다시 확인해 주세요"
-		return
-	var result := session.query_next_business(confirmed)
-	present(_session_observation())
-	finance_view.show_result(result)
-	_log_reading("QUERY", result)
-	if result.get("accepted", false):
-		_report_return = _reading_context()
-		_report_return.business_open = _business_window.visible
-		_report_return.business = _reading_context(_desktop.business_page)
-		_report_return.pages = _business_pages.duplicate()
-		_report_return.tender = tender_view.reading_context()
-		_proposal_candidates = result.get("proposals", {}).get("available", false)
-		tender_view.show_list()
-		_open_tenders()
-
-
-func _log_reading(action: String, result: Dictionary) -> void:
-	var record := {
-		"action": action,
-		"result": result,
-		"fixture": session.fixture_label,
-		"minute": session.pipeline.clock.minute,
-		"view_revision": session.revision,
-		"report": shown.finance_ui.report,
-		"funds": shown.finance_ui.current_funds
-	}
-	print("DEV023_UI ", JSON.stringify(record))
+	_reports.query(confirmed, finance_view)
 
 
 ## 새 Session에는 호스트와 전체 자식을 새로 만든다. 기존 인스턴스를 재바인딩하지 않는다.
@@ -925,6 +887,8 @@ func _render_children(region: Dictionary) -> void:
 	operations_view.present(shown)
 	construction_view.refresh_operations(shown if region.construction_ui else {})
 	finance_view.present(shown)
+	if _reports.embedded.visible:
+		_reports.embedded.present(shown)
 	_labels.operations_summary.text = "운행 흐름(대표 표시)\n" + Operations.summary(shown)
 
 
@@ -964,9 +928,14 @@ func _fallback(screen: String) -> Control:
 		"company", "assets":
 			options = [_desktop.panels[screen].close_button]
 		"operations":
-			options = [operations_view.controls.back, operations_view.labels.title]
-		"finance":
-			options = [finance_view.labels.title, finance_view.controls.refresh]
+			options = [
+				operations_view.controls.first_report,
+				operations_view.labels.title,
+				operations_view.controls.back
+			]
+		"finance", "first_report":
+			var report := _reports.view_for(screen)
+			options = [report.labels.title, report.controls.refresh]
 		"proposal":
 			var panel: Control = proposal_view
 			options = [panel.controls["P-A"], panel.controls.back, panel.labels.title]

@@ -160,6 +160,11 @@ func observation_scope() -> String:
 	return _report_scope
 
 
+## 화면이 평가 회사의 권위 식별자를 확인할 때 사용한다.
+func asset_company_id() -> String:
+	return _asset_company_id
+
+
 ## 선택 보고일의 권위 문맥. 조회는 시간/원장을 변경하지 않는다.
 func finance_report_day() -> int:
 	return pipeline.clock.minute / 1440 if _finance_day < 0 else _finance_day
@@ -396,6 +401,7 @@ func _finance_snapshot(
 ) -> Dictionary:
 	var packet := _ui_packet(current)
 	var day: int = current.day_id - 1 if _finance_day < 0 else _finance_day
+	var report := _finance_report(day)
 	packet.merge(
 		{
 			"current_funds": {},
@@ -404,7 +410,8 @@ func _finance_snapshot(
 			"current_activity": {},
 			"report_day_range": {"first": 1, "last": current.day_id - 1},
 			"report_selection": "LATEST_CLOSED" if _finance_day < 0 else "FIXED_DAY",
-			"report": _finance_report(day)
+			"first_operations_report": _first_operations_finance(current, report),
+			"report": report
 		}
 	)
 	var valid_observation := _same_observation(current, current)
@@ -440,6 +447,20 @@ func _current_assets(current: Dictionary) -> Dictionary:
 	var cash: Variant = current.get("funds", {})
 	cash = cash.get("cash") if cash is Dictionary else null
 	return Assets.bound_supply(source, identity, cash, "ASSET_LEDGER_NOT_PROVIDED")
+
+
+func _first_operations_finance(current: Dictionary, selected: Dictionary) -> Dictionary:
+	var operations: Variant = current.get("operations")
+	if not _operations_enabled or not operations is Dictionary:
+		return {}
+	var first: Variant = operations.get("first_valid_report")
+	if not first is Dictionary or not _valid_first_report(first, current.day_id):
+		return {}
+	return (
+		selected.duplicate(true)
+		if selected.day_id == first.day_id
+		else _finance_report(first.day_id)
+	)
 
 
 func _finance_report(day: int) -> Dictionary:

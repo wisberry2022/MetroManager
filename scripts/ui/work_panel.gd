@@ -111,6 +111,27 @@ func open_window(
 	show()
 
 
+func reading_layout() -> Dictionary:
+	return {
+		"position": _requested_position,
+		"size": _requested_size,
+		"height_adjusted": _height_adjusted,
+		"initialized": _initialized,
+		"side": _layout_side,
+		"transparency": transparency.value
+	}
+
+
+func restore_reading_layout(layout: Dictionary) -> void:
+	_requested_position = layout.position
+	_requested_size = layout.size
+	_height_adjusted = layout.height_adjusted
+	_initialized = layout.initialized
+	_layout_side = layout.side
+	transparency.value = layout.transparency
+	fit_workspace()
+
+
 func fit_workspace() -> void:
 	var workspace: Vector2 = get_parent().size
 	if _default_width == 0 or workspace.x <= 0 or workspace.y <= 0:

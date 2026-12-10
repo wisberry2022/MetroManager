@@ -4,7 +4,6 @@ extends SceneTree
 const FX = preload("res://tests/game/operations_ui_fixtures.gd")
 const Host = preload("res://scenes/stage1.tscn")
 const Operations = preload("res://scripts/ui/operations_view.gd")
-const Finance = preload("res://scripts/ui/finance_view.gd")
 const Main = preload("res://scenes/main.tscn")
 
 
@@ -214,7 +213,7 @@ func _automatic() -> void:
 	_expect("U17_report_preserved", _host.finance_view.labels.report.text, report_before)
 	_expect("V05_report_packet_preserved", _host.shown.finance_ui.report, report_packet)
 	_expect("V05_confirmed_preserved", _host.finance_view._confirmed, confirmed)
-	_expect("V05_return_consumed", _host._report_return.is_empty(), true)
+	_expect("V05_return_consumed", _host._reports.query_return.is_empty(), true)
 	await _capture_dr04("P07_report_return")
 
 	_expect("U17_focus_restored", root.gui_get_focus_owner(), _host.finance_view.controls.query)
@@ -547,9 +546,8 @@ func _workbar_navigation(host: Control) -> void:
 		assets.visible and host._desktop.panels.company.visible,
 		true
 	)
-	var help_labels: Array[Node] = assets.body.find_children("*", "Label", true, false)
-	var is_missing := func(label: Label) -> bool: return "자료 미공급" in label.text
-	_expect("DR05/assets_missing", help_labels.any(is_missing), true)
+	var asset_text: String = host._desktop._company_fields.assets.assets.content
+	_expect("DR05/assets_help_value", asset_text.begins_with("현재 총 자산 1,000,000"), true)
 	_expect("DR05/read_funds", host._desktop._company_fields.company.cash.content, "1,000,000")
 	assets.settings.grab_focus()
 	_key(KEY_ENTER)
@@ -689,7 +687,7 @@ func _rejected_queries(confirmed: Dictionary, effects: String) -> void:
 		_expect("V05_rejected_no_tenders", _host.tender_view.visible, false)
 		_expect("V05_rejected_keeps_P05", _host.tender_view.page, "P05")
 		_expect("V05_rejected_feedback", _host.finance_view.labels.feedback.text.is_empty(), false)
-		_expect("V05_rejected_no_return", _host._report_return.is_empty(), true)
+		_expect("V05_rejected_no_return", _host._reports.query_return.is_empty(), true)
 		_expect("V05_rejected_no_effect", FX.effects(_session), effects)
 
 

@@ -9,6 +9,7 @@ signal focus_region_requested(region: Control)
 
 const Format = preload("res://scripts/ui/operations_view.gd")
 const Contract = preload("res://scripts/ui/s01_observation_contract.gd")
+const Assets = preload("res://scripts/model/company_asset_ledger.gd")
 const FUND_NAMES = {
 	"cash": "총현금",
 	"restricted": "제한현금",
@@ -30,6 +31,8 @@ const FLOW_NAMES = {
 var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
+var first_operations_only := false
+var displayed_report: Dictionary = {}
 var _days: OptionButton
 var _range_last: int = -1
 var _confirmed: Dictionary = {}
@@ -83,6 +86,8 @@ func _ready() -> void:
 	_detail.toggled.connect(_show_detail)
 	closed.add_child(_detail)
 	controls["detail"] = _detail
+	for item: Control in [labels.selection, _days, controls.first]:
+		item.visible = not first_operations_only
 	Format.add_text(closed, labels, "report", "")
 	Format.add_text(closed, labels, "closed_asset", "마감 총 자산 — · 자산 평가 자료 미공급")
 	for asset: Label in [labels.current_asset, labels.closed_asset]:
@@ -124,7 +129,8 @@ func _build_actions() -> void:
 	stack.add_child(actions)
 	Format.add_action(actions, controls, "query", "공고 조회", _query)
 	controls.query.theme_type_variation = &"PrimaryAction"
-	Format.add_action(actions, controls, "back", "돌아가기", func() -> void: exit_requested.emit())
+	var exit_text := "영업 현황으로 돌아가기" if first_operations_only else "돌아가기"
+	Format.add_action(actions, controls, "back", exit_text, func() -> void: exit_requested.emit())
 	for button: Button in [controls.query, controls.back]:
 		button.custom_minimum_size = Vector2(32, 32)
 
@@ -161,7 +167,11 @@ func _select_day(index: int) -> void:
 
 
 func reading_context() -> Dictionary:
-	return {"key": _report_key, "expanded": _detail.button_pressed}
+	return {
+		"key": _report_key,
+		"day": displayed_report.get("day_id", 0),
+		"expanded": _detail.button_pressed
+	}
 
 
 func restore_context(context: Dictionary) -> bool:
@@ -173,6 +183,7 @@ func restore_context(context: Dictionary) -> bool:
 
 func _show_detail(open: bool) -> void:
 	labels.report.visible = not _report_key.is_empty() and open
+	labels.closed_asset.visible = labels.report.visible
 
 
 func present(state: Variant) -> bool:
@@ -184,9 +195,18 @@ func present(state: Variant) -> bool:
 		_floor_revision = maxi(_floor_revision, state.view_revision)
 	shown = state.duplicate(true)
 	var outer := Format.packet(state, "finance_ui")
-	var report := Contract.finance_report(
-		state, _scope, _binding.finance_report_day() if _binding != null else -1
+	var report := _report_for(state)
+	displayed_report = report
+	var company: String = _binding.asset_company_id() if _binding != null else ""
+	var current := current_assets(
+		state,
+		outer.get("current_assets"),
+		company,
+		Contract.dictionary(outer.get("observation")),
+		Contract.dictionary(outer.get("current_funds")).get("cash")
 	)
+	labels.current_asset.text = asset_text("현재 총 자산", current)
+	labels.closed_asset.text = asset_text("마감 총 자산", closing_assets(report, _scope, company))
 	labels.current.text = Format.failure("재무", outer)
 	labels.activity.text = ""
 	if not outer.is_empty():
@@ -221,11 +241,20 @@ func present(state: Variant) -> bool:
 		labels.feedback.hide()
 	_detail.visible = not _report_key.is_empty()
 	_show_detail(_detail.button_pressed)
-	_update_days(outer, report)
+	if not first_operations_only:
+		_update_days(outer, report)
 	_update_query(Format.packet(state, "next_business_ui"), report)
 	_update_action_message()
 	controls.refresh.disabled = not check.global_current_valid
 	return check.global_current_valid and _binding != null
+
+
+func _report_for(state: Dictionary) -> Dictionary:
+	if _binding == null:
+		return {}
+	if first_operations_only:
+		return Contract.first_operations_report(state)
+	return Contract.finance_report(state, _scope, _binding.finance_report_day())
 
 
 func _present_closing_summary(report: Dictionary) -> void:
@@ -233,7 +262,9 @@ func _present_closing_summary(report: Dictionary) -> void:
 	if report.get("available") != true:
 		labels.closing_amounts.text = report_text(report)
 		return
-	labels.title.text = "마감일 %d · 게임 통화 단위" % report.day_id
+	labels.title.text = "마감일 %d · 확정 · 게임 통화 단위" % report.day_id
+	if first_operations_only:
+		labels.title.text += " · 첫 영업 실적"
 	var value: Dictionary = report.value
 	var paid: Variant = _operating_payment(value)
 	labels.closing_amounts.text = "\n".join(
@@ -307,18 +338,9 @@ func _update_query(outer: Dictionary, report: Dictionary) -> void:
 		if report.get("available") == true and report.get("day_id") != _first_day
 		else "공고 조회에 필요한 첫 실적 보고를 확인할 수 없습니다"
 	)
-	var value := Format.dictionary(report.get("value"))
-	var operations := Format.dictionary(value.get("operations"))
 	if (
-		report.get("available") != true
-		or report.get("status") != "READY"
-		or report.get("display_key", "") != outer.get("report_key")
-		or report.get("day_id") != _first_day
-		or value.get("day_id") != _first_day
-		or operations.get("completed") != first.get("completed")
-		or operations.get("service_minutes") != first.get("service_minutes")
-		or value.get("fare") != first.get("fare")
-		or not Contract.enabled(allowed.get("query"))
+		report.get("display_key", "") != outer.get("report_key")
+		or not Contract.matches_first_report(report, first)
 	):
 		return
 	_confirmed = {"report_key": outer.report_key, "first_valid_report": first.duplicate(true)}
@@ -357,8 +379,84 @@ func confirmation_current(value: Dictionary) -> bool:
 		and value == _confirmed
 		and Contract.root_valid(shown)
 		and shown.run_scope == _scope
-		and not Contract.finance_report(shown, _scope, _binding.finance_report_day()).is_empty()
+		and _report_for(shown) == displayed_report
 	)
+
+
+static func current_assets(
+	state: Dictionary, source: Variant, company: String, observation: Dictionary, cash: Variant
+) -> Dictionary:
+	return _asset_supply(
+		source,
+		{
+			"company_id": company,
+			"run_scope": state.get("run_scope"),
+			"day_id": observation.get("day_id"),
+			"observed_at": observation.get("simulation_minute"),
+			"snapshot_revision": observation.get("snapshot_revision"),
+			"observation_phase": "T_COMPLETE",
+			"report_key": ""
+		},
+		cash
+	)
+
+
+static func closing_assets(report: Dictionary, scope: String, company: String) -> Dictionary:
+	if report.get("available") != true:
+		if report.get("status") == "FAILED":
+			return Assets.status_packet("FAILED", "INVALID_REPORT_SUPPLY")
+		return {}
+	var funds := Contract.dictionary(Contract.dictionary(report.get("value")).get("closing_funds"))
+	return _asset_supply(
+		report.get("asset_valuation"),
+		{
+			"company_id": company,
+			"run_scope": scope,
+			"day_id": report.day_id,
+			"observed_at": report.day_id * 1440,
+			"observation_phase": "PRE_EVENT_CLOSE",
+			"report_key": report.display_key
+		},
+		funds.get("cash")
+	)
+
+
+static func _asset_supply(source: Variant, identity: Dictionary, cash: Variant) -> Dictionary:
+	if source is Dictionary and source.get("status") == "NOT_PROVIDED":
+		if (
+			source.get("evaluation_version") != Assets.VERSION
+			or not is_same(source.get("available"), false)
+			or not source.get("value") is Dictionary
+			or not source.value.is_empty()
+		):
+			return Assets.status_packet("FAILED", "INVALID_ASSET_SUPPLY")
+		for key: String in identity:
+			if source.has(key) and not is_same(source[key], identity[key]):
+				return Assets.status_packet("FAILED", "INVALID_ASSET_SUPPLY")
+		return source
+	return Assets.bound_supply(source, identity, cash, "ASSET_LEDGER_NOT_PROVIDED")
+
+
+static func asset_value(packet: Dictionary) -> String:
+	if packet.get("status") == "READY" and Contract.enabled(packet.get("available")):
+		return amount_text(packet.value.total_assets)
+	return "—"
+
+
+static func asset_status(packet: Dictionary) -> String:
+	match packet.get("status"):
+		"READY":
+			return "관측 게임분 %d · 게임 통화 단위" % packet.observed_at
+		"INCOMPLETE":
+			return "자산 평가 미완료"
+		"FAILED":
+			return "자산 평가 자료 오류"
+		_:
+			return "자산 평가 자료 미공급"
+
+
+static func asset_text(label: String, packet: Dictionary) -> String:
+	return "%s %s · %s" % [label, asset_value(packet), asset_status(packet)]
 
 
 static func amount_text(value: int) -> String:
