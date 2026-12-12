@@ -51,12 +51,16 @@ const REASONS := {
 	"CONSTRUCTION_NOT_ENABLED": "공사 공급 미활성"
 }
 
+const Wrap = preload("res://scripts/ui/word_wrap_label.gd")
+
 var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
 var selected_id: String = ""
 var _mode := "STANDARD"
 var _vendor_buttons: Dictionary = {}
+var _vendor_details: Dictionary = {}
+var _costs: GridContainer
 var _vendor_group := ButtonGroup.new()
 var _footer_rows: Dictionary = {}
 var _action_rows: VBoxContainer
@@ -123,6 +127,7 @@ func _ready() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 66
 		_vendor_buttons[mode] = button
+		_build_vendor_card(button, mode)
 	var detail := _section()
 	_label("mode", detail)
 	_progress = ProgressBar.new()
@@ -137,7 +142,10 @@ func _ready() -> void:
 	filled.bg_color = Color("#92acc9")
 	_progress.add_theme_stylebox_override("fill", filled)
 	detail.add_child(_progress)
-	for id: String in ["progress", "procedure", "contract", "funds", "source"]:
+	_label("progress", detail)
+	labels.progress.theme_type_variation = &"CompactReadingText"
+	_build_costs(detail)
+	for id: String in ["procedure", "contract", "funds", "source"]:
 		_label(id, detail)
 	labels.source.theme_type_variation = &"CompactReadingText"
 	_action_rows = VBoxContainer.new()
@@ -165,6 +173,66 @@ func _ready() -> void:
 	add_child(_primary)
 	visibility_changed.connect(_sync_footer)
 	_render()
+
+
+func _build_vendor_card(button: Button, mode: String) -> void:
+	var card := VBoxContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_constant_override("separation", 4)
+	button.add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.offset_left = 10
+	card.offset_right = -10
+	card.offset_top = 8
+	card.offset_bottom = -8
+	var title := "표준 공사 업체" if mode == "STANDARD" else "빠른 공사 업체"
+	var note := "표준 공기와 공사비를 적용합니다." if mode == "STANDARD" else "공기가 짧으며 결함 발생 시 수리와 재시험이 필요합니다."
+	var heading := Label.new()
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.text = title
+	heading.theme_type_variation = &"ClosingHeading"
+	card.add_child(heading)
+	var terms := Wrap.new()
+	terms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	terms.theme_type_variation = &"ClosingText"
+	card.add_child(terms)
+	var explanation := Wrap.new()
+	explanation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	explanation.theme_type_variation = &"CompactReadingText"
+	explanation.content = note
+	card.add_child(explanation)
+	_vendor_details[mode] = {"title": title, "terms": terms, "note": note}
+	card.minimum_size_changed.connect(
+		func() -> void: button.custom_minimum_size.y = maxf(66.0, card.get_minimum_size().y + 16)
+	)
+
+
+func _build_costs(parent: Control) -> void:
+	var caption := Label.new()
+	caption.text = "공사비 · 게임 통화"
+	caption.theme_type_variation = &"CompactReadingText"
+	labels.cost_caption = caption
+	parent.add_child(caption)
+	_costs = GridContainer.new()
+	_costs.columns = 3
+	parent.add_child(_costs)
+	for entry: Array in [
+		["accrued", "발생 기성"], ["paid", "실제 지급"], ["construction_payable", "공사 미지급"]
+	]:
+		var surface := PanelContainer.new()
+		surface.theme_type_variation = &"ReportMetric"
+		surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_costs.add_child(surface)
+		var metric := VBoxContainer.new()
+		metric.add_theme_constant_override("separation", 1)
+		surface.add_child(metric)
+		var heading := Label.new()
+		heading.text = entry[1]
+		heading.theme_type_variation = &"CompactReadingText"
+		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		metric.add_child(heading)
+		_label(entry[0], metric)
+		labels[entry[0]].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
 func _section() -> VBoxContainer:
@@ -360,6 +428,7 @@ func _render() -> void:
 	var candidate := _selected("contract_candidates")
 	_vendors.visible = project.is_empty() and not candidate.is_empty()
 	_progress.visible = not project.is_empty()
+	_costs.visible = not project.is_empty()
 	_phases.visible = not project.is_empty() or not candidate.is_empty()
 	if not _ready_data:
 		labels.status.text = (
@@ -425,14 +494,13 @@ func _render_state(project: Dictionary, candidate: Dictionary) -> void:
 	if _vendors.visible:
 		for mode: String in _vendor_buttons:
 			var terms: Array = candidate.modes[mode]
-			var title := "표준 공사" if mode == "STANDARD" else "빠른 공사"
+			var details: Dictionary = _vendor_details[mode]
 			var button: Button = _vendor_buttons[mode]
-			var note := (
-				"표준 공기와 공사비를 적용합니다." if mode == "STANDARD" else "공기가 짧으며 결함 발생 시 수리와 재시험이 필요합니다."
+			details.terms.content = (
+				"공사비 %s 게임 통화 · 공기 %s 게임분" % [_grouped(terms[0]), _grouped(terms[1])]
 			)
-			button.text = (
-				"%s 업체\n공사비 %s · 공기 %s게임분\n%s"
-				% [title, _grouped(terms[0]), _grouped(terms[1]), note]
+			button.accessibility_name = (
+				"%s · %s · %s" % [details.title, details.terms.content, details.note]
 			)
 			button.disabled = _pending()
 			button.set_pressed_no_signal(mode == _mode)
@@ -467,7 +535,10 @@ func _render_state(project: Dictionary, candidate: Dictionary) -> void:
 		labels.status.text = "공사 계약 NOT_CREATED · 착공/진행 없음"
 		var terms: Array = candidate.modes[_mode]
 		var title := "표준 공사" if _mode == "STANDARD" else "빠른 공사"
-		labels.mode.text = ("%s · 공사비 %d / 공기 %d게임분 (실제 착공 효력부터)" % [title, terms[0], terms[1]])
+		labels.mode.text = (
+			"%s · 공사비 %s 게임 통화 · 공기 %s 게임분 (실제 착공 효력부터)"
+			% [title, _grouped(terms[0]), _grouped(terms[1])]
+		)
 	else:
 		_render_project(project)
 	_render_funds(envelope.funds)
@@ -515,27 +586,28 @@ func _render_project(project: Dictionary) -> void:
 		]
 	)
 	labels.mode.text = (
-		"%s · 공사비 %d / 공기 %d게임분 (실제 착공 효력부터)"
+		"%s · 공사비 %s 게임 통화 · 공기 %s 게임분 (실제 착공 효력부터)"
 		% [
 			"표준 공사" if project.mode == "STANDARD" else "빠른 공사",
-			project.total_cost,
-			project.duration_minutes
+			_grouped(project.total_cost),
+			_grouped(project.duration_minutes)
 		]
 	)
 	_progress.max_value = project.duration_minutes
 	_progress.value = project.elapsed_minutes
 	labels.progress.text = (
-		"수행 공정 %d / %d게임분\n발생 기성 %d / 실제 지급 %d / 공사 미지급 %d (운영비 B와 별도)"
-		% [
-			project.elapsed_minutes,
-			project.duration_minutes,
-			project.accrued,
-			project.paid,
-			project.construction_payable
-		]
+		"수행 공정 %s / %s 게임분"
+		% [_grouped(project.elapsed_minutes), _grouped(project.duration_minutes)]
 	)
+	labels.cost_caption.text = "공사비 · 게임 통화 (운영비 B와 별도)"
+	for field: String in ["accrued", "paid", "construction_payable"]:
+		labels[field].text = _grouped(project[field])
 	labels.procedure.text = (
-		"시범 %s / 안전 %s / 결함 %d개\n현재 절차 %s · 시작 %s / 완료 예정 %s\n수리 지급 총액 %d · 해당 사업 제한자금 우선, 부족분 가용자금"
+		(
+			"시범운행 %s · 안전 검증 %s · 결함 %d개\n"
+			+ "현재 절차 %s · 시작 %s / 완료 예정 %s\n"
+			+ "수리 지급 총액 %s 게임 통화 · 해당 사업 제한자금 우선, 부족분 가용자금"
+		)
 		% [
 			STATES.get(project.trial_status, project.trial_status),
 			STATES.get(project.safety_status, project.safety_status),
@@ -543,7 +615,7 @@ func _render_project(project: Dictionary) -> void:
 			STATES.get(project.procedure, "없음"),
 			_time(project.procedure_started_at),
 			_time(project.procedure_completes_at),
-			project.repair_paid
+			_grouped(project.repair_paid)
 		]
 	)
 	if project.procedure.is_empty():

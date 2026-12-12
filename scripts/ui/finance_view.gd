@@ -43,6 +43,7 @@ var _floor_revision: int = -1
 var _report_key: String = ""
 var _detail: Button
 var _metrics: GridContainer
+var _selection: BoxContainer
 var _metric_rows: Array[BoxContainer]
 var _current_detail: Button
 var _current_rows: VBoxContainer
@@ -79,21 +80,31 @@ func _ready() -> void:
 		Format.add_metric(_metrics, labels, "closing_cash", "마감 총현금")
 	]
 	labels.cost.theme_type_variation = &"ClosingText"
-	resized.connect(_resize_summary)
-	_resize_summary()
-	var selection := HFlowContainer.new()
-	add_child(selection)
-	Format.add_text(selection, labels, "selection", "마감 보고일 선택")
+	_selection = BoxContainer.new()
+	_selection.add_theme_constant_override("separation", 4)
+	add_child(_selection)
+	Format.add_text(_selection, labels, "selection", "마감 보고일 선택")
+	labels.selection.theme_type_variation = &"CompactReadingText"
+	labels.selection.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.selection.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	labels.selection.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var day_actions := HFlowContainer.new()
+	day_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_selection.add_child(day_actions)
 	_days = OptionButton.new()
+	_days.custom_minimum_size = Vector2(32, 32)
 	_days.name = "ReportDay"
 	_days.get_popup().about_to_popup.connect(func() -> void: _day_menu_current = not _days.disabled)
 	_days.item_selected.connect(_select_day)
-	selection.add_child(_days)
+	day_actions.add_child(_days)
 	controls["day"] = _days
-	Format.add_action(selection, controls, "first", "첫 실적 보고 보기", _select_first)
+	Format.add_action(day_actions, controls, "first", "첫 실적 보고 보기", _select_first)
+	controls.first.custom_minimum_size = Vector2(32, 32)
 	for item: Control in [labels.selection, _days, controls.first]:
 		item.visible = not first_operations_only
-	selection.visible = not first_operations_only
+	_selection.visible = not first_operations_only
+	resized.connect(_resize_summary)
+	_resize_summary()
 	_detail = Format.add_disclosure(self, controls, "detail", "마감 보고 상세")
 	_detail.toggled.connect(_show_detail)
 	Format.add_text(self, labels, "report", "")
@@ -168,6 +179,7 @@ func _add_refresh(parent: Control) -> void:
 
 func _resize_summary() -> void:
 	var compact := size.x < 400.0
+	_selection.vertical = compact
 	_metrics.columns = 1 if compact else 3
 	for rows: BoxContainer in _metric_rows:
 		rows.vertical = not compact

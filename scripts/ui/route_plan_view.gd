@@ -44,9 +44,8 @@ func build(panel: WorkPanel, fields: Dictionary, buttons: Dictionary, actions: D
 	plan_list = ItemList.new()
 	plan_list.name = "PlanList"
 	plan_list.auto_height = true
-	plan_list.add_theme_font_size_override("font_size", 12)
-	plan_list.add_theme_constant_override("h_separation", 6)
-	plan_list.add_theme_constant_override("v_separation", 4)
+	plan_list.theme_type_variation = &"PlanOrder"
+	plan_list.accessibility_name = "계획 순서 · 읽을 역 선택"
 	plan_list.item_selected.connect(actions["plan_selected"])
 	proof.add_child(plan_list)
 

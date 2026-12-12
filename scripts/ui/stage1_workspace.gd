@@ -249,7 +249,9 @@ func open_panel(key: String) -> WorkPanel:
 	panel.caption_label.text = WINDOW_CAPTIONS[key]
 	var slot: Vector2 = WINDOW_SLOTS[_slots[key]]
 	var width := 548.0 if key == "finance" else 454.0
-	if key == "business":
+	if key == "assets":
+		panel.open_window(WINDOW_TITLES[key], width, true, READING_WINDOW_HEIGHTS[key], 18)
+	elif key == "business":
 		panel.open_window(
 			"사업 관리 · " + PAGE_TITLES[business_page], 760, slot.x == 1, 452, slot.y, slot.x == 0.5
 		)
@@ -537,24 +539,28 @@ func build_company(open_finance: Callable, close_assets: Callable) -> void:
 	for key: String in ["company", "assets"]:
 		var panel := panels[key]
 		if key == "assets":
-			var help := reading_card(panel.body)
-			_add_text(help, "총자산 평가 기준", &"ClosingHeading")
-			_add_text(help, "총자산은 부채 차감 전 인식 자산의 장부금액 합계입니다. 아래는 현재 자금입니다.", &"CompactReadingText")
 			_add_funds_action(panel, "AssetsBack", "돌아가기", close_assets)
 		else:
 			_company_report = _add_funds_action(panel, "CompanyFinance", "재무·보고 열기", open_finance)
+		var valuation := reading_card(panel.body, &"ReportMetric")
+		valuation.add_theme_constant_override("separation", 3)
+		var asset_value := _add_text(valuation, "현재 총 자산 —", &"ClosingHeading")
+		if key == "assets":
+			_add_text(valuation, "총자산은 부채 차감 전 인식 자산의 장부금액 합계입니다.", &"CompactReadingText")
+
 		var card := reading_card(panel.body, &"CurrentFundsCard")
 		card.name = "CurrentFunds"
 		card.add_theme_constant_override("separation", 3)
-		var status := _add_text(card, "현재 자금 자료를 확인 중입니다", &"ClosingHeading")
+		var status := _add_text(card, "현재 자금 자료를 확인 중입니다", &"CompactReadingText")
+		var total := HBoxContainer.new()
+		card.add_child(total)
+		var caption := _add_text(total, "총현금 · 게임 통화", &"ClosingText")
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cash := _add_text(total, "—", &"CurrentFundsAmount")
+		cash.custom_minimum_size.x = 140
+		cash.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_funds_divider(card)
-		var fields := {
-			"status": status,
-			"cash": _add_text(card, "—", &"CurrentFundsAmount"),
-			"caption": _add_text(card, "총현금 · 게임 통화", &"CompactReadingText"),
-			"assets": _add_text(card, "현재 총 자산 —", &"CompactReadingText"),
-			"rows": {},
-		}
+		var fields := {"status": status, "cash": cash, "assets": asset_value, "rows": {}}
 		for field: String in Finance.FUND_NAMES:
 			if field == "cash":
 				continue

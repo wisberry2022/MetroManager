@@ -395,8 +395,9 @@ func _render_plan(state: Dictionary) -> void:
 	if _list_stops != route.station_ids:
 		_list_stops = route.station_ids.duplicate()
 		plan_list.clear()
+		var marker := plan_list.get_theme_icon("order_marker")
 		for id: String in route.station_ids:
-			var chip := plan_list.add_item(id)
+			var chip := plan_list.add_item(id, marker)
 			plan_list.set_item_custom_bg_color(chip, Color("#e9eef5"))
 	for index: int in route.station_ids.size():
 		var id: String = route.station_ids[index]
@@ -698,9 +699,7 @@ func _set_business_page(screen: String) -> void:
 		"first_report": _reports.embedded
 	}[screen]
 	if screen == "tenders":
-		tender_view.controls.exit.text = (
-			"사업 유형으로" if _reports.query_return.is_empty() else "재무·보고로 돌아가기"
-		)
+		tender_view.set_report_query_context(not _reports.query_return.is_empty())
 	_desktop.select_business(screen, page)
 	controls.query_proposals.visible = screen == "tenders" and _proposal_candidates
 
