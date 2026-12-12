@@ -38,3 +38,10 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 
 - [결정 색인](DPT-05_DECISION_INDEX.md) · [통합 정합성 검토](DPT-05-G_INTEGRATION_REVIEW.md) · [기대 검증 48건 NOT_RUN](DPT-05_EXPECTED_VALIDATION.md) · [공식 티켓](../tasks/PLN-071_DPT05_CUSTOM_DEPARTMENTS_AND_TEAMS.md) · [결과 보고](../tasks/PLN-071_RESULT.md)
 - [관련 미결 4개](OPEN_QUESTIONS.md#dpt-05-followups)는 PARTIAL_OPEN이다. 업무·효과·조합 및 표준 팀 카탈로그는 별도 승인 대상이다. 기존 MVP/C01·세이브와 타 소관 계약은 바꾸지 않으며 이 게시 자체로 제품 활성화·구현을 승인하지 않는다.
+
+## DPT-06 부서·팀 설치 한도, 비용 및 생애주기
+
+[**DPT-06 v1.0**](DPT-06_INSTALLATION_LIMITS_COSTS_AND_LIFECYCLE.md)은 별도 활성화가 필요한 POST-MVP 기획 명세다. A~F 82건 모두 B안, G-R01~R10 승인, 누적 정책 461건이다.
+
+- [결정 색인](DPT-06_DECISION_INDEX.md) · [통합 검토](DPT-06-G_INTEGRATION_REVIEW.md) · [기대 검증 72건 NOT_RUN](DPT-06_EXPECTED_VALIDATION.md) · [후속 미결 18개](OPEN_QUESTIONS.md#dpt-06-followups) · [공식 티켓](../tasks/PLN-073_DPT06_INSTALLATION_LIMITS_COSTS_AND_LIFECYCLE.md) · [결과 보고](../tasks/PLN-073_RESULT.md).
+- 기존 MVP/C01, 세이브, 타 소관 원본 및 제품 구현을 바꾸지 않는다. DPT-07~10 후속 착수는 별도다.

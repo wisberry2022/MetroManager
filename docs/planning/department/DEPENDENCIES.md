@@ -136,3 +136,16 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | DPT-08 | 예산·자원 배분·지원·우선순위, 잔여 자원 활용과 협업 비용·실적 귀속. |
 | DPT-09 | 목표 대비 실제 유효시간, 확인된 차이 사유 및 변경 이력의 권한별 보고. |
 | DPT-10 | 적용·활성화, 설정 버전·업무 이력의 저장/복구·재처리 정합성, 제품 및 장기 밸런스 검증. |
+
+## DPT-06 설치·비용·생애주기
+
+대조 기준 `170f1e1442c7a2bf60cfc1f92d667bf3b6de9f63`. [승인 명세](DPT-06_INSTALLATION_LIMITS_COSTS_AND_LIFECYCLE.md) · [통합 검토](DPT-06-G_INTEGRATION_REVIEW.md).
+
+| 선행/후속 | 적용 경계 |
+| --- | --- |
+| [DPT-00-B](DPT-00-B_LIFECYCLE.md) · [DPT-01-F](DPT-01-F_RESPONSIBILITY_AND_GAPS.md) | 같은 효력 최종 0명과 실제 폐쇄, 필수 유형 설치와 적격 대체/공백을 분리한다. 활성화된 신규 게임의 초기 필수 부서 인력 및 MVP/C01은 그대로다. |
+| [DPT-02-D](DPT-02-D_STAFFING_CAPACITY.md) · [DPT-02-F](DPT-02-F_TRANSFERS_AND_CONFLICTS.md) | 직원·정원·직위·이동 적격성과 조직 수를 구분한다. 기존 한정 채용 예약 전환 예외를 새 직위·신설·내부 발령에 확대하지 않는다. |
+| [EMP-05-A](../employee/EMP-05-A_EMPLOYMENT_RELATIONSHIPS.md) · [EMP-05-C](../employee/EMP-05-C_SELECTION_AND_ENTRY.md) | 첫 모집·예약·예산/계약·유효 자리·소속·입사 보류/만료를 유지한다. 승인된 같은 효력 처리로 의존 관계를 풀며 고용 자체의 조건은 유지한다. |
+| [DPT-03](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) · [DPT-04](DPT-04_DEPARTMENT_EFFECTS.md) · [DPT-05](DPT-05_CUSTOM_DEPARTMENTS_AND_TEAMS.md) | 업무·효과 산정과 열람, 변경/비용/이력 비중복, 유형 전환과 실제 재설치를 유지한다. 한도 초과를 새 효과 제재로 사용하지 않고 승인 카탈로그·업무 수의 확장을 자동 적용하지 않는다. |
+| 회계·계약·자산·인사 비용 | 발생하고 지급해야 할 의무와 조직 상태를 구분한다. 새 부채·정산·화폐 규칙을 도입하지 않으며 구체 값은 소관 미결이다. |
+| [기존 Gate 2 승인](../PLN-001_GATE2_FINAL_APPROVAL.md) · DPT-07~10 | 기존 적용 범위 및 세이브를 유지한다. 후속 근무/업무 배정, 예산·자원, 보고, 저장·복구와 제품 검증은 별도 단계다. |
