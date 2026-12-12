@@ -41,7 +41,8 @@ OWNER가 각 문항에 답변한 정책 승인과, 공식 게시 및 조건부 �
 | RIF-05 | 20 | 24 | [정본](RIF-05_SUBREGION.md) · [결정 색인](RIF-05_DECISION_INDEX.md) · [기대 검증](RIF-05-D_INTEGRATION_REVIEW.md#expected-cases) |
 | RIF-06 | 98 | 56 | [정본](RIF-06_UPDATE_AND_HISTORY.md) · [결정 색인](RIF-06_DECISION_INDEX.md) · [기대 검증](RIF-06-H_INTEGRATION_REVIEW.md#expected-cases) |
 | RIF-07 | 120 | 24 | [정본](RIF-07_RAILWAY_REGIONAL_GROWTH.md) · [결정 색인](RIF-07_DECISION_INDEX.md) · [기대 검증](RIF-07-I_INTEGRATION_REVIEW.md#expected-cases) |
-| 합계 | 597 | 326 | 기대 사례 수는 실행·통과 건수가 아니다. |
+| REG-01 | 102 | 48 | [정본](REG-01_ADMINISTRATIVE_DIVISIONS.md) · [결정 색인](REG-01_DECISION_INDEX.md) · [기대 검증](REG-01-H_INTEGRATION_REVIEW.md#expected-cases) |
+| 합계 | 699 | 374 | 기대 사례 수는 실행·통과 건수가 아니다. |
 
 RIF-03은 A~G 전체 B안이며 H의 신규 정책은 없다.
 
