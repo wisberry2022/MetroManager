@@ -65,3 +65,12 @@
 | 일시적 / 조건 유지형 / 구조적 영향 | 종료·감쇠하는 반응 / 실제 제공 조건에 따라 유지되는 편익 / 이미 형성된 세계 상태 | [RIF-07-G-Q08](RIF-07-G_TIMING_PERSISTENCE_RECOVERY.md#rif-07-g-q08) · [RIF-07-G-Q11](RIF-07-G_TIMING_PERSISTENCE_RECOVERY.md#rif-07-g-q11) |
 | 관측 변화 / 미시행 기준선 / 추정 순효과 | 실제 전후 차이 / 동등한 외부 가정에서 사업 없이 진행됐을 상태의 추정 / 그 기준선과 시행 결과의 비교 | [RIF-07-H-Q01](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q01) · [RIF-07-H-Q02](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q02) · [RIF-07-H-Q03](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q03) |
 | 공동 효과 / 귀속 불가 / 산정 불가 | 복수 사업·주체의 상호 효과 / 개별 기여를 배분할 근거 부족 / 효과량을 산출할 근거 부족. 확인된 0과 별개 | [RIF-07-H-Q09](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q09) · [RIF-07-H-Q10](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q10) · [RIF-07-H-Q14](RIF-07-H_ATTRIBUTION_AND_COMPARISON.md#rif-07-h-q14) |
+
+## REG-01 용어
+
+- 광역 행정구역: 국가 직속 특별시·광역시·도(都)·도(島).
+- 기초 행정구역: 일반시·군·자치구.
+- 행정구: 일반시 내부 구역, 자치구와 구분.
+- 정본 식별자: 명칭·소속 독립 ID.
+- 행정적 연속성: 변경 시 동일 구역 존속 여부.
+- 행정 소속·지리 권역·사업 접근·개별 승인: 독립 관계.
