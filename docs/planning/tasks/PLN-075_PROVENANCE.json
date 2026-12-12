@@ -40,10 +40,10 @@
       "created_by": "AGT-PLN-0028",
       "contributors": [],
       "source_refs": [
-        "2026-12-12 Desktop 기획 Owner 메인 타이틀 목업 확정·기획 산출물 작성·main 반영 요청",
+        "2026-12-12 Desktop 기획 Owner 메인 타이틀 목업 확정·기획 산출물 작성·디자인 목업 main 병합 요청",
         "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-planning"
       ],
-      "blob_sha": "955da33bfb26d445add9314002aac36405b7291b"
+      "blob_sha": "93b94fc422264b2c35dfdcbbe586d372ee6a5a22"
     },
     {
       "path": "docs/planning/tasks/PLN-075_RESULT.md",
