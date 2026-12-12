@@ -43,3 +43,7 @@
 ## PLN-072 철도 사업과 지역 성장 후속 세칙
 
 [RIF-07 v1.0](RIF-07_RAILWAY_REGIONAL_GROWTH.md)은 [RIF-06-OQ09~11](RIF-06-H_INTEGRATION_REVIEW.md#rif-06-oq09)의 정책 방향을 F~H에서 정했다. 실제 수치·계수·시간·정량 비교와 귀속은 [해당 미결 대조표](RIF-07-I_INTEGRATION_REVIEW.md#open-questions)에서 OPEN으로 유지한다. RIF-06-OQ05~08과 기타 선행 미결, 기존 보류는 종료하지 않는다. 시나리오 적용 및 제품 검증은 별도다.
+
+## REG-01 후속 미결
+
+[24개 OPEN 묶음](REG-01-H_INTEGRATION_REVIEW.md#open-questions). 기존 미결은 별도 해결 근거 없이 종료하지 않는다.

@@ -79,3 +79,7 @@
 [RIF-07 v1.0](RIF-07_RAILWAY_REGIONAL_GROWTH.md)은 승인된 실제 영향의 조건·수용 한계·시차·귀속 방향을 정한다. REG의 지역 구조와 권한, RIF-01~04 실제 지표, RIF-05 집계 경계, RIF-06 갱신·공개·이력 및 실제 운행·사업·정산 원본은 각각 기존 소관에 남는다.
 
 [RIF-06-OQ09~11과 남은 세칙](RIF-07-I_INTEGRATION_REVIEW.md#open-questions)에는 수용력 수치·시간 기준·정량 기여 모델 및 제품 검증이 포함된다. EMP·DPT의 인력·조사, 사업·재무 정산 및 HQ의 적용 범위는 변경하지 않는다.
+
+## REG-01 후속 의존성
+
+[REG-01](REG-01_ADMINISTRATIVE_DIVISIONS.md) → REG-02 지도·경계 → REG-03 초기 선택 → REG-04~06 접근·전환 → REG-07 관할 → REG-08 적용. 착수·적용 별도 승인. RIF·EMP·DPT 등 원본 책임 보존.

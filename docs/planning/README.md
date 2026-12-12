@@ -19,5 +19,9 @@
 |---|---|
 | 회사 내부 상태값 | [통합 설계서·상세 명세·승인 이력](company-state/README.md) |
 | 직원 및 인사관리 시스템 | [EMP-xx 모듈 명세·결정·의존성](employee/README.md) |
-| 지역 및 지역 정보 | [REG-00·RIF-00~04 승인 명세·결정·의존성](region/README.md) |
+| 지역 및 지역 정보 | [REG-00~01·RIF-00~07 승인 명세·결정·의존성](region/README.md) |
 | 부서 관리 | [DPT-00~06 승인 명세·결정·의존성](department/README.md) |
+
+## REG-01 지역 기획
+
+[국가 및 행정구역 체계](region/REG-01_ADMINISTRATIVE_DIVISIONS.md) · [PLN-074](tasks/PLN-074_REG01_ADMINISTRATIVE_DIVISIONS.md). OWNER 승인 정책 102건; 범용 POST-MVP, 제품 검증 NOT_RUN.
