@@ -15,54 +15,294 @@ OWNER 승인 권고 10건, 신규 정책 0건. 내부 예비 정합성 검토; �
 
 ## Expected cases
 
-- TC01 — 4개 유형·37 광역 — NOT_RUN; 관련 모듈 후보: A, B
-- TC02 — 193 도시 — NOT_RUN; 관련 모듈 후보: A, B
-- TC03 — 특별시 복수 역할 중복 금지 — NOT_RUN; 관련 모듈 후보: A, B
-- TC04 — 지리 권역과 행정 소속 분리 — NOT_RUN; 관련 모듈 후보: A, B
-- TC05 — 都·島 유형 구분 — NOT_RUN; 관련 모듈 후보: A, B
-- TC06 — 일반시 허용 상위 소속 — NOT_RUN; 관련 모듈 후보: A, B
-- TC07 — 복수 직속 소속 거부 — NOT_RUN; 관련 모듈 후보: A, B
-- TC08 — 순환 관계 거부 — NOT_RUN; 관련 모듈 후보: A, B
-- TC09 — 자치구 도시 중복 집계 금지 — NOT_RUN; 관련 모듈 후보: C, D
-- TC10 — 자치구·행정구 구분 — NOT_RUN; 관련 모듈 후보: C, D
-- TC11 — 행정구 없는 일반시 허용 — NOT_RUN; 관련 모듈 후보: C, D
-- TC12 — 읍면동 혼합 허용 — NOT_RUN; 관련 모듈 후보: C, D
-- TC13 — 군 읍면리 위계 — NOT_RUN; 관련 모듈 후보: C, D
-- TC14 — 리 미확정 정보 임의 생성 금지 — NOT_RUN; 관련 모듈 후보: C, D
-- TC15 — 지역별 하위 수량 차이 — NOT_RUN; 관련 모듈 후보: C, D
-- TC16 — 잘못된 위계 거부 — NOT_RUN; 관련 모듈 후보: C, D
-- TC17 — 동명 별도 ID — NOT_RUN; 관련 모듈 후보: E
-- TC18 — 동일 상위 공식명 중복 거부 — NOT_RUN; 관련 모듈 후보: E
-- TC19 — 개명 ID 유지 — NOT_RUN; 관련 모듈 후보: E
-- TC20 — 폐지 ID 재사용 금지 — NOT_RUN; 관련 모듈 후보: E
-- TC21 — 소속 변경 ID 유지 — NOT_RUN; 관련 모듈 후보: E
-- TC22 — 이전 명칭 검색 — NOT_RUN; 관련 모듈 후보: E
-- TC23 — 개명 후 역명 유지 — NOT_RUN; 관련 모듈 후보: E
-- TC24 — 시나리오 ID 일관·상태 독립 — NOT_RUN; 관련 모듈 후보: E
-- TC25 — 시행 전 기존 상태 — NOT_RUN; 관련 모듈 후보: F
-- TC26 — 승격 연속성 판단 — NOT_RUN; 관련 모듈 후보: F
-- TC27 — 흡수 통합 존속 ID — NOT_RUN; 관련 모듈 후보: F
-- TC28 — 신설 통합 신규 ID — NOT_RUN; 관련 모듈 후보: F
-- TC29 — 부분 분할 존속·신규 구분 — NOT_RUN; 관련 모듈 후보: F
-- TC30 — 완전 분할 이력·신규 ID — NOT_RUN; 관련 모듈 후보: F
-- TC31 — 경계·유효 기간 이력 — NOT_RUN; 관련 모듈 후보: F
-- TC32 — 자동 승격 금지 — NOT_RUN; 관련 모듈 후보: F
-- TC33 — 특별시 인구 중복 금지 — NOT_RUN; 관련 모듈 후보: F, G
-- TC34 — 통합 집계와 성장 구분 — NOT_RUN; 관련 모듈 후보: F, G
-- TC35 — 원천 기반 재집계 — NOT_RUN; 관련 모듈 후보: F, G
-- TC36 — 역세권과 소재지 구분 — NOT_RUN; 관련 모듈 후보: F, G
-- TC37 — 무정차 통과 서비스 불인정 — NOT_RUN; 관련 모듈 후보: F, G
-- TC38 — 차량기지 점유·정체성 구분 — NOT_RUN; 관련 모듈 후보: F, G
-- TC39 — 통합 자동 해금 금지 — NOT_RUN; 관련 모듈 후보: F, G
-- TC40 — 접근과 사업 승인 분리 — NOT_RUN; 관련 모듈 후보: F, G
-- TC41 — 고용 중복 금지 — NOT_RUN; 관련 모듈 후보: G
-- TC42 — 부서 자동 생성 금지 — NOT_RUN; 관련 모듈 후보: G
-- TC43 — 공통 비용 중복 금지 — NOT_RUN; 관련 모듈 후보: G
-- TC44 — 기관 평가 자동 상승 금지 — NOT_RUN; 관련 모듈 후보: G
-- TC45 — 국철 전환 공통 정본 — NOT_RUN; 관련 모듈 후보: G
-- TC46 — 계약 기록·개별 승계 — NOT_RUN; 관련 모듈 후보: G
-- TC47 — MVP·C01 보호 — NOT_RUN; 관련 모듈 후보: G
-- TC48 — 비활성 시나리오 변경 금지 — NOT_RUN; 관련 모듈 후보: G
+### TC01
+
+4개 유형·37 광역 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q01](REG-01-A_FOUNDATION.md#reg-01-a-q01), [REG-01-A-Q05](REG-01-A_FOUNDATION.md#reg-01-a-q05), [REG-01-B-Q01](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q01), [REG-01-B-Q02](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q02), [REG-01-B-Q07](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q07), [REG-01-B-Q12](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q12), [REG-01-E-Q07](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q07), [REG-01-G-Q01](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q01).
+
+### TC02
+
+193 도시 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q01](REG-01-A_FOUNDATION.md#reg-01-a-q01), [REG-01-A-Q05](REG-01-A_FOUNDATION.md#reg-01-a-q05), [REG-01-C-Q13](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q13), [REG-01-E-Q07](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q07).
+
+### TC03
+
+특별시 복수 역할 중복 금지 — NOT_RUN.
+
+관련 정책: [REG-01-B-Q02](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q02), [REG-01-B-Q06](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q06), [REG-01-C-Q13](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q13), [REG-01-G-Q01](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q01).
+
+### TC04
+
+지리 권역과 행정 소속 분리 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q03](REG-01-A_FOUNDATION.md#reg-01-a-q03), [REG-01-B-Q03](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q03).
+
+### TC05
+
+都·島 유형 구분 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q02](REG-01-A_FOUNDATION.md#reg-01-a-q02), [REG-01-B-Q01](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q01), [REG-01-B-Q05](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q05), [REG-01-E-Q10](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q10).
+
+### TC06
+
+일반시 허용 상위 소속 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q01](REG-01-A_FOUNDATION.md#reg-01-a-q01), [REG-01-A-Q02](REG-01-A_FOUNDATION.md#reg-01-a-q02), [REG-01-B-Q04](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q04), [REG-01-B-Q05](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q05), [REG-01-B-Q08](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q08), [REG-01-C-Q02](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q02).
+
+### TC07
+
+복수 직속 소속 거부 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q04](REG-01-A_FOUNDATION.md#reg-01-a-q04), [REG-01-B-Q03](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q03), [REG-01-B-Q07](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q07), [REG-01-D-Q09](REG-01-D_SUBDIVISIONS.md#reg-01-d-q09).
+
+### TC08
+
+순환 관계 거부 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q04](REG-01-A_FOUNDATION.md#reg-01-a-q04), [REG-01-D-Q09](REG-01-D_SUBDIVISIONS.md#reg-01-d-q09).
+
+### TC09
+
+자치구 도시 중복 집계 금지 — NOT_RUN.
+
+관련 정책: [REG-01-C-Q01](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q01), [REG-01-C-Q05](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q05), [REG-01-C-Q13](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q13), [REG-01-D-Q14](REG-01-D_SUBDIVISIONS.md#reg-01-d-q14).
+
+### TC10
+
+자치구·행정구 구분 — NOT_RUN.
+
+관련 정책: [REG-01-C-Q01](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q01), [REG-01-C-Q06](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q06), [REG-01-D-Q01](REG-01-D_SUBDIVISIONS.md#reg-01-d-q01), [REG-01-D-Q02](REG-01-D_SUBDIVISIONS.md#reg-01-d-q02).
+
+### TC11
+
+행정구 없는 일반시 허용 — NOT_RUN.
+
+관련 정책: [REG-01-D-Q03](REG-01-D_SUBDIVISIONS.md#reg-01-d-q03).
+
+### TC12
+
+읍면동 혼합 허용 — NOT_RUN.
+
+관련 정책: [REG-01-D-Q01](REG-01-D_SUBDIVISIONS.md#reg-01-d-q01), [REG-01-D-Q04](REG-01-D_SUBDIVISIONS.md#reg-01-d-q04), [REG-01-D-Q06](REG-01-D_SUBDIVISIONS.md#reg-01-d-q06).
+
+### TC13
+
+군 읍면리 위계 — NOT_RUN.
+
+관련 정책: [REG-01-C-Q01](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q01), [REG-01-C-Q03](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q03), [REG-01-C-Q04](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q04), [REG-01-D-Q01](REG-01-D_SUBDIVISIONS.md#reg-01-d-q01), [REG-01-D-Q05](REG-01-D_SUBDIVISIONS.md#reg-01-d-q05), [REG-01-D-Q06](REG-01-D_SUBDIVISIONS.md#reg-01-d-q06).
+
+### TC14
+
+리 미확정 정보 임의 생성 금지 — NOT_RUN.
+
+관련 정책: [REG-01-C-Q11](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q11), [REG-01-D-Q08](REG-01-D_SUBDIVISIONS.md#reg-01-d-q08), [REG-01-D-Q12](REG-01-D_SUBDIVISIONS.md#reg-01-d-q12).
+
+### TC15
+
+지역별 하위 수량 차이 — NOT_RUN.
+
+관련 정책: [REG-01-C-Q14](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q14), [REG-01-D-Q10](REG-01-D_SUBDIVISIONS.md#reg-01-d-q10).
+
+### TC16
+
+잘못된 위계 거부 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q02](REG-01-A_FOUNDATION.md#reg-01-a-q02), [REG-01-B-Q04](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q04), [REG-01-B-Q08](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q08), [REG-01-C-Q01](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q01), [REG-01-C-Q03](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q03), [REG-01-C-Q04](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q04), [REG-01-C-Q14](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q14), [REG-01-D-Q01](REG-01-D_SUBDIVISIONS.md#reg-01-d-q01), [REG-01-D-Q09](REG-01-D_SUBDIVISIONS.md#reg-01-d-q09).
+
+### TC17
+
+동명 별도 ID — NOT_RUN.
+
+관련 정책: [REG-01-E-Q01](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q01), [REG-01-E-Q02](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q02), [REG-01-E-Q08](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q08), [REG-01-E-Q09](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q09), [REG-01-E-Q14](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q14), [REG-01-G-Q02](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q02).
+
+### TC18
+
+동일 상위 공식명 중복 거부 — NOT_RUN.
+
+관련 정책: [REG-01-E-Q08](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q08).
+
+### TC19
+
+개명 ID 유지 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q08](REG-01-A_FOUNDATION.md#reg-01-a-q08), [REG-01-E-Q01](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q01), [REG-01-E-Q04](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q04), [REG-01-E-Q13](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q13), [REG-01-F-Q05](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q05), [REG-01-F-Q11](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q11).
+
+### TC20
+
+폐지 ID 재사용 금지 — NOT_RUN.
+
+관련 정책: [REG-01-E-Q05](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q05).
+
+### TC21
+
+소속 변경 ID 유지 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q08](REG-01-A_FOUNDATION.md#reg-01-a-q08), [REG-01-E-Q01](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q01), [REG-01-E-Q03](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q03), [REG-01-E-Q04](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q04), [REG-01-F-Q09](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q09), [REG-01-F-Q11](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q11).
+
+### TC22
+
+이전 명칭 검색 — NOT_RUN.
+
+관련 정책: [REG-01-E-Q09](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q09), [REG-01-E-Q13](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q13), [REG-01-E-Q14](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q14).
+
+### TC23
+
+개명 후 역명 유지 — NOT_RUN.
+
+관련 정책: [REG-01-E-Q15](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q15).
+
+### TC24
+
+시나리오 ID 일관·상태 독립 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q07](REG-01-A_FOUNDATION.md#reg-01-a-q07), [REG-01-D-Q16](REG-01-D_SUBDIVISIONS.md#reg-01-d-q16), [REG-01-E-Q06](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q06), [REG-01-E-Q16](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q16), [REG-01-G-Q01](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q01), [REG-01-G-Q02](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q02), [REG-01-G-Q17](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q17).
+
+### TC25
+
+시행 전 기존 상태 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q08](REG-01-A_FOUNDATION.md#reg-01-a-q08), [REG-01-F-Q01](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q01), [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q10](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q10), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC26
+
+승격 연속성 판단 — NOT_RUN.
+
+관련 정책: [REG-01-E-Q04](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q04), [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q06](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q06).
+
+### TC27
+
+흡수 통합 존속 ID — NOT_RUN.
+
+관련 정책: [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q07](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q07).
+
+### TC28
+
+신설 통합 신규 ID — NOT_RUN.
+
+관련 정책: [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q07](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q07), [REG-01-F-Q11](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q11).
+
+### TC29
+
+부분 분할 존속·신규 구분 — NOT_RUN.
+
+관련 정책: [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q08](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q08).
+
+### TC30
+
+완전 분할 이력·신규 ID — NOT_RUN.
+
+관련 정책: [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q08](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q08), [REG-01-F-Q11](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q11).
+
+### TC31
+
+경계·유효 기간 이력 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q08](REG-01-A_FOUNDATION.md#reg-01-a-q08), [REG-01-F-Q04](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q04), [REG-01-F-Q09](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q09), [REG-01-F-Q11](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q11).
+
+### TC32
+
+자동 승격 금지 — NOT_RUN.
+
+관련 정책: [REG-01-F-Q03](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q03).
+
+### TC33
+
+특별시 인구 중복 금지 — NOT_RUN.
+
+관련 정책: [REG-01-B-Q06](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q06), [REG-01-B-Q09](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q09), [REG-01-C-Q13](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q13), [REG-01-D-Q13](REG-01-D_SUBDIVISIONS.md#reg-01-d-q13).
+
+### TC34
+
+통합 집계와 성장 구분 — NOT_RUN.
+
+관련 정책: [REG-01-F-Q13](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q13), [REG-01-F-Q17](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q17), [REG-01-G-Q04](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q04), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC35
+
+원천 기반 재집계 — NOT_RUN.
+
+관련 정책: [REG-01-B-Q09](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q09), [REG-01-C-Q11](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q11), [REG-01-D-Q12](REG-01-D_SUBDIVISIONS.md#reg-01-d-q12), [REG-01-D-Q13](REG-01-D_SUBDIVISIONS.md#reg-01-d-q13), [REG-01-F-Q12](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q12), [REG-01-F-Q13](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q13), [REG-01-G-Q02](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q02), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC36
+
+역세권과 소재지 구분 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q03](REG-01-A_FOUNDATION.md#reg-01-a-q03), [REG-01-A-Q04](REG-01-A_FOUNDATION.md#reg-01-a-q04), [REG-01-D-Q11](REG-01-D_SUBDIVISIONS.md#reg-01-d-q11), [REG-01-D-Q15](REG-01-D_SUBDIVISIONS.md#reg-01-d-q15), [REG-01-G-Q03](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q03), [REG-01-G-Q06](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q06).
+
+### TC37
+
+무정차 통과 서비스 불인정 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q03](REG-01-A_FOUNDATION.md#reg-01-a-q03), [REG-01-C-Q08](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q08), [REG-01-G-Q06](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q06).
+
+### TC38
+
+차량기지 점유·정체성 구분 — NOT_RUN.
+
+관련 정책: [REG-01-D-Q15](REG-01-D_SUBDIVISIONS.md#reg-01-d-q15), [REG-01-F-Q14](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q14), [REG-01-G-Q05](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q05), [REG-01-G-Q09](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q09).
+
+### TC39
+
+통합 자동 해금 금지 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q06](REG-01-A_FOUNDATION.md#reg-01-a-q06), [REG-01-A-Q07](REG-01-A_FOUNDATION.md#reg-01-a-q07), [REG-01-B-Q10](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q10), [REG-01-C-Q09](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q09), [REG-01-F-Q16](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q16), [REG-01-G-Q07](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q07), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC40
+
+접근과 사업 승인 분리 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q06](REG-01-A_FOUNDATION.md#reg-01-a-q06), [REG-01-A-Q07](REG-01-A_FOUNDATION.md#reg-01-a-q07), [REG-01-B-Q10](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q10), [REG-01-C-Q02](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q02), [REG-01-C-Q08](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q08), [REG-01-C-Q09](REG-01-C_BASIC_ADMINISTRATIVE_DIVISIONS.md#reg-01-c-q09), [REG-01-D-Q14](REG-01-D_SUBDIVISIONS.md#reg-01-d-q14), [REG-01-G-Q08](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q08), [REG-01-G-Q09](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q09).
+
+### TC41
+
+고용 중복 금지 — NOT_RUN.
+
+관련 정책: [REG-01-G-Q10](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q10), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC42
+
+부서 자동 생성 금지 — NOT_RUN.
+
+관련 정책: [REG-01-G-Q11](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q11), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC43
+
+공통 비용 중복 금지 — NOT_RUN.
+
+관련 정책: [REG-01-F-Q17](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q17), [REG-01-G-Q13](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q13), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC44
+
+기관 평가 자동 상승 금지 — NOT_RUN.
+
+관련 정책: [REG-01-F-Q17](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q17), [REG-01-G-Q15](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q15), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC45
+
+국철 전환 공통 정본 — NOT_RUN.
+
+관련 정책: [REG-01-G-Q16](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q16).
+
+### TC46
+
+계약 기록·개별 승계 — NOT_RUN.
+
+관련 정책: [REG-01-F-Q14](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q14), [REG-01-F-Q15](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q15), [REG-01-G-Q14](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q14), [REG-01-G-Q18](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q18).
+
+### TC47
+
+MVP·C01 보호 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q05](REG-01-A_FOUNDATION.md#reg-01-a-q05), [REG-01-A-Q07](REG-01-A_FOUNDATION.md#reg-01-a-q07), [REG-01-B-Q12](REG-01-B_UPPER_ADMINISTRATIVE_DIVISIONS.md#reg-01-b-q12), [REG-01-D-Q16](REG-01-D_SUBDIVISIONS.md#reg-01-d-q16), [REG-01-E-Q06](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q06), [REG-01-E-Q16](REG-01-E_IDENTITY_AND_NAMING.md#reg-01-e-q16), [REG-01-F-Q18](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q18), [REG-01-G-Q17](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q17).
+
+### TC48
+
+비활성 시나리오 변경 금지 — NOT_RUN.
+
+관련 정책: [REG-01-A-Q07](REG-01-A_FOUNDATION.md#reg-01-a-q07), [REG-01-D-Q16](REG-01-D_SUBDIVISIONS.md#reg-01-d-q16), [REG-01-F-Q01](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q01), [REG-01-F-Q18](REG-01-F_ADMINISTRATIVE_CHANGES.md#reg-01-f-q18), [REG-01-G-Q17](REG-01-G_SYSTEM_INTEGRATION.md#reg-01-g-q17).
+
 
 ## Open questions
 
@@ -92,3 +332,7 @@ OWNER 승인 권고 10건, 신규 정책 0건. 내부 예비 정합성 검토; �
 - OQ24 — 제품 적용·UI·저장·검증 — OPEN
 
 [결정 색인](REG-01_DECISION_INDEX.md). 제품 로드·플레이·빌드·저장·성능 모두 NOT_RUN.
+
+## 참조 검토의 한계
+
+관련 정책 참조는 전 조항 검증을 뜻하지 않는다. 직접 대응 없는 정책은 결정 색인에 별도 표시하였다. 48개 승인 사례의 수와 의미는 유지한다.
