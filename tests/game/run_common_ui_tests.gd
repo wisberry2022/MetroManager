@@ -39,7 +39,11 @@ func _run() -> void:
 	var window_rect: Rect2 = plan.get_global_rect()
 	var map_rect: Rect2 = map.get_global_rect()
 	_check("approved graph", map.markers.size() == 12 and authorities.edges.size() == 17)
-	_check("asset status", _host._labels.asset_status.text == "자산 평가 자료 미공급")
+	var asset: Dictionary = authorities.asset_valuation
+	_check("current asset supply is ready", asset.status == "READY")
+	_check("HUD asset amount", _host._labels.asset.text == "총 자산 " + Finance.asset_value(asset))
+	_check("HUD asset observation", _host._labels.asset_status.text == Finance.asset_status(asset))
+	_check("HUD company title is readable", _host._labels.title.text == "시철 회사")
 	_check("asset help hit area", _host.controls.open_assets.size >= Vector2(32, 32))
 	var time_panel: Control = _host.find_child("TimePanel", true, false)
 	_check("time panel reference span", time_panel != null and time_panel.size.x == 363.0)

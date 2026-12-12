@@ -18,6 +18,11 @@ const MAP_GRID := Color("#D7DDD8")
 const TAG_BORDER := Color("#E2E3DF")
 const ROUTE_INK := Color("#203E6A")
 const MAP_FOCUS := Color("#1D63AD")
+const TAG_FONT_SIZE := 12
+const TAG_PADDING := Vector2(7, 4)
+const CONNECTION_DASH := 4.0
+const CONNECTION_GAP := 6.0
+const CONNECTION_WIDTH := 1.5
 const MAP_KEY_INSET := Vector2(24, 18)
 const KEY_PADDING := Vector2(11, 8)
 const KEY_GAP := Vector2(14, 9)
@@ -393,11 +398,11 @@ func _draw() -> void:
 	var segments := PackedVector2Array()
 	for edge: Array in _edges:
 		if use_station_reading:
-			_add_dashes(segments, _point(edge[0]), _point(edge[1]), 4.0, 6.0)
+			_add_dashes(segments, _point(edge[0]), _point(edge[1]), CONNECTION_DASH, CONNECTION_GAP)
 		else:
 			draw_line(_point(edge[0]), _point(edge[1]), Color(0.45, 0.48, 0.52), 1.0)
 	if not segments.is_empty():
-		draw_multiline(segments, MARKER_CANDIDATE, 1.5, true)
+		draw_multiline(segments, MARKER_CANDIDATE, CONNECTION_WIDTH, true)
 	for index: int in range(1, _stops.size()):
 		var a: String = _stops[index - 1]
 		var b: String = _stops[index]
@@ -416,6 +421,7 @@ func _draw() -> void:
 		if use_station_reading:
 			_draw_line_with_ends(a, b, Color("#FFFCF6"), 9.0)
 			_draw_line_with_ends(a, b, ROUTE_INK, 7.0)
+			_draw_line_with_ends(a, b, MAP_PAPER, 1.5)
 		else:
 			draw_line(a, b, Color(0.95, 0.65, 0.2), 9.0)
 	for marker: Dictionary in flow_markers:
@@ -502,8 +508,10 @@ func _draw_station_symbols() -> void:
 		if stop < 0:
 			stop = _stops.find(id)
 		var selected := id == _focused_station
-		var emphasized := selected or button.has_focus() or button.is_hovered()
-		var stroke := MARKER_ROUTE if stop >= 0 or emphasized else MARKER_CANDIDATE
+		var focused := not button.disabled and button.has_focus()
+		var highlighted := focused or (not button.disabled and button.is_hovered())
+		var emphasized := selected or highlighted
+		var stroke := ROUTE_INK if stop >= 0 or emphasized else MARKER_CANDIDATE
 		var fill := ROUTE_INK if stop >= 0 or selected else MAP_PAPER
 		draw_circle(center, 14, fill, true, -1, true)
 		draw_arc(
@@ -516,10 +524,8 @@ func _draw_station_symbols() -> void:
 			2 if not selected else 3,
 			true
 		)
-		if button.has_focus() or selected:
-			draw_arc(
-				center, 16, 0.0, TAU, 32, MAP_FOCUS if button.has_focus() else ROUTE_INK, 3, true
-			)
+		if focused or selected:
+			draw_arc(center, 16, 0.0, TAU, 32, MAP_FOCUS if focused else ROUTE_INK, 3, true)
 		var caption := str(stop + 1) if stop >= 0 else id.trim_prefix("S")
 		var ink := MAP_INK if fill == MAP_PAPER else Color.WHITE
 		var digits := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
@@ -533,22 +539,27 @@ func _draw_station_symbols() -> void:
 			ink
 		)
 		var text: String = _station_titles.get(id, id)
-		var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 16.0
+		var width := (
+			ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_FONT_SIZE).x)
+			+ TAG_PADDING.x * 2.0
+		)
 		var left := clampf(roundf(center.x - width * 0.5), 0, maxf(0, size.x - width))
-		var tag := Rect2(left, roundf(center.y + 19), width, 25)
-		var tag_fill := ROUTE_INK if emphasized else MAP_PAPER
-		draw_rect(Rect2(tag.position + Vector2(0, 1), tag.size), Color("#19294020"))
+		var height := ceilf(font.get_height(TAG_FONT_SIZE)) + TAG_PADDING.y * 2.0
+		var tag := Rect2(left, roundf(center.y + 19.0), width, height)
+		var tag_fill := ROUTE_INK if selected else MAP_PAPER
+		var outline := MAP_FOCUS if focused else ROUTE_INK if emphasized else TAG_BORDER
+		draw_rect(Rect2(tag.position + Vector2(0, 1), tag.size), Color("#00000011"))
 		draw_rect(tag, tag_fill)
-		draw_rect(tag, ROUTE_INK if emphasized else TAG_BORDER, false, 1.0)
-		var baseline := (tag.size.y - font.get_height(12)) * 0.5 + font.get_ascent(12)
+		draw_rect(tag, outline, false, 1.0)
+		var baseline := TAG_PADDING.y + font.get_ascent(TAG_FONT_SIZE)
 		draw_string(
 			font,
-			tag.position + Vector2(8, baseline),
+			tag.position + Vector2(TAG_PADDING.x, baseline),
 			text,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			12,
-			Color.WHITE if emphasized else MAP_INK
+			TAG_FONT_SIZE,
+			Color.WHITE if selected else MAP_INK
 		)
 
 
@@ -610,8 +621,8 @@ func _draw_key_swatch(kind: StringName, start: Vector2) -> void:
 			_draw_line_with_ends(start, end, MAP_PAPER, 1.0)
 		&"candidate":
 			var segments := PackedVector2Array()
-			_add_dashes(segments, start, end, 4.0, 3.0)
-			draw_multiline(segments, MAP_MUTED, 2.0, true)
+			_add_dashes(segments, start, end, CONNECTION_DASH, CONNECTION_GAP)
+			draw_multiline(segments, MARKER_CANDIDATE, CONNECTION_WIDTH, true)
 		&"selected":
 			draw_arc(
 				start + Vector2(KEY_SWATCH_WIDTH * 0.5, 0), 4.5, 0, TAU, 24, ROUTE_INK, 2.0, true

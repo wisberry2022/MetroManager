@@ -458,8 +458,9 @@ func _close_tenders() -> void:
 	if not _reports.query_return.is_empty():
 		_reports.return_from_query()
 		return
+	var opener: Button = controls.open_proposals if _screen == "proposal" else controls.open_tenders
 	_show_reading("business")
-	controls.open_tenders.grab_focus()
+	opener.grab_focus()
 
 
 func _open_proposals() -> void:

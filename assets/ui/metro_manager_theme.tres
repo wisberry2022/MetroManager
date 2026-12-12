@@ -117,14 +117,16 @@ expand_margin_bottom = 3.0
 [sub_resource type="StyleBoxFlat" id="OpenWork"]
 draw_center = false
 border_width_bottom = 2
+expand_margin_left = -3.0
+expand_margin_right = -3.0
 border_color = Color(0.070588, 0.384314, 0.65098, 1)
 
 [sub_resource type="StyleBoxFlat" id="WorkbarHint"]
 bg_color = Color(0.113725, 0.180392, 0.282353, 1)
 content_margin_left = 8.0
-content_margin_top = 5.0
+content_margin_top = 4.0
 content_margin_right = 8.0
-content_margin_bottom = 5.0
+content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxEmpty" id="TooltipText"]
 
@@ -188,7 +190,7 @@ border_width_left = 1
 border_width_right = 1
 border_width_top = 1
 border_width_bottom = 1
-border_color = Color(0.423529, 0.529412, 0.654902, 1)
+border_color = Color(0.278431, 0.376471, 0.501961, 1)
 
 [sub_resource type="StyleBoxFlat" id="HudControl"]
 bg_color = Color(0.145098, 0.231373, 0.345098, 1)
