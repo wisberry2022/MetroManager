@@ -1037,6 +1037,54 @@
       ],
       "record_version": 1,
       "notes": "INF assigned AGT-PLN-0027, Department Management generation 7, predecessor AGT-PLN-0025, effective 2026-12-10T21:31:28+09:00, under Owner's explicit INF-035 delegation. Preserve DPT-00 through DPT-05 approved baseline (379 policies). DPT-05 expected product cases 48 remain NOT_RUN; DPT-OQ-013/014 and DPT-02-FU-03/04 remain PARTIAL_OPEN, standard subteam candidates 23 remain unapproved. Restricted handoff HOF-20261210-PLN-0025-PENDING v1.0, successor reading acknowledgement and separate Owner planning-start instruction were directly checked. DPT-06 planning has begun; the proposed module split and eight initial policy choices are not approved policies. Successor independent latest-main/source comparison remains NOT_VERIFIED. Exact actual acknowledgement and work-start timestamps remain NOT_RECORDED; acknowledgement of the newly assigned ID/effect is NOT_VERIFIED. Completed predecessor Git authority does not transfer to new work. Other topics and HQ/design/development remain separate. ACHC NOT_ASSESSED / T1-T10 NOT_RUN under INF-009. ACTIVE is lifecycle status, not identity or approval authentication."
+    },
+    {
+      "agent_id": "AGT-PLN-0028",
+      "department": "PLN",
+      "generation": 1,
+      "status": "ACTIVE",
+      "role": "Game Designer / DESKTOP independent planning",
+      "session_scope": "PLANNING-DESKTOP",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": null,
+      "activated_at": "2026-12-12T14:26:32+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-12",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-planning",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-planning",
+      "handoff_ref": null,
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-planning",
+        "docs/planning/README.md",
+        "docs/infra/agents/REGISTRY_TRANSITION_RULES.md"
+      ],
+      "record_version": 1,
+      "notes": "Independent DESKTOP planning role registered under the Owner's INF-036 delegation. No predecessor, transfer of existing assignments or inherited Git authority. The effective time is separate from actual work start and source review, both NOT_RECORDED."
+    },
+    {
+      "agent_id": "AGT-DSG-0006",
+      "department": "DSG",
+      "generation": 1,
+      "status": "ACTIVE",
+      "role": "Designer / DESKTOP independent design",
+      "session_scope": "DESIGN-DESKTOP",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": null,
+      "activated_at": "2026-12-12T14:26:32+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-12",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-design",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-design",
+      "handoff_ref": null,
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-design",
+        "docs/design/README.md",
+        "docs/infra/agents/REGISTRY_TRANSITION_RULES.md"
+      ],
+      "record_version": 1,
+      "notes": "Independent DESKTOP design role registered under the Owner's INF-036 delegation. No predecessor, transfer of existing assignments or inherited Git authority. The effective time is separate from actual work start and source review, both NOT_RECORDED."
     }
   ],
   "unresolved_identity_checks": [
