@@ -56,6 +56,7 @@ func _run() -> void:
 			_host._desktop.chooser.columns == (1 if width == 354 else 2)
 		)
 		await _capture("chooser-%d" % width)
+		await _check_proposal_card(window, width, before)
 		await _activate(_host.controls.open_tenders, width == 720)
 		var catalog: Catalog = _host.tender_view._list
 		_check("catalog layout %d" % width, catalog.compact == (width == 354))
@@ -182,6 +183,35 @@ func _round_trip(
 		await _layout()
 		_check(prefix + " Escape starts in P02", view.page == "P02")
 		await _capture("P02-%d" % width)
+
+
+func _check_proposal_card(window: Panel, width: int, before: Dictionary) -> void:
+	var proposal: Button = _host.controls.open_proposals
+	var chooser: GridContainer = _host._desktop.chooser
+	var prefix := "proposal card %d " % width
+	for card: Button in chooser.get_children():
+		var content: Control = _host._desktop._job_cards[card]
+		_check(
+			prefix + "content fits " + card.name,
+			card.get_global_rect().encloses(content.get_global_rect())
+		)
+		_check(prefix + "target " + card.name, card.size.y >= 32 and card.size.x >= 32)
+	window.scroll.ensure_control_visible(proposal)
+	await _layout()
+	_check(
+		prefix + "reachable",
+		window.scroll.get_global_rect().has_point(proposal.get_global_rect().get_center())
+	)
+	await _capture("chooser-%d-actions" % width)
+	await _activate(proposal, width == 720)
+	_check(prefix + "opens analysis", _host._screen == "proposal")
+	_check(prefix + "entry is read only", _host.session.snapshot() == before)
+	await _activate(_host.proposal_view.controls.back, width == 354)
+	_check(prefix + "returns to the chooser", _host._screen == "business")
+	_check(prefix + "restores its launcher", root.gui_get_focus_owner() == proposal)
+	_check(prefix + "return is read only", _host.session.snapshot() == before)
+	window.scroll.scroll_vertical = 0
+	await _layout()
 
 
 func _activate(control: Control, keyboard: bool) -> void:

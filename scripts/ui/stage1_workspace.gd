@@ -41,6 +41,7 @@ var panels: Dictionary[String, WorkPanel] = {}
 var buttons: Dictionary[String, Button] = {}
 var business_page := "business"
 var chooser: GridContainer
+var _job_cards: Dictionary[Button, VBoxContainer] = {}
 var _chooser_exit: Button
 var _root: Control
 var _work_hint: Label
@@ -85,6 +86,7 @@ func _hud_gap(hud: HBoxContainer) -> void:
 
 func _build_brand(hud: HBoxContainer, labels: Dictionary) -> void:
 	var brand := HBoxContainer.new()
+	brand.custom_minimum_size.x = 190
 	brand.add_theme_constant_override("separation", 11)
 	hud.add_child(brand)
 	var emblem := PanelContainer.new()
@@ -189,7 +191,7 @@ func _make_workbar(parent: Control, toggle: Callable) -> void:
 	bar.add_theme_constant_override("separation", 2)
 	parent.add_child(bar)
 	var leading := Control.new()
-	leading.custom_minimum_size.x = 6
+	leading.custom_minimum_size.x = 8
 	leading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(leading)
 	for key: String in WORK_NAMES:
@@ -215,7 +217,7 @@ func _make_workbar(parent: Control, toggle: Callable) -> void:
 		button.toggled.connect(func(_open: bool) -> void: icon.queue_redraw())
 
 	var gap := Control.new()
-	gap.custom_minimum_size.x = 8.0
+	gap.custom_minimum_size.x = 10.0
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(gap)
 	_work_hint = Label.new()
@@ -407,12 +409,18 @@ func update_buttons() -> void:
 
 func build_chooser(body: Control, controls: Dictionary, entries: Dictionary) -> void:
 	var prompt := reading_card(body)
-	_add_text(prompt, "어떤 방식으로 사업을 시작할까요?", &"ClosingHeading")
+	var heading := _add_text(prompt, "어떤 방식으로 사업을 시작할까요?", &"ClosingHeading")
+	heading.add_theme_font_size_override("font_size", 20)
+	var paths := MarginContainer.new()
+	paths.add_theme_constant_override("margin_top", 8)
+	paths.add_theme_constant_override("margin_bottom", 3)
+	paths.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(paths)
 	chooser = GridContainer.new()
 	chooser.name = "BusinessChoices"
 	chooser.add_theme_constant_override("h_separation", 12)
 	chooser.add_theme_constant_override("v_separation", 12)
-	body.add_child(chooser)
+	paths.add_child(chooser)
 	controls.open_tenders = _job_card(
 		chooser,
 		entries.open_tenders,
@@ -458,26 +466,34 @@ func _job_card(
 	parent.add_child(button)
 	var proposal := icon_kind == "plan"
 	var accent := Color("#695837") if proposal else Color("#203E6A")
-	for state: String in ["normal", "hover"]:
-		var surface := button.get_theme_stylebox(state).duplicate() as StyleBoxFlat
-		if proposal:
-			surface.bg_color = Color("#F2F0E6") if state == "normal" else Color("#EBE6D6")
-		else:
-			surface.bg_color = Color("#EDF2F8") if state == "normal" else Color("#E3ECF7")
-		surface.border_color = accent
-		surface.border_width_top = 3
+	var idle := Color("#F2F0E6") if proposal else Color("#EDF2F8")
+	var active := Color("#EBE6D6") if proposal else Color("#E3ECF7")
+	var edge := Color("#DBD6C6") if proposal else Color("#CED9E6")
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var surface := StyleBoxFlat.new()
+		surface.bg_color = idle if state == "normal" else active
+		surface.set_border_width_all(1)
+		surface.border_color = edge
 		button.add_theme_stylebox_override(state, surface)
+
+	var top_rule := ColorRect.new()
+	top_rule.color = Color("#76664A") if proposal else accent
+	top_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(top_rule)
+	top_rule.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top_rule.offset_bottom = 3.0
 
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
+		margin.add_theme_constant_override("margin_" + side, 16)
 	button.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var card := VBoxContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_constant_override("separation", 6)
+	card.add_theme_constant_override("separation", 7)
 	margin.add_child(card)
+	_job_cards[button] = card
 	var mark := PanelContainer.new()
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mark.custom_minimum_size = Vector2(34, 34)
@@ -488,16 +504,17 @@ func _job_card(
 	card.add_child(mark)
 	var icon := WorkIcon.new()
 	icon.kind = icon_kind
+	icon.idle_ink = accent
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mark.add_child(icon)
 	var kind := _add_hud_text(card, category, &"CompactReadingText")
 	kind.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var heading := _add_text(card, title, &"ClosingHeading")
-	heading.add_theme_font_size_override("font_size", 20)
+	heading.add_theme_font_size_override("font_size", 23)
 	var copy := _add_text(card, description, &"CompactReadingText")
 	copy.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var divider := ColorRect.new()
-	divider.color = Color("#C9BFA6") if proposal else Color("#BBCBDC")
+	divider.color = Color("#D8D0BD") if proposal else Color("#C8D4E1")
 	divider.custom_minimum_size.y = 1
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(divider)
@@ -517,7 +534,8 @@ func _job_card(
 
 
 func _fit_job_card(button: Button, card: VBoxContainer) -> void:
-	var height := maxf(180.0, card.get_combined_minimum_size().y + 28.0)
+	var minimum := 162.0 if chooser.columns == 1 else 216.0
+	var height := maxf(minimum, card.get_combined_minimum_size().y + 32.0)
 	if not is_equal_approx(button.custom_minimum_size.y, height):
 		button.custom_minimum_size.y = height
 
@@ -613,6 +631,8 @@ func present_clock(
 	labels.title.text = "시철 회사"
 	if fixture is String and not fixture.is_empty():
 		labels.title.text += " · 검증 전용: " + fixture
+	labels.title.accessibility_name = labels.title.text
+	labels.title.tooltip_text = labels.title.text
 	labels.clock.text = "게임 시간 확인 중"
 	labels.clock_status.text = "자료 없음"
 	var paused: bool = regions.clock and shown.clock.paused
@@ -701,6 +721,8 @@ func _project_funds(funds: Dictionary) -> String:
 
 func _fit_choices() -> void:
 	chooser.columns = 1 if panels["business"].size.x <= 540 else 2
+	for button: Button in _job_cards:
+		_fit_job_card(button, _job_cards[button])
 
 
 func _show_description(key: String) -> void:
@@ -742,9 +764,10 @@ class WorkIcon:
 
 	var kind: String
 	var light := false
+	var idle_ink := Color("#203E6A")
 
 	func _draw() -> void:
-		var ink := Color("#203E6A")
+		var ink := idle_ink
 		var button := get_parent() as Button
 		var scale_factor := 1.0
 		if light:
@@ -756,20 +779,20 @@ class WorkIcon:
 		draw_set_transform((size - Vector2(22, 22) * scale_factor) / 2.0, 0.0, icon_scale)
 		match kind:
 			"plan":
-				draw_rect(Rect2(4, 6, 2, 12), ink)
+				draw_rect(Rect2(4, 7, 2, 11), ink)
 				draw_rect(Rect2(4, 16, 14, 2), ink)
 				draw_arc(Vector2(5, 5), 2.0, 0.0, TAU, 20, ink, 2.0, true)
-				draw_circle(Vector2(18, 18), 2.0, ink, true, -1, true)
+				draw_circle(Vector2(18, 18), 2.5, ink, true, -1, true)
 			"business":
 				draw_rect(Rect2(4, 8, 14, 10), ink, false, 2)
 				draw_rect(Rect2(9, 4, 4, 3), ink, false, 2)
-				draw_rect(Rect2(4, 12, 14, 2), ink)
+				draw_rect(Rect2(4, 12, 14, 1.5), ink)
 			"company":
 				draw_rect(Rect2(6, 4, 10, 14), ink, false, 2)
-				draw_rect(Rect2(3, 18, 16, 2), ink)
-				for y: float in [8.0, 13.0, 18.0]:
-					draw_rect(Rect2(7, y, 8, 2), ink)
+				draw_rect(Rect2(2, 18, 18, 2), ink)
+				for y: float in [7.0, 11.0, 15.0]:
+					draw_rect(Rect2(7, y, 8, 1.0), ink)
 			"finance":
 				draw_rect(Rect2(5, 4, 12, 14), ink, false, 2)
-				for y: float in [8.0, 13.0]:
+				for y: float in [8.0, 12.0]:
 					draw_rect(Rect2(8, y, 6, 2), ink)
