@@ -21,6 +21,7 @@
 | 직원 및 인사관리 시스템 | [EMP-xx 모듈 명세·결정·의존성](employee/README.md) |
 | 지역 및 지역 정보 | [REG-00~01·RIF-00~07 승인 명세·결정·의존성](region/README.md) |
 | 부서 관리 | [DPT-00~06 승인 명세·결정·의존성](department/README.md) |
+| 메인 타이틀 화면 | [본선 메뉴·저장본 환승·확정 목업](title-screen/README.md) |
 
 ## REG-01 지역 기획
 
