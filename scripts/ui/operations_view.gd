@@ -12,6 +12,7 @@ var controls: Dictionary = {}
 var labels: Dictionary = {}
 var shown: Dictionary = {}
 var _metrics: GridContainer
+var _details: VBoxContainer
 var _actions: VBoxContainer
 var _binding: RefCounted
 var _scope: String = ""
@@ -30,15 +31,25 @@ func _ready() -> void:
 	labels.title.theme_type_variation = &"ClosingHeading"
 	labels.title.focus_mode = Control.FOCUS_ALL
 	add_text(summary_card, labels, "status", "")
-	add_text(summary_card, labels, "source", "")
+	add_text(summary_card, labels, "observation", "")
+	labels.observation.theme_type_variation = &"CompactReadingText"
 	_metrics = GridContainer.new()
-	_metrics.add_theme_constant_override("h_separation", 8)
-	_metrics.add_theme_constant_override("v_separation", 8)
+	_metrics.columns = 3
+	_metrics.add_theme_constant_override("h_separation", 6)
+	_metrics.add_theme_constant_override("v_separation", 4)
 	add_child(_metrics)
-	add_text(_card(_metrics), labels, "totals", "")
-	add_text(_card(_metrics), labels, "satisfaction", "")
-	add_text(self, labels, "prediction", "")
-	add_text(self, labels, "notice", "운행 흐름은 대표 표시이며 실제 열차·시민 수와 같지 않습니다.")
+	add_metric(_metrics, labels, "completed", "완료 통행")
+	add_metric(_metrics, labels, "fare", "도착 운임")
+	add_metric(_metrics, labels, "cost", "운영비 발생")
+	var detail := add_disclosure(self, controls, "detail", "영업 상세 · 통행·관측 근거")
+	_details = _card(self)
+	detail.toggled.connect(func(open: bool) -> void: _details.visible = open)
+	_details.hide()
+	add_text(_details, labels, "totals", "")
+	add_text(_details, labels, "satisfaction", "")
+	add_text(_details, labels, "source", "")
+	add_text(_details, labels, "prediction", "")
+	add_text(_details, labels, "notice", "운행 흐름은 대표 표시이며 실제 열차·시민 수와 같지 않습니다.")
 	_actions = VBoxContainer.new()
 	_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_actions)
@@ -83,7 +94,8 @@ static func _card(parent: Control) -> VBoxContainer:
 
 
 func set_compact(compact: bool) -> void:
-	_metrics.columns = 1 if compact else 2
+	for id: String in ["completed", "fare", "cost"]:
+		labels[id].add_theme_font_size_override("font_size", 16 if compact else 18)
 
 
 func present(state: Variant) -> bool:
@@ -95,11 +107,23 @@ func present(state: Variant) -> bool:
 		_floor_revision = maxi(_floor_revision, state.view_revision)
 	shown = state.duplicate(true)
 	var value := operation(state)
-	labels.status.text = summary(state)
+	labels.status.text = summary(state, true)
+	labels.observation.text = ""
+	labels.observation.hide()
+	_metrics.visible = not value.is_empty()
+	controls.detail.visible = not value.is_empty()
+	_details.visible = controls.detail.visible and controls.detail.button_pressed
 	labels.source.text = ""
 	labels.totals.text = ""
 	labels.satisfaction.text = ""
 	if not value.is_empty():
+		labels.observation.text = (
+			"현재 미마감 · 게임일 %d / 게임분 %d · 게임 통화 단위" % [value.day_id, value.simulation_minute]
+		)
+		labels.observation.show()
+		labels.completed.text = amount_text(value.daily.completed) + " 통행"
+		labels.fare.text = "자료 없음"
+		labels.cost.text = "자료 없음"
 		var source: Dictionary = value.source
 		labels.source.text = (
 			"현재 관측 · 게임일 %d / 게임분 %d\n사업 %s · 공사 %s · 개통 %s"
@@ -111,6 +135,9 @@ func present(state: Variant) -> bool:
 				str(source.get("opened_at", "없음"))
 			]
 		)
+		var boarding: Dictionary = value.boarding
+		if not boarding.boarding_allowed:
+			labels.source.text += "\n" + reasons(boarding.get("reason_codes", []), "운행")
 		labels.totals.text = daily_text(value.daily) + "\n현재 이동 중 %d통행" % value.in_transit
 		var finance := packet(state, "finance_ui")
 		var activity := dictionary(finance.get("current_activity"))
@@ -118,9 +145,8 @@ func present(state: Variant) -> bool:
 			numbers(activity, ["fare", "operating_cost", "day_id"])
 			and activity.day_id == finance.observation.day_id
 		):
-			labels.totals.text += (
-				"\n당일 도착 운임 %d / 운영비 발생 %d (게임 통화 단위)" % [activity.fare, activity.operating_cost]
-			)
+			labels.fare.text = amount_text(activity.fare)
+			labels.cost.text = amount_text(activity.operating_cost)
 		labels.satisfaction.text = (
 			"현재 만족도 %s\n당일 마감 만족도 %s"
 			% [
@@ -137,6 +163,11 @@ func present(state: Variant) -> bool:
 		Contract.dictionary(state.get("prediction")) if check.regions.prediction else {}
 	)
 	var first := Contract.first_operations_report(state)
+	if labels.observation.visible:
+		if not first.is_empty():
+			labels.observation.text += " · 첫 마감일 %d" % first.day_id
+		elif value.source.get("opened_at") == value.simulation_minute:
+			labels.observation.text += " · 개통 직후"
 	controls.first_report.disabled = first.is_empty()
 	labels.first_report.text = (
 		"첫 실적 보고 · 마감일 %d" % first.day_id
@@ -150,6 +181,35 @@ func present(state: Variant) -> bool:
 	controls.first_report.tooltip_text = labels.first_report.text
 	controls.finance.disabled = packet(state, "finance_ui").is_empty()
 	return check.global_current_valid and _binding != null
+
+
+static func add_metric(
+	parent: GridContainer, into: Dictionary, id: String, caption: String
+) -> BoxContainer:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"ReportMetric"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(panel)
+	var rows := BoxContainer.new()
+	rows.vertical = true
+	panel.add_child(rows)
+	var caption_id := id + "_caption"
+	add_text(rows, into, caption_id, caption)
+	into[caption_id].theme_type_variation = &"CompactReadingText"
+	add_text(rows, into, id, "")
+	into[id].theme_type_variation = &"CurrentFundsAmount"
+	into[id].size_flags_stretch_ratio = 2.0
+	return rows
+
+
+static func add_disclosure(parent: Control, into: Dictionary, id: String, title: String) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.toggle_mode = true
+	button.custom_minimum_size = Vector2(32, 32)
+	parent.add_child(button)
+	into[id] = button
+	return button
 
 
 static func add_text(parent: Node, into: Dictionary, id: String, text: String) -> void:
@@ -171,6 +231,17 @@ static func add_action(
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	into[id] = button
+
+
+static func amount_text(value: int) -> String:
+	var negative := value < 0
+	var amount := str(value)
+	if negative:
+		amount = "−" + amount.substr(1)
+	var first_digit := 1 if negative else 0
+	for index: int in range(amount.length() - 3, first_digit, -3):
+		amount = amount.insert(index, ",")
+	return amount
 
 
 static func dictionary(value: Variant) -> Dictionary:
@@ -244,7 +315,7 @@ static func operation(state: Dictionary) -> Dictionary:
 	return value
 
 
-static func summary(state: Dictionary) -> String:
+static func summary(state: Dictionary, concise: bool = false) -> String:
 	var outer := packet(state, "operations_ui")
 	var value := operation(state)
 	if value.is_empty():
@@ -255,24 +326,27 @@ static func summary(state: Dictionary) -> String:
 			and outer.reason_codes == ["INVALID_OPERATIONS_INPUT"]
 		):
 			return "운행 자료를 불러오지 못했습니다"
-		return failure("운행", outer)
+		return "운행 자료를 확인할 수 없습니다" if concise else failure("운행", outer)
 	var result := "개통 완료" if value.service_ready else "개통 전"
 	result += (
 		" · 신규 탑승 가능"
 		if value.boarding.boarding_allowed
-		else " · " + reasons(value.boarding.get("reason_codes", []), "운행")
+		else " · " + reasons(value.boarding.get("reason_codes", []), "운행", not concise)
 	)
+	if concise:
+		return result
 	return result + "\n이동 중 %d / 당일 완료 %d통행" % [value.in_transit, value.daily.completed]
 
 
-static func reasons(codes: Variant, target: String) -> String:
+static func reasons(codes: Variant, target: String, diagnostics: bool = true) -> String:
 	var messages := {
 		"SERVICE_NOT_READY": "영업 조건 미충족 — 신규 탑승 불가",
 		"OUTSIDE_SERVICE_HOURS": "영업시간 외 — 신규 탑승 불가",
 		"UNPAID_BALANCE": "미지급금으로 신규 탑승 제한",
 		"SERVICE_FUNDS_INSUFFICIENT": "다음 구간 운영비 부족 — 신규 탑승 제한",
 		"REPORT_UNAVAILABLE": "마감 보고서 없음",
-		"FIRST_VALID_OPERATIONS_REPORT_REQUIRED": "실제 영업 실적이 있는 첫 마감 보고서가 필요합니다",
+		"FIRST_VALID_OPERATIONS_REPORT_REQUIRED": "첫 영업 마감 보고가 필요합니다.\n마감 후 공고를 조회할 수 있습니다.",
+		"TENDER_SUPPLY_UNAVAILABLE": "공고 자료를 확인할 수 없습니다.\n자료를 다시 확인해 주세요.",
 		"STATE_CHANGED": "정보가 변경되었습니다. 확인 후 다시 조회해 주세요",
 		"OPERATIONS_NOT_ENABLED": "운행 자료 없음",
 		"SATISFACTION_ARITHMETIC_LIMIT": "만족도 산출 오류"
@@ -281,7 +355,8 @@ static func reasons(codes: Variant, target: String) -> String:
 	if codes is Array:
 		for code: Variant in codes:
 			if code is String:
-				result.append(messages.get(code, target + " 자료를 확인할 수 없습니다") + " [" + code + "]")
+				var message: String = messages.get(code, target + " 자료를 확인할 수 없습니다")
+				result.append(message + " [" + code + "]" if diagnostics else message)
 	return " / ".join(result) if not result.is_empty() else target + " 자료를 확인할 수 없습니다"
 
 

@@ -5,6 +5,7 @@ const FX = preload("res://tests/game/operations_ui_fixtures.gd")
 const Host = preload("res://scenes/stage1.tscn")
 const Operations = preload("res://scripts/ui/operations_view.gd")
 const Main = preload("res://scenes/main.tscn")
+const Finance = preload("res://scripts/ui/finance_view.gd")
 
 
 class DisplaySession:
@@ -602,12 +603,12 @@ func _finance_amounts() -> void:
 	await process_frame
 	await process_frame
 	_expect("DR04/amount_window_width", window.size.x, 354.0)
-	var label: Label = finance.labels.closing_amounts
-	var original_text := label.text
-	label.text = "TEST_ONLY · 게임 통화 단위\n" + positive + "\n" + negative
+	finance.labels.fare.text = positive
+	finance.labels.closing_cash.text = negative
 	await process_frame
 	await process_frame
-	_expect("DR04/full_signed_amount_lines", label.get_line_count(), 3)
+	_expect("DR04/full_positive_amount_line", finance.labels.fare.get_line_count(), 1)
+	_expect("DR04/full_negative_amount_line", finance.labels.closing_cash.get_line_count(), 1)
 	window.scroll.scroll_vertical = 0
 	var footer: Control = window.footer
 	for id: String in ["query", "back"]:
@@ -618,7 +619,7 @@ func _finance_amounts() -> void:
 		)
 		_expect("P07/target_" + id, button.size.x >= 32.0 and button.size.y >= 32.0, true)
 	await _capture_dr04("P07_signed_amounts_354")
-	label.text = original_text
+	finance.present(_host.shown)
 	finance.controls.detail.button_pressed = false
 	await _capture_dr04("P07_closing_summary_354")
 
@@ -715,11 +716,10 @@ func _consumer_cases() -> void:
 		if id == "zero_fixed_report":
 			_expect("U10_zero_report", finance.labels.report.text.contains("운영비 발생 0"), true)
 		for key: String in finance.labels:
-			_expect(
-				"U18_wrap_" + id + "_" + key,
-				finance.labels[key].autowrap_mode,
-				TextServer.AUTOWRAP_WORD_SMART
-			)
+			var mode := TextServer.AUTOWRAP_WORD_SMART
+			if key in ["query", "feedback"]:
+				mode = TextServer.AUTOWRAP_WORD
+			_expect("U18_wrap_" + id + "_" + key, finance.labels[key].autowrap_mode, mode)
 		op.queue_free()
 		finance.queue_free()
 	_restriction_cases()
