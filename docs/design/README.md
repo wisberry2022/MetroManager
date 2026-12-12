@@ -12,3 +12,7 @@
 
 - [DSG-012 지도 기반 3안 비교 결과](tasks/DSG-012_RESULT.md)
 - [비교 목업 시작 파일](assets/source/dsg_012/index.html). 이 디렉터리의 HTML·CSS·JS를 같은 폴더에 두고 브라우저에서 열면 된다.
+
+## 메인 타이틀 화면
+
+- DSG-013은 정거장 메뉴와 저장본 환승을 조작하는 Owner 확정 목업이다. HTML을 내려받아 로컬 브라우저에서 열고 숫자키 `1`부터 `4`로 저장 상태를 전환한다. [목업 HTML](assets/source/dsg_013/metromanager-title.html) · [실행 방법과 미리보기](tasks/DSG-013_RESULT.md) · [작업 티켓](tasks/DSG-013_TITLE_SCREEN_MOCKUP.md)

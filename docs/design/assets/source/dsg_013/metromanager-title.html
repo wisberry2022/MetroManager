@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MetroManager · 타이틀 화면 목업</title>
+<style>
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --paper: #fff4dd;
+  --signal: #ffd17c;
+  --rail: #d7b879;
+  --save-rail: #75b9e9;
+  --tail: #887955;
+  --muted: #b2aea5;
+  --ui: "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Segoe UI", sans-serif;
+  --latin: "Archivo Black", "Arial Black", "Segoe UI", sans-serif;
+}
+html, body { margin: 0; min-height: 100%; background: #000; }
+body { color: var(--paper); font-family: var(--ui); word-break: keep-all; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+button[aria-disabled="true"] { cursor: default; }
+[hidden] { display: none !important; }
+.symbols, .sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.icon { display: block; flex: none; width: 18px; height: 18px; }
+
+.scene {
+  --axis: 45%; --center-y: 49%; --rail-gap: clamp(142px, 30vh, 360px);
+  --edge: clamp(28px, 4.4vw, 86px); --bottom: clamp(16px, 3.6vh, 42px);
+  position: relative; isolation: isolate; height: 100vh; height: 100dvh;
+  overflow: hidden; background: #000;
+}
+.brand { position: absolute; z-index: 3; top: clamp(24px, 7vh, 75px); left: var(--edge); pointer-events: none; }
+.brand-lockup, .map-heading, .map-heading > span, .panel-top { display: flex; align-items: center; }
+.brand-lockup { gap: clamp(9px, 1vw, 17px); }
+.brand-mark {
+  flex: none; display: grid; place-items: center; color: #111; background: var(--signal);
+  width: clamp(34px, 3.8vw, 67px); aspect-ratio: 1;
+  clip-path: polygon(0 0, 79% 0, 100% 21%, 100% 100%, 0 100%);
+}
+.brand-mark svg { display: block; width: 79%; height: 79%; }
+.brand h1 {
+  margin: 0; color: var(--paper); font: 900 clamp(36px, 4.45vw, 85px)/1.02 var(--latin);
+  letter-spacing: -.083em;
+}
+.brand h1 span { color: var(--signal); }
+
+.arena { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; --name-size: clamp(34px, 3.7vw, 63px); }
+.arena {
+  --save-step: min(calc(var(--rail-gap) * .77), 27vw, 224px);
+  --spur-stub: clamp(34px, 3vw, 56px);
+}
+.arena:focus { outline: 0; }
+#gapMeasure { position: absolute; visibility: hidden; height: var(--rail-gap); width: var(--save-step); }
+.rail-viewport {
+  position: absolute; inset: 0; overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,.24) 95%, transparent 100%);
+}
+.rail-world { position: absolute; left: var(--axis); top: var(--center-y); width: 0; height: 0; will-change: transform; }
+.track { position: absolute; top: 0; left: -1px; width: 2px; background: var(--rail); }
+.track::after {
+  content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: 100vh; height: 100lvh;
+  background: var(--tail);
+}
+.closed-segment {
+  position: absolute; left: 0; width: 100%;
+  background: repeating-linear-gradient(to bottom, #b8a078 0 7px, #000 7px 15px);
+}
+.stop { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.bead {
+  position: absolute; left: 0; top: 0; width: 16px; height: 16px; transform: translate(-50%, -50%);
+  border: 2px solid #e7d6b4; border-radius: 50%; background: #101010;
+}
+.stop.active .bead { width: 68px; height: 68px; border-color: #cda75f; }
+.stop.unavailable:not(.active) .bead, .unavailable .mini-dot {
+  border-color: #a7a396;
+  background: linear-gradient(135deg, #111 41%, #aaa69a 43% 56%, #111 58%);
+}
+.stop-label {
+  position: absolute; top: 0; left: 22px; transform: translateY(-50%); white-space: nowrap;
+  font-size: clamp(13px, 1.05vw, 17px); font-weight: 600; color: #d2cfc6; letter-spacing: -.02em;
+}
+.stop.unavailable .stop-label { color: var(--muted); }
+.stop.active .stop-label, .stop.far .stop-label { visibility: hidden; }
+.car { position: absolute; top: 0; left: 0; z-index: 1; width: 22px; height: 34px; transform: translate(-50%, -50%); }
+.car svg { display: block; height: 100%; width: 100%; }
+
+.dock {
+  position: absolute; left: calc(var(--axis) + clamp(44px, 3.6vw, 72px));
+  top: calc(var(--center-y) - var(--name-size) * .55); width: max-content; pointer-events: auto;
+}
+.entry {
+  display: block; padding: 0; border: 0; background: transparent; color: var(--paper);
+  white-space: nowrap; font-size: var(--name-size); font-weight: 850; letter-spacing: -.065em; line-height: 1.1;
+}
+.entry:hover:not([aria-disabled=true]) { color: var(--signal); }
+.entry:focus-visible { outline: 0; }
+.keyboard-mode .arena:not(.busy):has(.entry:focus-visible) .stop.active .bead {
+  border: 3px solid var(--signal);
+}
+.entry.unavailable { color: #b8b5ac; }
+/* Only the title sets the width used to center both direction buttons. */
+.station-details { display: flex; align-items: baseline; column-gap: clamp(12px, 1.1vw, 20px); width: 0; margin-top: 6px; }
+.station-details > * { flex: none; }
+.station-caption { color: #c9c4b9; font-size: clamp(13px, 1.05vw, 17px); line-height: 1.55; white-space: nowrap; }
+.save-time { display: block; font-size: .93em; color: #b0aca2; }
+.guide-link {
+  position: relative; border: 0; padding: 0; background: transparent; color: #e4c791;
+  font-size: clamp(12px, .95vw, 15px); font-weight: 600; line-height: 1.5;
+  white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #8a724b;
+}
+.guide-link::after { content: ""; position: absolute; inset: -9px -4px; }
+.guide-link:hover { color: #ffe6ad; text-decoration-color: currentColor; }
+.direction {
+  display: grid; place-items: center; width: 46px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: #dfc897;
+}
+.direction .icon { width: 23px; height: 23px; }
+.direction.prev { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+.direction.next { margin: 6px auto 0; }
+.direction.next .icon { transform: rotate(180deg); }
+.direction:hover:not([aria-disabled=true]), .direction:focus-visible { color: #ffdc94; }
+.direction[aria-disabled=true] { color: #57554e; }
+.arena.busy .dock { pointer-events: none; }
+.arena.busy:not(.blocked) .entry, .arena.busy:not(.blocked) .station-details { opacity: .23; }
+.arena.blocked .stop.unavailable .bead { border-color: var(--signal); }
+.arena.blocked .stop.unavailable .stop-label { color: var(--signal); }
+.arena:not(.busy):not(.on-save-line) .stop:not(.far) :is(.bead, .stop-label) { pointer-events: auto; cursor: pointer; }
+.stop.has-spur .stop-label { left: calc(var(--spur-stub) + 6px); }
+.save-line { position: absolute; left: 0; width: 0; height: 0; }
+.save-track { position: absolute; left: 0; top: -1px; height: 2px; width: var(--spur-stub); background: var(--save-rail); }
+.save-track::after { content: ""; position: absolute; right: 0; bottom: 0; width: 1px; height: 6px; background: var(--save-rail); }
+.on-save-line .save-track { width: var(--save-length); }
+.on-save-line .save-track::after { display: none; }
+.save-nodes { visibility: hidden; }
+.on-save-line .save-nodes { visibility: visible; }
+.save-node { position: absolute; top: 0; width: 0; height: 0; }
+.save-dot {
+  position: absolute; top: 0; left: 0; width: 15px; height: 15px; transform: translate(-50%, -50%);
+  background: #0c0c0c; border: 2px solid var(--save-rail); border-radius: 50%;
+}
+.save-sign {
+  position: absolute; left: 0; bottom: 17px; transform: translateX(-50%); max-width: calc(var(--save-step) - 6px);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--save-rail); font-size: clamp(12px, 1vw, 16px);
+}
+.save-node.selected .save-dot { width: 52px; height: 52px; }
+.save-node.selected .save-sign { visibility: hidden; }
+[data-branch="parked"] .save-nodes:has(.save-node:nth-child(2)) .save-node.selected .save-dot { cursor: pointer; pointer-events: auto; }
+.on-save-line #track, .on-save-line #nodes .stop:not(.active) { opacity: .3; }
+.on-save-line .stop.active .bead { width: 33px; height: 33px; border: 1px solid var(--save-rail); }
+.on-save-line .stop.active .stop-label {
+  visibility: visible; left: 0; top: -23px; transform: translate(-50%, -100%); color: var(--save-rail);
+}
+.branch-tools {
+  position: absolute; left: calc(var(--axis) + 12px); top: calc(var(--center-y) - clamp(82px, 15vh, 140px));
+  display: flex; align-items: center; gap: 14px; pointer-events: auto;
+}
+.branch-back { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; background: transparent; padding: 2px 4px; border: 0; color: #e4c791; font-size: 13px; }
+.branch-back .icon { width: 15px; height: 15px; transform: rotate(-90deg); }
+.branch-back:hover { color: #ffe4aa; }
+.transfer-note { font-size: 12px; color: var(--muted); }
+.save-dock {
+  --card-width: min(394px, 74vw); width: var(--card-width); position: absolute;
+  left: clamp(calc(var(--card-width) * .5 + 6px), calc(var(--axis) + var(--save-x)), calc(100% - var(--card-width) * .5 - 6px));
+  top: calc(var(--center-y) + clamp(27px, 4.6vh, 44px)); transform: translateX(-50%); text-align: center; pointer-events: auto;
+}
+.save-ordinal { margin: 0 0 4px; color: #c3ad82; font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.save-choice { display: flex; justify-content: center; align-items: center; gap: clamp(2px, .6vw, 10px); }
+.save-choice .direction { flex: 0 0 clamp(34px, 3.2vw, 44px); }
+.to-left .icon { transform: rotate(-90deg); }
+.to-right .icon { transform: rotate(90deg); }
+.save-entry {
+  min-width: 0; max-width: 100%; background: transparent; padding: 3px 7px; color: var(--paper); border: 0; border-radius: 3px;
+  font-size: clamp(21px, 2.55vw, 41px); font-weight: 800; letter-spacing: -.055em; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.save-entry:hover:not([aria-disabled=true]) { color: var(--signal); }
+.save-entry:focus-visible { outline: 0; }
+.keyboard-mode [data-branch="parked"]:has(.save-entry:focus-visible) .save-node.selected .save-dot { border-width: 3px; }
+[data-branch="pressing"] .save-entry { color: #17120b; background: var(--signal); transform: translateY(3px) scale(.95); }
+.save-meta { margin: 6px 0 0; color: #c9c4b9; font-size: clamp(12px, 1vw, 15px); line-height: 1.5; }
+.save-meta small { display: block; font-size: .93em; color: #aaa599; }
+.save-feedback { min-height: 1.45em; margin: 8px 0 0; color: #c9ad76; font-size: 13px; line-height: 1.45; }
+[data-branch="loading"] .save-feedback { color: var(--signal); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { [data-branch="pressing"] .save-entry { transform: none; } }
+@media (max-height: 530px) {
+  .save-dock { top: calc(var(--center-y) + 24px); display: grid; grid-template-columns: 1fr auto auto 1fr; gap: 2px 6px; }
+  .save-choice { grid-row: 1; grid-column: 1 / -1; }
+  .save-ordinal { grid-row: 3; grid-column: 2; align-self: center; margin: 0; font-size: 11px; }
+  .save-choice .direction { height: 32px; }
+  .save-entry { font-size: 21px; }
+  .save-meta { grid-row: 2; grid-column: 1 / -1; margin: 0; font-size: 11px; }
+  .save-meta small { display: inline; margin-left: 6px; }
+  .save-feedback { grid-row: 3; grid-column: 3; margin: 0; font-size: 11px; }
+}
+
+.hud {
+  position: absolute; bottom: var(--bottom); left: var(--edge); right: var(--edge); z-index: 5;
+  display: flex; justify-content: flex-end; pointer-events: none;
+}
+.line-map {
+  width: clamp(310px, 31vw, 470px); padding: 14px 19px;
+  border: 1px solid #37332b; border-top-color: #a28b5d; background: #0c0c0c;
+}
+.map-heading { justify-content: space-between; font-size: 12px; font-weight: 650; line-height: 1; color: #e9e4d8; }
+.map-heading > span:first-child { gap: 7px; }
+.map-heading .icon { width: 16px; height: 16px; color: var(--signal); }
+.map-count { color: #b4a585; font: 12px/1 "Bahnschrift", "Consolas", monospace; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.line-map ol { display: flex; list-style: none; margin: 12px -5px 0; padding: 0; }
+.line-map li { position: relative; flex: 1; min-width: 0; color: #d5d1c8; text-align: center; font-size: 14px; font-weight: 550; letter-spacing: -.04em; white-space: nowrap; }
+.line-map li::before { content: ""; position: absolute; top: 7px; left: -50%; width: 100%; height: 2px; background: #82785f; }
+.line-map li:first-child::before { display: none; }
+.line-map li.unavailable + li::before { background: repeating-linear-gradient(to right, #9c8c6c 0 4px, transparent 4px 9px); }
+.mini-dot {
+  position: relative; z-index: 1; display: block; width: 12px; height: 12px; margin: 2px auto 7px;
+  border: 2px solid #a49c8d; border-radius: 50%; background: #0c0c0c;
+}
+.line-map li.unavailable { color: var(--muted); }
+.line-map li.active { color: var(--signal); font-weight: 800; }
+.line-map li.active .mini-dot { width: 20px; height: 20px; margin: -2px auto 3px; border-color: var(--signal); }
+.line-map li.active.unavailable .mini-dot { background: linear-gradient(135deg, #151515 38%, var(--signal) 42% 56%, #151515 60%); }
+
+.action-overlay { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; padding: 20px 16px 110px; background: rgba(0,0,0,.76); }
+.action-panel { width: min(440px, 95vw); max-height: 100%; overflow: auto; padding: 22px 26px; color: var(--paper); background: #141414; border: 1px solid #615b4d; border-top: 2px solid var(--signal); }
+.panel-top { justify-content: space-between; margin-bottom: 8px; }
+.panel-marker { width: 12px; height: 12px; border: 3px solid #141414; border-radius: 50%; outline: 1px solid var(--signal); background: var(--signal); }
+#closePanel { width: 34px; height: 34px; border: 0; background: transparent; color: var(--paper); font-size: 23px; line-height: 1; }
+.action-panel h2 { margin: 0 0 13px; font-size: clamp(23px, 2.4vw, 34px); letter-spacing: -.06em; line-height: 1.28; }
+.action-panel p, .action-panel ol { margin: 0 0 15px; color: #dfdcd3; line-height: 1.65; font-size: 14px; }
+.action-panel ol { padding-left: 22px; }
+.action-panel li + li { margin-top: 5px; }
+.panel-return { display: block; margin-top: 19px; padding: 10px 12px; border: 1px solid var(--signal); background: var(--signal); color: #17140d; font-size: 14px; font-weight: 650; }
+
+@media (max-width: 950px) and (min-width: 681px) {
+  .scene { --axis: 43%; --edge: 27px; }
+  .brand h1 { font-size: clamp(33px, 4.7vw, 46px); }
+  .line-map { width: 310px; }
+  .line-map li { font-size: 13px; }
+}
+@media (max-width: 680px) {
+  .scene { --axis: 12.5%; --center-y: 49%; --rail-gap: clamp(126px, 23.5svh, 210px); --edge: 16px; --bottom: 16px; }
+  .brand { top: clamp(16px, 3.1vh, 28px); left: calc(var(--axis) + 22px); }
+  .brand-mark { width: 30px; }
+  .brand h1 { font-size: clamp(27px, 6.5vw, 36px); }
+  .arena { --name-size: clamp(31px, 7.5vw, 42px); }
+  .dock { left: calc(var(--axis) + 37px); }
+  .direction.prev { bottom: calc(100% + 2px); }
+  .direction.next { margin-top: 2px; }
+  .station-details { column-gap: 11px; margin-top: 4px; }
+  .station-caption { font-size: 12px; }
+  .guide-link { font-size: 12px; }
+  .stop-label { left: 17px; font-size: 13px; }
+  .stop.active .bead { width: 52px; height: 52px; }
+  .car { width: 18px; height: 29px; }
+  .hud { left: calc(var(--axis) + 16px); }
+  .line-map { width: min(350px, 100%); padding: 10px 11px; }
+  .line-map li { font-size: clamp(11px, 3vw, 13px); }
+  .line-map ol { margin-top: 9px; }
+  .map-heading, .map-count { font-size: 11px; }
+  .action-overlay { padding-bottom: 115px; }
+}
+@media (max-height: 580px) and (min-width: 681px) {
+  .scene { --center-y: 47%; --rail-gap: clamp(105px, 29vh, 167px); --bottom: 11px; }
+  .brand { top: 18px; }
+  .arena { --name-size: 33px; }
+  .line-map { padding: 8px 14px; }
+  .line-map ol { margin-top: 8px; }
+  .action-panel { padding: 12px 20px; }
+  .action-overlay { padding-bottom: 80px; }
+}
+@media (max-height: 470px) and (max-width: 680px) and (orientation: landscape) {
+  .scene { --axis: 40%; --center-y: 49%; --rail-gap: 28svh; --bottom: 8px; }
+  .brand { left: 14px; top: 16px; }
+  .brand h1 { font-size: 24px; }
+  .brand-mark { width: 25px; }
+  .hud { right: 12px; }
+  .line-map { width: 265px; padding: 7px 10px; }
+  .line-map ol { margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path fill="currentColor" d="M4 38V16l5-6h5l10 14 10-14h5l5 6v22h-7V21L24 38 11 21v17Z"/>
+      <path fill="currentColor" d="M16 9h6l2 3 2-3h6l-8 11Z"/>
+    </symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="route" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17h5l4-9h3"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="8" r="2"/></g></symbol>
+    <symbol id="train-shape" viewBox="0 0 22 34">
+      <path fill="#111a2c" stroke="#101628" stroke-width="2" d="M6 1h10l4 3v26l-4 3H6l-4-3V4Z"/>
+      <path fill="#ffd274" d="M6 2h10l3 3v23l-3 4H6l-3-4V5Z"/>
+      <path fill="#fff1b3" d="M7 3h8v2H7z"/><path fill="#25374c" d="M5 7h12v6H5zm0 10h12v6H5z"/>
+      <path fill="#73909a" d="M6 8h3v4H6zm0 10h3v4H6z"/><path fill="#a65d3e" d="M5 25h12v2H5z"/>
+      <path fill="#fff0bd" d="M5 28h3v2H5zm9 0h3v2h-3z"/>
+    </symbol>
+  </defs>
+</svg>
+<main class="scene" id="scene" data-mode="first" aria-label="MetroManager 타이틀 화면">
+  <header class="brand">
+    <div class="brand-lockup"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#mark"/></svg></span><h1>Metro<span>Manager</span></h1></div>
+  </header>
+  <section class="arena" id="arena" tabindex="-1" data-branch="main" aria-label="정거장 메뉴">
+    <span id="gapMeasure" aria-hidden="true"></span>
+    <div class="rail-viewport" aria-hidden="true">
+      <div class="rail-world" id="world">
+        <div class="track" id="track"><span class="closed-segment" id="closedSegment" hidden></span></div>
+        <div class="save-line" id="saveLine" hidden><div class="save-track"></div><div class="save-nodes" id="saveNodes"></div></div>
+        <div id="nodes"></div>
+        <div class="car" id="car"><svg viewBox="0 0 22 34"><use href="#train-shape"/></svg></div>
+      </div>
+    </div>
+    <div class="dock" id="dock">
+      <button type="button" class="direction prev" id="previous" aria-label="이전 역"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
+      <button type="button" class="entry" id="entry"><span id="stationTitle">게임 시작</span></button>
+      <div class="station-details">
+        <div class="station-caption" id="stationCaption">쉬움 · 시철 운영사</div>
+        <button type="button" class="guide-link" id="guide">플레이 안내</button>
+      </div>
+      <button type="button" class="direction next" id="next" aria-label="다음 역"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
+    </div>
+    <div class="branch-tools" id="branchTools" hidden>
+      <button type="button" class="branch-back" id="branchBack"><svg class="icon" aria-hidden="true"><use href="#up"/></svg>메인으로</button>
+      <span class="transfer-note" id="transferNote"></span>
+    </div>
+    <div class="save-dock" id="saveDock" hidden>
+      <p class="save-ordinal" id="saveOrdinal"></p>
+      <div class="save-choice">
+        <button type="button" class="direction to-left" id="savePrevious" aria-label="이전 저장본"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
+        <button type="button" class="save-entry" id="saveEntry" aria-describedby="saveMeta saveFeedback"></button>
+        <button type="button" class="direction to-right" id="saveNext" aria-label="다음 저장본"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
+      </div>
+      <p class="save-meta" id="saveMeta"></p>
+      <p class="save-feedback" id="saveFeedback"></p>
+    </div>
+  </section>
+  <footer class="hud">
+    <section class="line-map" aria-label="가로 전체 메뉴 노선도">
+      <div class="map-heading"><span><svg class="icon" aria-hidden="true"><use href="#route"/></svg>메뉴 노선도</span><span class="map-count" id="mapCount" aria-hidden="true"></span></div>
+      <ol id="stations"></ol>
+    </section>
+  </footer>
+  <div class="action-overlay" id="actionOverlay" hidden>
+    <section class="action-panel" role="dialog" aria-modal="false" aria-labelledby="actionTitle">
+      <div class="panel-top"><span class="panel-marker" aria-hidden="true"></span><button type="button" id="closePanel" aria-label="타이틀로 돌아가기"><span aria-hidden="true">×</span></button></div>
+      <h2 id="actionTitle"></h2>
+      <div id="actionContent"></div>
+      <button type="button" class="panel-return" id="back">타이틀로 돌아가기</button>
+    </section>
+  </div>
+  <p class="sr">목업 상태 전환은 숫자 1 첫 실행, 2 저장본 여러 개, 3 저장 기록 없음, 4 저장본 한 개입니다.</p>
+  <div class="sr" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const names = { resume:"이어하기", load:"불러오기", start:"게임 시작", settings:"환경 설정", quit:"게임 종료" };
+const records = [
+  {title:"온빛선 첫 개통", company:"온빛도시철도", day:"18일차", time:"2026.12.11 18:42"},
+  {title:"서림선 시운전", company:"서림교통", day:"7일차", time:"2026.12.09 09:16"}
+];
+const travelTimeMs = 650;
+const blockedTripTimeMs = 690;
+const reviewKeys = {"1":"first", "2":"returning", "3":"empty", "4":"single"};
+const basicStops = ["load","start","settings","quit"];
+const returnStops = ["resume",...basicStops];
+const modes = {
+  first: { stops:basicStops, initial:"start", saves:[], reason:"현재 버전에서는 게임 진행을 저장할 수 없습니다." },
+  returning: { stops:returnStops, initial:"resume", saves:records, reason:"" },
+  empty: { stops:basicStops, initial:"start", saves:[], reason:"저장된 게임이 없습니다." },
+  single: { stops:returnStops, initial:"resume", saves:[records[0]], reason:"" }
+};
+const arena = $("arena"), world = $("world"), car = $("car"), entry = $("entry");
+const trainIcon = car.querySelector("svg");
+const previous = $("previous"), next = $("next"), guide = $("guide"), overlay = $("actionOverlay");
+const saveLine = $("saveLine"), saveNodes = $("saveNodes"), saveEntry = $("saveEntry");
+const savePrevious = $("savePrevious"), saveNext = $("saveNext");
+const branch = {phase:"main", index:0, step:0, pan:0, angle:0, timer:0};
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let mode = "first";
+let index = 1;
+let offsets = [];
+let saveGap = 0;
+let moving = false;
+let animation = 0;
+let restoreFocus = entry;
+
+function el(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content) node.textContent = content;
+  return node;
+}
+function stops() { return modes[mode].stops; }
+function saves() { return modes[mode].saves; }
+function isLocked(id) { return id === "load" && saves().length===0; }
+function noPanel() { return overlay.hidden; }
+function focusEntry() { entry.focus({preventScroll:true}); }
+function announce(message) { $("announcement").textContent = message; }
+
+function buildStations() {
+  const railStops = document.createDocumentFragment();
+  const miniStops = document.createDocumentFragment();
+  for (const id of stops()) {
+    const unavailable = isLocked(id);
+    const stop = el("div","stop"+(unavailable?" unavailable":""));
+    stop.dataset.station = id;
+    stop.classList.toggle("has-spur",id==="load" && !unavailable);
+    const label = el("span","stop-label",names[id]);
+    stop.append(el("i","bead"),label);
+    railStops.append(stop);
+
+    const li = el("li",unavailable?"unavailable":"");
+    li.dataset.station = id;
+    li.setAttribute("aria-label",unavailable ? names[id]+", 미개통. "+modes[mode].reason : names[id]);
+    const miniName = el("span","mini-name",names[id]);
+    li.append(el("i","mini-dot"),miniName);
+    miniStops.append(li);
+  }
+  $("nodes").replaceChildren(railStops);
+  $("stations").replaceChildren(miniStops);
+  saveLine.hidden = saves().length===0;
+  saveNodes.replaceChildren(...saves().map(record=>{
+    const station = el("div","save-node");
+    station.append(el("i","save-dot"),el("span","save-sign",record.title));
+    return station;
+  }));
+}
+function plot(cameraPosition, trainPosition, tilt = 0) {
+  world.style.transform = "translate3d(0,"+(-cameraPosition)+"px,0)";
+  car.style.left = "0px";
+  car.style.top = trainPosition+"px";
+  trainIcon.style.transform = tilt ? "rotate("+tilt+"deg)" : "";
+}
+function measure() {
+  const size = $("gapMeasure").getBoundingClientRect();
+  const gap = size.height;
+  saveGap = size.width;
+  offsets = stops().map((id,i) => (i+(id==="quit" ? 0.26 : 0))*gap);
+  $("track").style.height = offsets[offsets.length-1]+"px";
+  const closed = $("closedSegment");
+  closed.hidden = !isLocked("load");
+  if (!closed.hidden) {
+    const loadY = offsets[stops().indexOf("load")];
+    const startY = offsets[stops().indexOf("start")];
+    closed.style.top = Math.min(loadY, startY)+"px";
+    closed.style.height = Math.abs(startY-loadY)+"px";
+  }
+  [...$("nodes").children].forEach((node,i) => {node.style.top = offsets[i]+"px";});
+  saveLine.style.top = offsets[stops().indexOf("load")]+"px";
+  saveLine.style.setProperty("--save-length",(saves().length*saveGap)+"px");
+  [...saveNodes.children].forEach((node,i)=>{node.style.left = (i+1)*saveGap+"px";});
+  if (branch.phase!=="main") plotSaveTrain(branch.step,branch.pan,branch.angle);
+  else if (!moving) plot(offsets[index],offsets[index]);
+}
+function readStation() {
+  const id = stops()[index], unavailable = isLocked(id);
+  $("stationTitle").textContent = names[id];
+  entry.classList.toggle("unavailable",unavailable);
+  const caption = $("stationCaption");
+  caption.replaceChildren();
+  if (id==="resume") {
+    const recent = saves()[0];
+    caption.append(document.createTextNode(recent.company+" · "+recent.day),el("span","save-time","마지막 저장 "+recent.time));
+  } else {
+    const captions = {start:"쉬움 · 시철 운영사",load:unavailable?"이용 불가":"저장본 "+saves().length+"개 · 오른쪽 환승",settings:"표시 · 소리 · 조작",quit:"Windows로 돌아갑니다."};
+    caption.textContent = captions[id];
+  }
+  guide.hidden = id!=="start";
+  entry.setAttribute("aria-disabled",String(unavailable || moving));
+  entry.setAttribute("aria-label",names[id]+(unavailable?", 이용 불가":", 실행"));
+  entry.setAttribute("aria-describedby","stationCaption");
+  previous.setAttribute("aria-disabled",String(moving || index===0));
+  next.setAttribute("aria-disabled",String(moving || index===stops().length-1));
+  previous.setAttribute("aria-label",index>0?"이전 역, "+names[stops()[index-1]]:"이전 역 없음");
+  next.setAttribute("aria-label",index<stops().length-1?"다음 역, "+names[stops()[index+1]]:"다음 역 없음");
+  [...$("nodes").children].forEach((node,i) => {
+    node.classList.toggle("active",i===index);
+    node.classList.toggle("far",Math.abs(i-index)>1);
+  });
+  [...$("stations").children].forEach((item,i) => {
+    item.classList.toggle("active",i===index);
+    if (i===index) item.setAttribute("aria-current","step");
+    else item.removeAttribute("aria-current");
+  });
+  $("mapCount").textContent = String(index+1).padStart(2,"0")+" / "+String(stops().length).padStart(2,"0");
+  arena.dataset.current = id;
+}
+function changeMode(name) {
+  if (!Object.hasOwn(modes,name)) return;
+  cancelAnimationFrame(animation);
+  moving = false;
+  overlay.hidden = true;
+  arena.inert = false;
+  arena.classList.remove("busy","blocked");
+  arena.setAttribute("aria-busy","false");
+  mode = name;
+  index = stops().indexOf(modes[name].initial);
+  $("scene").dataset.mode = name;
+  resetSaveLine();
+  buildStations();
+  measure();
+  readStation();
+  focusEntry();
+  announce(names[stops()[index]]+" 정차");
+}
+function arrive(target, message) {
+  moving = false;
+  index = target;
+  plot(offsets[index],offsets[index]);
+  arena.setAttribute("aria-busy","false");
+  arena.classList.remove("busy","blocked");
+  readStation();
+  focusEntry();
+  announce(message || names[stops()[index]]+" 정차");
+}
+function smooth(t) {
+  const n = Math.min(1,Math.max(0,t));
+  return n*n*(3-2*n);
+}
+function plotOpenTrip(source, distance, t, destinationLabel) {
+  const progress = smooth(t);
+  const train = source + distance * progress;
+  // Keep the train slightly ahead of the camera between stops and centered at each stop.
+  const lead = distance * .30 * progress * (1-progress);
+  plot(train-lead, train);
+  // Fade the trackside name before it crosses the fixed menu title.
+  destinationLabel.style.opacity = 1-smooth((progress-.48)/.30);
+}
+function plotBlockedTrip(source, distance, t) {
+  // Approach partway, recoil at the obstruction, then retrace the same section.
+  const outward = smooth(t/.36);
+  const homeward = smooth((t-.61)/.39);
+  const reach = distance * .37 * outward * (1-homeward);
+  const impact = Math.min(1,Math.max(0,(t-.36)/.30));
+  const shake = Math.sin(4*Math.PI*impact) * (1-impact)**2;
+  const kick = -Math.sign(distance) * Math.min(13,Math.abs(distance)*.065) * shake;
+  // Only the train shudders. The viewport follows the underlying out-and-back motion.
+  plot(source + reach*.61, source + reach + kick, 5*shake);
+}
+function travel(direction, executeOnArrival = false) {
+  const target = index+direction;
+  if (moving || branch.phase!=="main" || !noPanel() || target<0 || target>=stops().length) return;
+  const blocked = isLocked(stops()[target]);
+  const finalIndex = blocked ? index : target;
+  const destinationLabel = $("nodes").children[target].querySelector(".stop-label");
+  const message = blocked ? modes[mode].reason+" "+names[stops()[index]]+" 정차" : "";
+  const duration = blocked ? blockedTripTimeMs : travelTimeMs;
+  const reducedDuration = blocked ? 260 : 0;
+  const quietAtStart = reducedMotion.matches;
+  moving = true;
+  arena.setAttribute("aria-busy","true");
+  arena.classList.add("busy");
+  arena.classList.toggle("blocked",blocked);
+  entry.setAttribute("aria-disabled","true");
+  previous.setAttribute("aria-disabled","true");
+  next.setAttribute("aria-disabled","true");
+  const started = performance.now();
+  function frame(now) {
+    const elapsed = now-started;
+    const quiet = quietAtStart || reducedMotion.matches;
+    if (elapsed >= (quiet ? reducedDuration : duration)) {
+      destinationLabel.style.removeProperty("opacity");
+      arrive(finalIndex,message);
+      if (executeOnArrival && !blocked) act();
+      return;
+    }
+    const source = offsets[index], distance = offsets[target]-source;
+    const t = elapsed/duration;
+    if (quiet) plot(source,source);
+    else if (blocked) plotBlockedTrip(source,distance,t);
+    else plotOpenTrip(source,distance,t,destinationLabel);
+    animation = requestAnimationFrame(frame);
+  }
+  frame(started);
+}
+function setBranchPhase(phase, travelNote = "") {
+  branch.phase = phase;
+  const active = phase!=="main";
+  const multiple = saves().length>1;
+  arena.dataset.branch = phase;
+  arena.classList.toggle("on-save-line",active);
+  arena.setAttribute("aria-busy",String(Boolean(travelNote)));
+  $("dock").hidden = active;
+  $("branchTools").hidden = !active;
+  $("transferNote").textContent = travelNote;
+  $("saveDock").hidden = !active || Boolean(travelNote);
+  savePrevious.hidden = saveNext.hidden = !multiple;
+  savePrevious.setAttribute("aria-disabled",String(phase!=="parked" || branch.index===0));
+  saveNext.setAttribute("aria-disabled",String(phase!=="parked" || branch.index===saves().length-1));
+  saveEntry.setAttribute("aria-disabled",String(phase!=="parked" || !multiple));
+}
+function resetSaveLine() {
+  clearTimeout(branch.timer);
+  Object.assign(branch,{index:0,step:0,pan:0,angle:0,timer:0});
+  for (const node of saveNodes.children) node.classList.remove("selected");
+  setBranchPhase("main");
+}
+function plotSaveTrain(step, pan, angle) {
+  // Step zero is the junction. Each following integer is a physical save station.
+  Object.assign(branch,{step,pan,angle});
+  const y = offsets[stops().indexOf("load")];
+  world.style.transform = "translate3d("+(-pan*saveGap)+"px,"+(-y)+"px,0)";
+  car.style.top = y+"px";
+  car.style.left = step*saveGap+"px";
+  trainIcon.style.transform = "rotate("+angle+"deg)";
+  arena.style.setProperty("--save-x",(step-pan)*saveGap+"px");
+}
+function rideSaveLine(to, phase, note, onArrival) {
+  clearTimeout(branch.timer);
+  cancelAnimationFrame(animation);
+  const from = branch.step, fromPan = branch.pan, fromAngle = branch.angle;
+  const toPan = Math.max(0,to-1.45);
+  const turningBack = phase==="leaving";
+  let duration = 560;
+  if (phase==="entering") duration = 780;
+  if (turningBack) duration = Math.min(860,Math.max(160,Math.abs(to-from)*480));
+  const quietAtStart = reducedMotion.matches;
+  setBranchPhase(phase,note);
+  arena.focus({preventScroll:true});
+  announce(note);
+  const started = performance.now();
+  function frame(now) {
+    const elapsed = now-started;
+    const quiet = quietAtStart || reducedMotion.matches;
+    if (elapsed >= (quiet ? 180 : duration)) {
+      plotSaveTrain(to,toPan,turningBack?0:90);
+      onArrival();
+      return;
+    }
+    if (!quiet) {
+      const t = elapsed/duration, progress = smooth(t);
+      const pan = fromPan+(toPan-fromPan)*(progress-.26*progress*(1-progress));
+      const angle = turningBack ? fromAngle*(1-smooth((t-.64)/.36)) : fromAngle+(90-fromAngle)*smooth(t/.38);
+      plotSaveTrain(from+(to-from)*progress,pan,angle);
+    }
+    animation = requestAnimationFrame(frame);
+  }
+  frame(started);
+}
+function afterBranchDelay(ms, callback) {
+  clearTimeout(branch.timer);
+  const expected = branch.phase;
+  branch.timer = setTimeout(()=>{
+    if (branch.phase===expected) callback();
+  },ms);
+}
+function showSaveFeedback(text) {
+  $("saveFeedback").textContent = text;
+  announce(text);
+}
+function parkSave(i) {
+  branch.index = i;
+  const record = saves()[i], single = saves().length===1;
+  [...saveNodes.children].forEach((node,j)=>node.classList.toggle("selected",j===i));
+  $("saveOrdinal").textContent = "저장본 "+(i+1)+" / "+saves().length;
+  saveEntry.textContent = record.title;
+  saveEntry.setAttribute("aria-label",record.title+(single?", 자동 선택 예정":", 불러오기"));
+  $("saveMeta").replaceChildren(document.createTextNode(record.company+" · "+record.day),el("small","","마지막 저장 "+record.time));
+  setBranchPhase("parked");
+  $("saveFeedback").textContent = single?"정차 · 잠시 후 자동 선택":"역명을 눌러 불러오기";
+  saveEntry.focus({preventScroll:true});
+  announce(record.title+" 정차. "+$("saveFeedback").textContent);
+  if (single) afterBranchDelay(850,confirmSelectedSave);
+}
+function moveSave(direction) {
+  const nextIndex = branch.index+direction;
+  if (branch.phase!=="parked" || !noPanel() || nextIndex<0 || nextIndex>=saves().length) return;
+  rideSaveLine(nextIndex+1,"riding",saves()[nextIndex].title+" 방면",()=>parkSave(nextIndex));
+}
+function confirmSelectedSave() {
+  if (branch.phase!=="parked" || !noPanel()) return;
+  const record = saves()[branch.index];
+  setBranchPhase("pressing");
+  showSaveFeedback(saves().length===1?"자동 선택":"저장본 선택");
+  afterBranchDelay(280,()=>{
+    setBranchPhase("released");
+    showSaveFeedback("선택됨");
+    afterBranchDelay(240,()=>{
+      setBranchPhase("loading");
+      showSaveFeedback("불러오는 중…");
+      afterBranchDelay(950,()=>{
+        setBranchPhase("result");
+        openRecord(record,"저장본 불러오기");
+      });
+    });
+  });
+}
+function manuallyLoadSave() {
+  if (saves().length>1) confirmSelectedSave();
+}
+function leaveSaveLine() {
+  if (branch.phase==="main" || branch.phase==="leaving") return;
+  overlay.hidden = true;
+  arena.inert = false;
+  rideSaveLine(0,"leaving","본선으로 복귀 중…",()=>{
+    resetSaveLine();
+    arrive(stops().indexOf("load"));
+  });
+}
+function openPanel(title) {
+  const wasClosed = noPanel();
+  if (wasClosed) restoreFocus = document.activeElement===guide?guide:entry;
+  overlay.hidden = false;
+  arena.inert = true;
+  $("actionTitle").textContent = title;
+  $("back").textContent = branch.phase==="result"?"메인으로":"타이틀로 돌아가기";
+  $("actionContent").replaceChildren();
+  return $("actionContent");
+}
+function closePanel() {
+  if (noPanel()) return;
+  if (branch.phase==="result") {leaveSaveLine();return;}
+  overlay.hidden = true;
+  arena.inert = false;
+  restoreFocus.focus({preventScroll:true});
+}
+function paragraph(text) { return el("p","",text); }
+function openRecord(record, action) {
+  const content = openPanel(action);
+  if (branch.phase==="result") content.append(paragraph(record.title));
+  content.append(paragraph(record.company+" · "+record.day),paragraph("마지막 저장 "+record.time),paragraph("이 시점의 회사 운영 화면으로 복귀하는 장면입니다."));
+  $("back").focus({preventScroll:true});
+}
+function act() {
+  if (moving || branch.phase!=="main" || !noPanel()) return;
+  const id = stops()[index];
+  if (isLocked(id)) {announce(modes[mode].reason);return;}
+  if (id==="resume") {openRecord(saves()[0],"이어하기");return;}
+  if (id==="load") {
+    rideSaveLine(1,"entering","첫 저장본으로 환승 중…",()=>parkSave(0));
+    return;
+  }
+  const content = openPanel(names[id]);
+  const copy = {start:"쉬움 난이도의 시철 운영사로 시작합니다. 다음 화면은 노선 계획 지도입니다.",settings:"표시·소리·조작 환경을 여는 진입점입니다.",quit:"게임을 마치고 Windows로 돌아가는 지점입니다."};
+  content.append(paragraph(copy[id]));
+  $("back").focus({preventScroll:true});
+}
+function openGuide() {
+  if (moving || branch.phase!=="main" || !noPanel() || stops()[index]!=="start") return;
+  const content = openPanel("플레이 안내");
+  const list = el("ol");
+  for (const step of ["도시의 교통수요를 확인합니다.","공공입찰에 참여하거나 회사가 직접 노선을 제안합니다.","노선을 시공하고 시험운행과 안전검증을 거칩니다.","개통한 뒤 첫 결산을 확인합니다."]) list.append(el("li","",step));
+  content.append(list);
+  $("back").focus({preventScroll:true});
+}
+previous.addEventListener("click",()=>travel(-1));
+next.addEventListener("click",()=>travel(1));
+entry.addEventListener("click",act);
+guide.addEventListener("click",openGuide);
+$("nodes").addEventListener("click",event=>{
+  const node = event.target.closest(".stop:not(.far)");
+  if (!node || moving || branch.phase!=="main" || !noPanel()) return;
+  const distance = stops().indexOf(node.dataset.station)-index;
+  if (distance===0) act();
+  else if (Math.abs(distance)===1) travel(distance,true);
+});
+savePrevious.addEventListener("click",()=>moveSave(-1));
+saveNext.addEventListener("click",()=>moveSave(1));
+saveEntry.addEventListener("click",manuallyLoadSave);
+saveNodes.addEventListener("click",event=>{
+  if (event.target.closest(".save-node.selected")) manuallyLoadSave();
+});
+$("branchBack").addEventListener("click",leaveSaveLine);
+$("closePanel").addEventListener("click",closePanel);
+$("back").addEventListener("click",closePanel);
+function readReviewState() {
+  const requested = window.location.hash.slice(1);
+  changeMode(Object.hasOwn(modes,requested) ? requested : "first");
+}
+window.addEventListener("hashchange",readReviewState);
+document.addEventListener("keydown",event=>{
+  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  const reviewMode = reviewKeys[event.key];
+  if (reviewMode) {
+    event.preventDefault();
+    if (!event.repeat) {
+      if (window.location.hash === "#"+reviewMode) changeMode(reviewMode);
+      else window.location.hash = reviewMode;
+    }
+    return;
+  }
+  if (event.key==="Tab" || event.key.startsWith("Arrow")) document.body.classList.add("keyboard-mode");
+  if (event.key==="Enter" && event.repeat) {event.preventDefault();return;}
+  if (!noPanel()) {
+    if (event.key==="Escape") {event.preventDefault();closePanel();}
+    return;
+  }
+  if (branch.phase!=="main") {
+    if (event.key==="Escape") {event.preventDefault();leaveSaveLine();}
+    else if (event.key==="ArrowLeft" || event.key==="ArrowRight") {
+      event.preventDefault();
+      if (!event.repeat) moveSave(event.key==="ArrowLeft"?-1:1);
+    } else if (event.key==="Enter" && !(event.target===$("branchBack") ||
+               (branch.phase==="parked" && (event.target===saveNext || event.target===savePrevious)))) {
+      event.preventDefault();
+      manuallyLoadSave();
+    } else if (event.key==="ArrowUp" || event.key==="ArrowDown") event.preventDefault();
+    return;
+  }
+  if (event.key==="ArrowUp" || event.key==="ArrowDown") {
+    event.preventDefault();
+    if (!event.repeat) travel(event.key==="ArrowUp"?-1:1);
+  } else if (event.key==="Enter" && (moving || event.target===entry || event.target===document.body)) {
+    event.preventDefault();
+    if (!event.repeat) act();
+  }
+},true);
+document.addEventListener("pointerdown",()=>document.body.classList.remove("keyboard-mode"),true);
+new ResizeObserver(measure).observe(arena);
+readReviewState();
+</script>
+</body>
+</html>
