@@ -53,6 +53,7 @@ var _layout_side := -1.0
 func _ready() -> void:
 	_surface = get_theme_stylebox("panel").duplicate()
 	_surface.draw_center = false
+	scroll.get_v_scroll_bar().theme_type_variation = &"WorkPanelScrollBar"
 	add_theme_stylebox_override("panel", _surface)
 	for band: Control in [header, scroll, footer]:
 		band.item_rect_changed.connect(queue_redraw)
@@ -191,10 +192,10 @@ func _draw_grip(grip: Control, left: bool) -> void:
 	var hovered := get_viewport().gui_get_hovered_control() == grip
 	grip.draw_rect(area.grow(-2.0), Color("#E9EEF5") if hovered else FOOTER_SURFACE)
 	var direction := 1.0 if left else -1.0
-	var corner := area.end - Vector2(5, 5)
+	var corner := area.end - Vector2(6, 5)
 	if left:
-		corner.x = area.position.x + 5.0
-	for length: float in [3.0, 7.0, 11.0]:
+		corner.x = area.position.x + 6.0
+	for length: float in [4.0, 8.0, 12.0]:
 		grip.draw_line(
 			corner - Vector2(0, length),
 			corner + Vector2(direction * length, 0),

@@ -60,7 +60,7 @@ func present(rows: Array[Array], selected: String) -> void:
 		button.set_pressed_no_signal(selected == id)
 		var cells := _cells[id]
 		for column: int in fields.size():
-			cells[column].content = fields[column]
+			cells[column].content = fields[column] + ("   ›" if column == 0 else "")
 		_render_row(id)
 	_header.visible = not compact and not buttons.is_empty()
 
@@ -70,6 +70,12 @@ func _create_row(id: String) -> void:
 	button.name = "TenderRow_" + id
 	button.toggle_mode = true
 	button.mouse_force_pass_scroll_events = true
+	for style: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var line := StyleBoxFlat.new()
+		line.bg_color = Color("#fffcf6") if style == "normal" else Color("#e9eef5")
+		line.border_width_bottom = 1
+		line.border_color = Color("#deddd4") if style == "normal" else Color("#4f5f73")
+		button.add_theme_stylebox_override(style, line)
 	button.pressed.connect(opened.emit.bind(id))
 	add_child(button)
 	buttons[id] = button
@@ -89,7 +95,10 @@ func _create_row(id: String) -> void:
 	for index: int in HEADINGS.size():
 		var cell := _cell("")
 		if index == 0:
-			cell.add_theme_color_override("font_color", Color("#203E6A"))
+			cell.add_theme_font_size_override("font_size", 14)
+			cell.add_theme_color_override("font_color", Color("#203e6a"))
+		elif index == 3:
+			cell.add_theme_stylebox_override("normal", get_theme_stylebox("panel", "ReportMetric"))
 		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		fields.append(cell)
 		grid.add_child(cell)

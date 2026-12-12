@@ -60,14 +60,18 @@ func bind_session(value: RefCounted) -> void:
 
 func _ready() -> void:
 	_summary = _card(self)
-	var context := HBoxContainer.new()
+	_summary.add_theme_constant_override("separation", 4)
+	var context := HFlowContainer.new()
 	context.add_theme_constant_override("h_separation", 8)
+	context.add_theme_constant_override("v_separation", 2)
 	_summary.add_child(context)
 	Operations.add_text(context, labels, "status", "")
 	Operations.add_text(context, labels, "identity", "")
 	for id: String in ["status", "identity"]:
 		labels[id].theme_type_variation = &"CompactReadingText"
-	labels.status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	labels.status.add_theme_stylebox_override("normal", get_theme_stylebox("panel", "ReportMetric"))
+	labels.status.custom_minimum_size.x = 135
+	labels.identity.custom_minimum_size.x = 150
 	labels.status.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	Operations.add_text(_summary, labels, "title", "")
 	labels.title.theme_type_variation = &"ClosingHeading"
@@ -90,6 +94,10 @@ func _ready() -> void:
 		selected.border_width_bottom = 2
 		selected.content_margin_left = 6
 		selected.content_margin_right = 6
+		var unselected := selected.duplicate() as StyleBoxFlat
+		unselected.bg_color = Color("#fffcf6")
+		unselected.border_color = Color("#deddd4")
+		tab.add_theme_stylebox_override("normal", unselected)
 		tab.add_theme_stylebox_override("pressed", selected)
 		tab.add_theme_stylebox_override("hover_pressed", selected)
 		_sections[stage] = _card(self)
@@ -97,11 +105,15 @@ func _ready() -> void:
 	var analysis: VBoxContainer = _sections.analysis
 	var submission: VBoxContainer = _sections.submission
 	var review: VBoxContainer = _sections.review
-	_make_prediction_card("analysis", analysis)
 	var slots := HFlowContainer.new()
 	analysis.add_child(slots)
 	for slot: String in ["P-A", "P-B"]:
 		_button(slots, slot, "제안 슬롯 " + slot, _select_slot.bind(slot))
+		controls[slot].toggle_mode = true
+		controls[slot].custom_minimum_size.y = 32
+	Operations.add_text(analysis, labels, "validation", "")
+	labels.validation.theme_type_variation = &"CompactReadingText"
+	_make_prediction_card("analysis", analysis)
 	Operations.add_text(analysis, labels, "plan_section", "노선 초안 · 역 읽기와 편집")
 	labels.plan_section.theme_type_variation = &"WindowTitle"
 	Operations.add_text(analysis, labels, "names", "역 ID / 소속 동 표시 · 실제 역명 자료 미공급")
@@ -131,7 +143,6 @@ func _ready() -> void:
 	]:
 		_button(editor, entry[0], entry[1], _edit.bind(entry[0]))
 	_button(editor, "predict", "예측 계산", _request.bind("predict_proposal"))
-	Operations.add_text(analysis, labels, "validation", "")
 	_make_prediction_card("submission", submission)
 	Operations.add_text(submission, labels, "submission_plan", "")
 	_review_summary = VBoxContainer.new()
@@ -189,7 +200,7 @@ func _make_prediction_card(stage: String, parent: VBoxContainer) -> void:
 	var body := _card(parent)
 	var heading := Label.new()
 	heading.text = "예상 수요·비용"
-	heading.theme_type_variation = &"WindowTitle"
+	heading.theme_type_variation = &"ClosingHeading"
 	body.add_child(heading)
 	var grid := GridContainer.new()
 	body.add_child(grid)
@@ -483,6 +494,7 @@ func _render() -> void:
 		labels[id].text = ""
 	for slot: String in ["P-A", "P-B"]:
 		controls[slot].disabled = not available
+		controls[slot].set_pressed_no_signal(slot == selected_slot)
 	labels.submission_plan.text = ""
 	if row.is_empty():
 		for id: String in ["add", "remove", "up", "down", "name", "predict", "construction"]:

@@ -113,7 +113,11 @@ func _test_complete(mode: String) -> void:
 	_expect("free_cash_complete", funds.free_cash, 1000000)
 	_expect("reserved_complete", funds.reserved, 0)
 	_expect("B_complete", funds.unpaid, 0)
-	_expect("UI_accrued_paid_due", "발생 기성" in panel.labels.progress.text, true)
+	_expect(
+		"UI_accrued_paid_due",
+		[panel.labels.accrued.text, panel.labels.paid.text, panel.labels.construction_payable.text],
+		["600,000", "600,000", "0"] if mode == "STANDARD" else ["720,000", "720,000", "0"]
+	)
 	_expect("UI_B_separate", "운영비 B" in panel.labels.funds.text, true)
 	_expect("UI_actual_start_copy", "실제 착공 효력부터" in panel.labels.mode.text, true)
 	_expect("no_early_open", panel.controls.open.disabled, true)
@@ -186,7 +190,7 @@ func _test_funds() -> void:
 			_expect("due_not_B", session.pipeline.snapshot().funds.unpaid, 0)
 			_expect("no_trial_unpaid", panel.controls.trial.disabled, true)
 			_expect("no_resume_funds", panel.controls.resume.disabled, true)
-			_expect("due_visible", "공사 미지급 209" in panel.labels.progress.text, true)
+			_expect("due_visible", panel.labels.construction_payable.text, "209")
 			var elapsed: int = FX.row(session).elapsed_minutes
 			FX.BidFX.advance_to(session, session.pipeline.clock.minute + 10)
 			_expect("suspension_preserves_work", FX.row(session).elapsed_minutes, elapsed)
@@ -228,6 +232,7 @@ func _test_observations() -> void:
 		_expect("missing_disables_contract_" + id, panel.controls.contract.disabled, true)
 		_expect("missing_disables_open_" + id, panel.controls.open.disabled, true)
 		_expect("missing_is_not_zero_" + id, panel.labels.progress.text, "")
+		_expect("missing_due_is_not_zero_" + id, panel._costs.visible, false)
 		session.refresh_construction()
 		panel.present(session.snapshot().construction_ui)
 		_expect("recovery_restores_progress", "수행 공정" in panel.labels.progress.text, true)

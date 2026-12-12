@@ -38,7 +38,9 @@ var page: String = "P01"
 var _list: Catalog
 var _actions: HFlowContainer
 var _sections: Array[VBoxContainer] = []
-var _term_grid: GridContainer
+var _term_grid: VBoxContainer
+var _source_toggle: Button
+var _route_toggle: Button
 var _term_values: Array[Wrap] = []
 var _listed_selection := "/"
 var _scroll: ReadingScroll
@@ -60,8 +62,8 @@ func _ready() -> void:
 	labels.title.theme_type_variation = &"ClosingHeading"
 	labels.title.focus_mode = Control.FOCUS_ALL
 	_label("status", "", summary)
-	_label("source", "", summary)
-	labels.source.theme_type_variation = &"CompactReadingText"
+	labels.status.theme_type_variation = &"CompactReadingText"
+	labels.status.add_theme_stylebox_override("normal", get_theme_stylebox("panel", "ReportMetric"))
 	_list = Catalog.new()
 	_list.opened.connect(_open_detail)
 	add_child(_list)
@@ -71,6 +73,7 @@ func _ready() -> void:
 	_label("terms_title", "", conditions)
 	labels.terms_title.theme_type_variation = &"CompactReadingText"
 	_assemble_terms(conditions)
+	_route_toggle = _disclosure(conditions, "공고 노선", "route")
 	_label("timing", "", conditions)
 	_label("criteria", "", conditions)
 	_label("eligibility", "", conditions)
@@ -84,6 +87,9 @@ func _ready() -> void:
 	var funds := _card()
 	_label("funds", "", funds)
 	_sections = [conditions, decision, contract, funds]
+	var observation := _card()
+	_source_toggle = _disclosure(observation, "관측 세부 정보", "source")
+	labels.source.theme_type_variation = &"CompactReadingText"
 
 	_actions = HFlowContainer.new()
 	add_child(_actions)
@@ -107,6 +113,11 @@ func mount_actions(footer: HBoxContainer) -> void:
 
 func _sync_action_visibility() -> void:
 	_actions.visible = is_visible_in_tree()
+
+
+func set_report_query_context(active: bool) -> void:
+	controls.exit.text = "재무·보고로 돌아가기" if active else "사업 유형으로"
+	controls.exit.theme_type_variation = &"PrimaryAction" if active else &"Button"
 
 
 func focus_list() -> void:
@@ -137,22 +148,44 @@ func _label(id: String, text: String, parent: Control) -> void:
 	labels[id] = label
 
 
+func _disclosure(parent: Control, title: String, id: String) -> Button:
+	var button := Button.new()
+	button.text = "%s 보기" % title
+	button.custom_minimum_size.y = 32
+	button.toggle_mode = true
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	parent.add_child(button)
+	_label(id, "", parent)
+	button.toggled.connect(
+		func(expanded: bool) -> void:
+			button.text = "%s %s" % [title, "접기" if expanded else "보기"]
+			labels[id].visible = expanded and not labels[id].text.is_empty()
+	)
+	return button
+
+
 func _assemble_terms(parent: Control) -> void:
-	_term_grid = GridContainer.new()
-	_term_grid.columns = 2
-	_term_grid.add_theme_constant_override("h_separation", 12)
-	_term_grid.add_theme_constant_override("v_separation", 4)
+	_term_grid = VBoxContainer.new()
+	_term_grid.add_theme_constant_override("separation", 3)
 	parent.add_child(_term_grid)
-	for caption: String in ["접수 시작", "접수 마감", "운임", "정부금", "공기", "공고 노선"]:
+	for caption: String in ["접수 시작", "접수 마감", "운임", "정부금", "공기"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_term_grid.add_child(row)
 		var key := Label.new()
 		key.text = caption
 		key.theme_type_variation = &"CompactReadingText"
-		_term_grid.add_child(key)
+		key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(key)
 		var value := Wrap.new()
 		value.theme_type_variation = &"ClosingText"
 		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_term_grid.add_child(value)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(value)
 		_term_values.append(value)
+		var divider := HSeparator.new()
+		divider.theme_type_variation = &"CurrentFundsDivider"
+		_term_grid.add_child(divider)
 	_term_grid.hide()
 
 
@@ -370,6 +403,7 @@ func _render() -> void:
 	controls.back.text = "공고 목록" if page == "P02" else "공고 상세로"
 	for key: String in [
 		"summary",
+		"route",
 		"terms_title",
 		"criteria",
 		"timing",
@@ -415,9 +449,9 @@ func _render_row(row: Dictionary) -> void:
 		"T%d 전까지" % terms.closes_at,
 		_grouped(terms.fare) + " 게임 통화",
 		_grouped(terms.government) + " 게임 통화",
-		_grouped(terms.duration_minutes) + " 게임분 (실제 착공 효력부터)",
-		" → ".join(terms.station_ids)
+		_grouped(terms.duration_minutes) + " 게임분 (실제 착공 효력부터)"
 	]
+	labels.route.text = " → ".join(terms.station_ids)
 	for index: int in values.size():
 		_term_values[index].content = values[index]
 	_term_grid.show()
@@ -660,6 +694,10 @@ func _reason(id: String) -> String:
 func _hide_empty_labels() -> void:
 	for label: Label in labels.values():
 		label.visible = not label.text.is_empty()
+	_source_toggle.get_parent().get_parent().visible = labels.source.visible
+	labels.source.visible = labels.source.visible and _source_toggle.button_pressed
+	_route_toggle.visible = labels.route.visible
+	labels.route.visible = labels.route.visible and _route_toggle.button_pressed
 	for card: VBoxContainer in _sections:
 		card.get_parent().visible = card.get_children().any(
 			func(child: Control) -> bool: return child.visible

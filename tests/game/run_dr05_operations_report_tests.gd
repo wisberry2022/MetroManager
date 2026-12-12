@@ -422,11 +422,13 @@ func _independent(width: int, closed: Dictionary, origin: String, keyboard: bool
 	var rect: Rect2 = _host._business_window.get_rect()
 	var prior_scroll: int = _host._business_window.scroll.scroll_vertical
 	_host._open_reading("finance")
-	_layout(_host._finance_window, width, 0)
+	var opacity := 45 if origin == "proposal" else 0
+	_layout(_host._finance_window, width, opacity)
 	_host._select_report(4)
 	var view: Finance = _host.finance_view
 	await _settle()
 	_check_finance_summary(view, closed, width)
+	_check_report_day_picker(view, width)
 	_capture("independent-%d-summary" % width)
 	view.controls.detail.button_pressed = true
 	view.controls.current_detail.button_pressed = true
@@ -454,6 +456,7 @@ func _independent(width: int, closed: Dictionary, origin: String, keyboard: bool
 	_expect("independent_current_expanded", view.controls.current_detail.button_pressed, true)
 	_expect("independent_scroll", _host._finance_window.scroll.scroll_vertical, report_scroll)
 	_expect("independent_query_focus", root.gui_get_focus_owner(), view.controls.query)
+	_expect("independent_report_opacity", _host._finance_window.transparency.value, float(opacity))
 	_expect(
 		"independent_business_visibility", _host._business_window.visible, not origin.is_empty()
 	)
@@ -467,6 +470,32 @@ func _independent(width: int, closed: Dictionary, origin: String, keyboard: bool
 			prior_scroll
 		)
 	_expect("independent_effects", FX.effects(_session), effects)
+
+
+func _check_report_day_picker(view: Finance, width: int) -> void:
+	var caption: Label = view.labels.selection
+	var day: OptionButton = view.controls.day
+	var first: Button = view.controls.first
+	var panel: Panel = _host._finance_window
+	var row := day.get_global_rect()
+	var label := caption.get_global_rect()
+	_expect("report_picker_full_caption", caption.text, "마감 보고일 선택")
+	_expect("report_picker_one_caption_line", caption.get_line_count(), 1)
+	_expect("report_picker_stable_selection", day.get_selected_id(), 4)
+	_expect(
+		"report_picker_one_action_row",
+		is_equal_approx(row.position.y, first.global_position.y),
+		true
+	)
+	_expect("report_picker_compact_label_above", row.position.y >= label.end.y, width == 354)
+	for action: Control in [day, first]:
+		_expect("report_picker_hit_area", action.size.x >= 32 and action.size.y >= 32, true)
+		_expect(
+			"report_picker_in_reading_width",
+			action.get_global_rect().end.x <= panel.scroll.get_global_rect().end.x,
+			true
+		)
+	_expect("report_picker_query_in_footer", panel.footer.is_ancestor_of(view.controls.query), true)
 
 
 func _rollover(closed: Dictionary) -> void:
