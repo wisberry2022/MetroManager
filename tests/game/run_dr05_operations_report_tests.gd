@@ -3,6 +3,7 @@ extends SceneTree
 
 const Host = preload("res://scenes/stage1.tscn")
 const FX = preload("res://tests/game/operations_ui_fixtures.gd")
+const Operations = preload("res://scripts/ui/operations_view.gd")
 const Finance = preload("res://scripts/ui/finance_view.gd")
 const AssetLedger = preload("res://scripts/model/company_asset_ledger.gd")
 
@@ -35,6 +36,7 @@ func _run() -> void:
 	_host._open_reading("operations")
 	_expect("pre_close_first_disabled", _host.operations_view.controls.first_report.disabled, true)
 	_expect("pre_close_finance_enabled", _host.operations_view.controls.finance.disabled, false)
+	await _before_first_close()
 	_set_time(5760)
 	var closed: Dictionary = _host.shown.finance_ui.first_operations_report
 	_expect("first_day", closed.get("day_id"), 4)
@@ -106,6 +108,8 @@ func _design_followup(closed: Dictionary) -> void:
 	_host._activate_window(_host._business_window)
 	await _settle()
 	var scroll: ScrollContainer = _host._business_window.scroll
+	_host.operations_view.controls.detail.button_pressed = true
+	await _settle()
 	_scroll_bottom(scroll)
 	scroll.mark_reading_move()
 	var prior := scroll.scroll_vertical
@@ -250,10 +254,107 @@ func _separate_availability(closed: Dictionary) -> void:
 	var view: Finance = _host._reports.embedded
 	_expect("report_available_without_query", view.displayed_report, closed)
 	_expect("query_unavailable", view.controls.query.disabled, true)
-	_expect("query_reason", view.labels.query.text.contains("TENDER_SUPPLY_UNAVAILABLE"), true)
+	_expect("query_reason", view.labels.query.text.contains("공고 자료를 확인할 수 없습니다"), true)
 	_host._reports.back_to_operations()
 	_host.present(_session.snapshot())
 	await _settle()
+
+
+func _before_first_close() -> void:
+	_layout(_host._business_window, 354, 45)
+	await _settle()
+	_check_operations_summary("opening")
+	_capture("operations-354-just-opened")
+	_set_time(4835)
+	await _settle()
+	_check_operations_summary("operating")
+	_capture("operations-354-active")
+	_host._open_reading("finance")
+	_layout(_host._finance_window, 354, 45)
+	await _settle()
+	var view: Finance = _host.finance_view
+	var reason: Label = view.labels.query
+	var footer: HBoxContainer = _host._finance_window.footer
+	_expect("preclose_query_disabled", view.controls.query.disabled, true)
+	_expect("preclose_reason_words", reason.text, "첫 영업 마감 보고가 필요합니다.\n마감 후 공고를 조회할 수 있습니다.")
+	_expect("preclose_reason_visible", reason.is_visible_in_tree(), true)
+	_expect("preclose_reason_lines", reason.get_line_count(), 2)
+	_expect("preclose_reason_full", reason.size.y >= reason.get_combined_minimum_size().y, true)
+	_expect(
+		"preclose_reason_in_footer",
+		footer.get_global_rect().encloses(reason.get_global_rect()),
+		true
+	)
+	_expect(
+		"preclose_reason_no_overlap",
+		reason.get_global_rect().end.y <= view.controls.query.get_global_rect().position.y,
+		true
+	)
+	for id: String in ["query", "refresh", "back"]:
+		var button: Button = view.controls[id]
+		_expect(
+			"preclose_footer_" + id,
+			footer.get_global_rect().encloses(button.get_global_rect()),
+			true
+		)
+		_expect("preclose_target_" + id, button.size.x >= 32.0 and button.size.y >= 32.0, true)
+	await _click(view.controls.refresh)
+	_capture("independent-354-query-unavailable")
+	_host._open_reading("operations")
+
+
+func _check_operations_summary(phase: String) -> void:
+	var view: Control = _host.operations_view
+	var current := Operations.operation(_host.shown)
+	var finance: Dictionary = _host.shown.finance_ui.current_activity
+	_expect(
+		phase + "_completed",
+		view.labels.completed.text,
+		Finance.amount_text(current.daily.completed) + " 통행"
+	)
+	_expect(phase + "_fare", view.labels.fare.text, Finance.amount_text(finance.fare))
+	_expect(phase + "_cost", view.labels.cost.text, Finance.amount_text(finance.operating_cost))
+	_expect(
+		phase + "_observation",
+		view.labels.observation.text.contains("게임분 %d" % current.simulation_minute),
+		true
+	)
+	_expect(
+		phase + "_technical_reason_hidden",
+		view.labels.status.text.contains("[OUTSIDE_SERVICE_HOURS]"),
+		false
+	)
+	_expect(
+		phase + "_metric_order",
+		view._metrics.get_child(0).is_ancestor_of(view.labels.completed),
+		true
+	)
+	_expect(
+		phase + "_metric_order_fare",
+		view._metrics.get_child(1).is_ancestor_of(view.labels.fare),
+		true
+	)
+	_expect(
+		phase + "_metric_order_cost",
+		view._metrics.get_child(2).is_ancestor_of(view.labels.cost),
+		true
+	)
+
+
+func _check_finance_summary(view: Finance, closed: Dictionary, width: int) -> void:
+	_expect("summary_columns", view._metrics.columns, 1 if width == 354 else 3)
+	_expect("summary_fare", view.labels.fare.text, Finance.amount_text(closed.value.fare))
+	_expect(
+		"summary_cost",
+		view.labels.cost.text.contains(Finance.amount_text(closed.value.operating_cost)),
+		true
+	)
+	_expect(
+		"summary_cash",
+		view.labels.closing_cash.text,
+		Finance.amount_text(closed.value.closing_funds.cash)
+	)
+	_expect("summary_context", view.labels.report_context.text.contains("완료"), true)
 
 
 func _embedded(width: int, closed: Dictionary) -> void:
@@ -264,18 +365,22 @@ func _embedded(width: int, closed: Dictionary) -> void:
 	_layout(_host._business_window, width, 45)
 	await _settle()
 	var layout: Rect2 = _host._business_window.get_rect()
+	_check_operations_summary("after_close")
+	_capture("operations-%d-after-close" % width)
 	var effects := FX.effects(_session)
 	await _click(_host.operations_view.controls.first_report)
 	_expect("embedded_business_window", _host._active_window, _host._business_window)
 	_expect("embedded_view", _host._screen, "first_report")
 	var view: Finance = _host._reports.embedded
 	_expect("embedded_report", view.displayed_report, closed)
+	_check_finance_summary(view, closed, width)
 	_expect("embedded_independent_unchanged", _host.finance_view.reading_context(), independent)
 	_expect("embedded_independent_day", _session.finance_report_day(), 2)
 	_capture("embedded-%d-summary" % width)
 	if not view.controls.detail.button_pressed:
 		await _click(view.controls.detail)
 	_expect("embedded_expand_before_query", view.controls.detail.button_pressed, true)
+	view.controls.current_detail.button_pressed = true
 	_scroll_bottom(_host._business_window.scroll)
 	await _settle()
 	var scroll: int = _host._business_window.scroll.scroll_vertical
@@ -288,6 +393,9 @@ func _embedded(width: int, closed: Dictionary) -> void:
 	await _escape()
 	_expect("embedded_exact_report", view.displayed_report, closed)
 	_expect("embedded_expand_restored", view.controls.detail.button_pressed, true)
+	_expect(
+		"embedded_current_expansion_restored", view.controls.current_detail.button_pressed, true
+	)
 	_expect("embedded_scroll_restored", _host._business_window.scroll.scroll_vertical, scroll)
 	_expect("embedded_query_focus", root.gui_get_focus_owner(), view.controls.query)
 	_expect("embedded_layout", _host._business_window.get_rect(), layout)
@@ -318,7 +426,10 @@ func _independent(width: int, closed: Dictionary, origin: String, keyboard: bool
 	_host._select_report(4)
 	var view: Finance = _host.finance_view
 	await _settle()
+	_check_finance_summary(view, closed, width)
+	_capture("independent-%d-summary" % width)
 	view.controls.detail.button_pressed = true
+	view.controls.current_detail.button_pressed = true
 	_scroll_bottom(_host._finance_window.scroll)
 	await _settle()
 	var report_scroll: int = _host._finance_window.scroll.scroll_vertical
@@ -340,6 +451,7 @@ func _independent(width: int, closed: Dictionary, origin: String, keyboard: bool
 	_expect("independent_active", _host._active_window, _host._finance_window)
 	_expect("independent_same_report", view.displayed_report, closed)
 	_expect("independent_expanded", view.controls.detail.button_pressed, true)
+	_expect("independent_current_expanded", view.controls.current_detail.button_pressed, true)
 	_expect("independent_scroll", _host._finance_window.scroll.scroll_vertical, report_scroll)
 	_expect("independent_query_focus", root.gui_get_focus_owner(), view.controls.query)
 	_expect(

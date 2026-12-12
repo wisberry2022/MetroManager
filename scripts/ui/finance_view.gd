@@ -42,7 +42,10 @@ var _scope: String = ""
 var _floor_revision: int = -1
 var _report_key: String = ""
 var _detail: Button
-var _columns: GridContainer
+var _metrics: GridContainer
+var _metric_rows: Array[BoxContainer]
+var _current_detail: Button
+var _current_rows: VBoxContainer
 var _actions: PanelContainer
 var _day_menu_current: bool = false
 
@@ -60,41 +63,53 @@ func _ready() -> void:
 	var summary_rows := VBoxContainer.new()
 	summary.add_child(summary_rows)
 	Format.add_text(summary_rows, labels, "title", "마감 요약")
-	Format.add_text(summary_rows, labels, "closing_amounts", "")
 	labels.title.focus_mode = Control.FOCUS_ALL
 	labels.title.theme_type_variation = &"ClosingHeading"
+	Format.add_text(summary_rows, labels, "report_context", "")
+	labels.report_context.theme_type_variation = &"CompactReadingText"
+	Format.add_text(summary_rows, labels, "closing_amounts", "")
 	labels.closing_amounts.theme_type_variation = &"ClosingText"
-	_columns = GridContainer.new()
-	add_child(_columns)
-	var closed := _column()
-	var current := _column()
-	Format.add_text(current, labels, "activity", "")
-	Format.add_text(current, labels, "current", "")
-	Format.add_text(current, labels, "current_asset", "현재 총 자산 — · 자산 평가 자료 미공급")
-	Format.add_text(closed, labels, "selection", "마감 보고일 선택")
-	resized.connect(_resize_columns)
+	_metrics = GridContainer.new()
+	_metrics.add_theme_constant_override("h_separation", 6)
+	_metrics.add_theme_constant_override("v_separation", 4)
+	add_child(_metrics)
+	_metric_rows = [
+		Format.add_metric(_metrics, labels, "fare", "도착 운임"),
+		Format.add_metric(_metrics, labels, "cost", "운영비"),
+		Format.add_metric(_metrics, labels, "closing_cash", "마감 총현금")
+	]
+	labels.cost.theme_type_variation = &"ClosingText"
+	resized.connect(_resize_summary)
+	_resize_summary()
+	var selection := HFlowContainer.new()
+	add_child(selection)
+	Format.add_text(selection, labels, "selection", "마감 보고일 선택")
 	_days = OptionButton.new()
 	_days.name = "ReportDay"
 	_days.get_popup().about_to_popup.connect(func() -> void: _day_menu_current = not _days.disabled)
 	_days.item_selected.connect(_select_day)
-	closed.add_child(_days)
+	selection.add_child(_days)
 	controls["day"] = _days
-	Format.add_action(closed, controls, "first", "첫 실적 보고 보기", _select_first)
-	_detail = Button.new()
-	_detail.text = "마감 보고 상세"
-	_detail.toggle_mode = true
-	_detail.toggled.connect(_show_detail)
-	closed.add_child(_detail)
-	controls["detail"] = _detail
+	Format.add_action(selection, controls, "first", "첫 실적 보고 보기", _select_first)
 	for item: Control in [labels.selection, _days, controls.first]:
 		item.visible = not first_operations_only
-	Format.add_text(closed, labels, "report", "")
-	Format.add_text(closed, labels, "closed_asset", "마감 총 자산 — · 자산 평가 자료 미공급")
+	selection.visible = not first_operations_only
+	_detail = Format.add_disclosure(self, controls, "detail", "마감 보고 상세")
+	_detail.toggled.connect(_show_detail)
+	Format.add_text(self, labels, "report", "")
+	Format.add_text(self, labels, "closed_asset", "마감 총 자산 — · 자산 평가 자료 미공급")
+	_current_detail = Format.add_disclosure(self, controls, "current_detail", "현재 누계 · 미마감")
+	_current_rows = VBoxContainer.new()
+	add_child(_current_rows)
+	_current_rows.hide()
+	_current_detail.toggled.connect(func(open: bool) -> void: _current_rows.visible = open)
+	Format.add_text(_current_rows, labels, "activity", "")
+	Format.add_text(_current_rows, labels, "current", "")
+	Format.add_text(_current_rows, labels, "current_asset", "현재 총 자산 — · 자산 평가 자료 미공급")
 	for asset: Label in [labels.current_asset, labels.closed_asset]:
 		asset.theme_type_variation = &"StatusText"
-	Format.add_action(
-		current, controls, "refresh", "자료 다시 확인", func() -> void: refresh_requested.emit()
-	)
+	if first_operations_only:
+		_add_refresh(_current_rows)
 	_build_actions()
 	for button: Control in controls.values():
 		button.focus_entered.connect(func() -> void: focus_region_requested.emit(button))
@@ -122,28 +137,44 @@ func _build_actions() -> void:
 	for id: String in ["query", "feedback"]:
 		Format.add_text(stack, labels, id, "")
 		labels[id].theme_type_variation = &"FinanceActionMessage"
+		labels[id].autowrap_mode = TextServer.AUTOWRAP_WORD
 		labels[id].hide()
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
 	stack.add_child(actions)
+	var exit_text := "영업 현황으로 돌아가기" if first_operations_only else "돌아가기"
+	if first_operations_only:
+		Format.add_action(
+			actions, controls, "back", exit_text, func() -> void: exit_requested.emit()
+		)
 	Format.add_action(actions, controls, "query", "공고 조회", _query)
 	controls.query.theme_type_variation = &"PrimaryAction"
-	var exit_text := "영업 현황으로 돌아가기" if first_operations_only else "돌아가기"
-	Format.add_action(actions, controls, "back", exit_text, func() -> void: exit_requested.emit())
+	if not first_operations_only:
+		_add_refresh(actions)
+		Format.add_action(
+			actions, controls, "back", exit_text, func() -> void: exit_requested.emit()
+		)
 	for button: Button in [controls.query, controls.back]:
 		button.custom_minimum_size = Vector2(32, 32)
 
 
-func _column() -> VBoxContainer:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_columns.add_child(column)
-	return column
+func _add_refresh(parent: Control) -> void:
+	Format.add_action(
+		parent, controls, "refresh", "자료 다시 확인", func() -> void: refresh_requested.emit()
+	)
+	controls.refresh.custom_minimum_size = Vector2(32, 32)
 
 
-func _resize_columns() -> void:
-	_columns.columns = 2 if size.x >= 620 else 1
+func _resize_summary() -> void:
+	var compact := size.x < 400.0
+	_metrics.columns = 1 if compact else 3
+	for rows: BoxContainer in _metric_rows:
+		rows.vertical = not compact
+	for id: String in ["fare", "cost", "closing_cash"]:
+		labels[id].horizontal_alignment = (
+			HORIZONTAL_ALIGNMENT_RIGHT if compact else HORIZONTAL_ALIGNMENT_LEFT
+		)
 
 
 func _sync_visibility() -> void:
@@ -170,7 +201,8 @@ func reading_context() -> Dictionary:
 	return {
 		"key": _report_key,
 		"day": displayed_report.get("day_id", 0),
-		"expanded": _detail.button_pressed
+		"expanded": _detail.button_pressed,
+		"current_expanded": _current_detail.button_pressed
 	}
 
 
@@ -178,6 +210,7 @@ func restore_context(context: Dictionary) -> bool:
 	if _report_key.is_empty() or _report_key != context.get("key"):
 		return false
 	_detail.button_pressed = context.get("expanded", false)
+	_current_detail.button_pressed = context.get("current_expanded", false)
 	return true
 
 
@@ -209,7 +242,9 @@ func present(state: Variant) -> bool:
 	labels.closed_asset.text = asset_text("마감 총 자산", closing_assets(report, _scope, company))
 	labels.current.text = Format.failure("재무", outer)
 	labels.activity.text = ""
+	_current_detail.text = "현재 누계 · 미마감"
 	if not outer.is_empty():
+		_current_detail.text += " · T%d" % outer.observation.simulation_minute
 		labels.current.text = (
 			"현재 재무 · 게임일 %d / 게임분 %d\n%s"
 			% [
@@ -238,7 +273,7 @@ func present(state: Variant) -> bool:
 	if key != _report_key:
 		_report_key = key
 		_detail.set_pressed_no_signal(false)
-		labels.feedback.hide()
+		labels.feedback.text = ""
 	_detail.visible = not _report_key.is_empty()
 	_show_detail(_detail.button_pressed)
 	if not first_operations_only:
@@ -258,37 +293,47 @@ func _report_for(state: Dictionary) -> Dictionary:
 
 
 func _present_closing_summary(report: Dictionary) -> void:
+	var available: bool = report.get("available") == true
 	labels.title.text = "마감 요약"
-	if report.get("available") != true:
+	labels.report_context.hide()
+	labels.closing_amounts.visible = not available
+	_metrics.visible = available
+	if not available:
 		labels.closing_amounts.text = report_text(report)
 		return
-	labels.title.text = "마감일 %d · 확정 · 게임 통화 단위" % report.day_id
+	labels.title.text = "마감일 %d · 확정" % report.day_id
 	if first_operations_only:
 		labels.title.text += " · 첫 영업 실적"
 	var value: Dictionary = report.value
+	var operations := Format.dictionary(value.get("operations"))
+	labels.report_context.text = "게임 통화 단위"
+	if Format.numbers(operations, ["service_minutes", "completed"]):
+		labels.report_context.text += (
+			" · 서비스 %s게임분 · 완료 %s통행"
+			% [amount_text(operations.service_minutes), amount_text(operations.completed)]
+		)
+	labels.report_context.show()
 	var paid: Variant = _operating_payment(value)
-	labels.closing_amounts.text = "\n".join(
-		[
-			"도착 운임 " + amount_text(value.fare),
-			"운영비 발생 " + amount_text(value.operating_cost),
-			"운영비 지급 " + ("합계를 확인할 수 없습니다" if paid == null else amount_text(paid)),
-			"마감 총현금 " + amount_text(value.closing_funds.cash)
-		]
+	labels.fare.text = amount_text(value.fare)
+	labels.cost.text = (
+		"발생 %s\n지급 %s"
+		% [amount_text(value.operating_cost), "확인 불가" if paid == null else amount_text(paid)]
 	)
+	labels.closing_cash.text = amount_text(value.closing_funds.cash)
 
 
 func show_result(result: Dictionary) -> void:
 	labels.feedback.text = (
 		""
 		if result.get("accepted") == true
-		else Format.reasons([result.get("reason", "UNKNOWN")], "공고")
+		else Format.reasons([result.get("reason", "UNKNOWN")], "공고", false)
 	)
-	labels.feedback.visible = not labels.feedback.text.is_empty()
 	_update_action_message()
 
 
 func _update_action_message() -> void:
-	labels.query.visible = not labels.feedback.visible and not labels.query.text.is_empty()
+	labels.query.visible = not labels.query.text.is_empty()
+	labels.feedback.visible = not labels.query.visible and not labels.feedback.text.is_empty()
 
 
 func _update_days(outer: Dictionary, report: Dictionary) -> void:
@@ -327,16 +372,16 @@ func _update_query(outer: Dictionary, report: Dictionary) -> void:
 		_first_day = first.day_id
 	controls.first.disabled = _first_day < 1
 	controls.query.disabled = true
-	labels.query.text = Format.reasons(outer.get("reason_codes", []), "공고")
+	labels.query.text = Format.reasons(outer.get("reason_codes", []), "공고", false)
 	if outer.get("available") != true or outer.get("status") != "READY" or _first_day < 1:
 		return
 	if report.get("status") == "FAILED":
-		labels.query.text = Format.reasons(report.get("reason_codes", []), "보고")
+		labels.query.text = Format.reasons(report.get("reason_codes", []), "보고", false)
 		return
 	labels.query.text = (
-		"첫 실적 보고(마감일 %d)를 먼저 표시해 주세요" % _first_day
+		"첫 실적 보고가 필요합니다.\n마감일 %d 보고를 먼저 열어 주세요." % _first_day
 		if report.get("available") == true and report.get("day_id") != _first_day
-		else "공고 조회에 필요한 첫 실적 보고를 확인할 수 없습니다"
+		else "공고 조회에 필요한\n첫 실적 보고를 확인할 수 없습니다."
 	)
 	if (
 		report.get("display_key", "") != outer.get("report_key")
@@ -460,14 +505,7 @@ static func asset_text(label: String, packet: Dictionary) -> String:
 
 
 static func amount_text(value: int) -> String:
-	var negative := value < 0
-	var amount := str(value)
-	if negative:
-		amount = "−" + amount.substr(1)
-	var first_digit := 1 if negative else 0
-	for index: int in range(amount.length() - 3, first_digit, -3):
-		amount = amount.insert(index, ",")
-	return amount
+	return Format.amount_text(value)
 
 
 static func funds_text(value: Dictionary) -> String:

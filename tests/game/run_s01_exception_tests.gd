@@ -288,11 +288,7 @@ func _reports_and_children() -> void:
 	_expect("p07_opens_with_summary_focus", root.gui_get_focus_owner(), finance.labels.title)
 	_expect("p07_opens_at_summary_top", _view._finance_window.scroll.scroll_vertical, 0)
 	_expect("fixed_day_report", finance.labels.title.text.begins_with("마감일 1"), true)
-	_expect(
-		"p07_closing_zero_is_available",
-		finance.labels.closing_amounts.text.contains("도착 운임 0"),
-		true
-	)
+	_expect("p07_closing_zero_is_available", finance.labels.fare.text == "0", true)
 	_expect("p07_initial_detail_collapsed", finance.labels.report.visible, false)
 	finance.controls.detail.button_pressed = true
 	_view.present(state)
@@ -301,7 +297,7 @@ func _reports_and_children() -> void:
 		"p07_current_timestamp", finance.labels.activity.text.contains("게임일 3 / 게임분 2880"), true
 	)
 	var report_text: String = finance.labels.report.text
-	var summary: String = finance.labels.closing_amounts.text
+	var summary: String = finance.labels.fare.text
 	var before := FX.effects(value)
 	for field: String in ["display_key", "day_id", "value"]:
 		var invalid := state.duplicate(true)
@@ -331,7 +327,7 @@ func _reports_and_children() -> void:
 	value.pipeline.clock.paused = true
 	_view.present(value.snapshot())
 	_expect("fixed_day_after_midnight", finance.labels.report.text, report_text)
-	_expect("p07_summary_frozen_after_midnight", finance.labels.closing_amounts.text, summary)
+	_expect("p07_summary_frozen_after_midnight", finance.labels.fare.text, summary)
 	_expect(
 		"p07_current_timestamp_advances",
 		finance.labels.activity.text.contains("게임일 4 / 게임분 4320"),
