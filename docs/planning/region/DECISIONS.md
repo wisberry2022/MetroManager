@@ -52,3 +52,7 @@ RIF-05는 A~C (4/8/8건) 전체 B안이며 D 신규 정책은 0건이다. [후�
 RIF-06의 A~G (8/12/14/14/16/16/18건)는 모두 B안이며 H는 신규 정책 0건이다. 기대 검증 56건 NOT_RUN과 [후속 미결 24개](RIF-06-H_INTEGRATION_REVIEW.md#open-questions) OPEN은 정책 승인과 별개다.
 
 RIF-07은 A~H (8/12/14/16/16/18/18/18건) 전부 B안이다. I의 승인 권고안 8건은 신규 정책이 아니며 기대 검증 24건은 NOT_RUN이다. [후속 미결](RIF-07-I_INTEGRATION_REVIEW.md#open-questions).
+
+## REG-01
+
+[102개 B안 승인 결정 색인](REG-01_DECISION_INDEX.md). [H 권고 10건](REG-01-H_INTEGRATION_REVIEW.md), 신규 정책 0건. 기존 결정 보존.
