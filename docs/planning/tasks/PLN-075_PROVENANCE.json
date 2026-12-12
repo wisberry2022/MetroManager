@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "PLN-075",
+  "primary_agent_id": "AGT-PLN-0028",
+  "base_sha": "2a139e61dba56b2fafbcae630c162a45f960bbce",
+  "artifacts": [
+    {
+      "path": "docs/planning/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/tasks/PLN-075_MAIN_TITLE_SCREEN.md",
+        "docs/planning/title-screen/README.md"
+      ],
+      "old_blob_sha": "5555a017024e1a855d805e076fde2009f6a08e73",
+      "blob_sha": "16a7b3fd528b378dda80ad64aedb0a5764acbad5"
+    },
+    {
+      "path": "docs/planning/title-screen/README.md",
+      "change_type": "add",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/hq/PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md",
+        "docs/planning/tasks/PLN-075_MAIN_TITLE_SCREEN.md"
+      ],
+      "blob_sha": "6487c22807bedf874b96d1e0dd7b5bda8e99d991"
+    },
+    {
+      "path": "docs/planning/tasks/PLN-075_MAIN_TITLE_SCREEN.md",
+      "change_type": "add",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "2026-12-12 Desktop 기획 Owner 메인 타이틀 목업 확정·기획 산출물 작성·디자인 목업 main 병합 요청",
+        "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-planning"
+      ],
+      "blob_sha": "93b94fc422264b2c35dfdcbbe586d372ee6a5a22"
+    },
+    {
+      "path": "docs/planning/tasks/PLN-075_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/tasks/PLN-075_MAIN_TITLE_SCREEN.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/tasks/DSG-013_RESULT.md"
+      ],
+      "blob_sha": "abb07ee6463e567b59bcccec48534a854e688979"
+    }
+  ]
+}
