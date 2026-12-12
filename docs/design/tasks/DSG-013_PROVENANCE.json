@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "task_id": "DSG-013",
+  "primary_agent_id": "AGT-DSG-0006",
+  "base_sha": "3ba0db3224c58998b61688a847d519ec6e726739",
+  "artifacts": [
+    {
+      "path": "docs/design/assets/source/dsg_013/metromanager-title.html",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-013_TITLE_SCREEN_MOCKUP.md",
+        "Owner 확정 HTML SHA-256 D1B62B3A8CB79A1FF1689225990A3F9C8F8683FD10984AA486707D9A6FAFD4A9"
+      ],
+      "blob_sha": "5ab3cf6f52893f15cc7c984e055648267a1cef6d"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_013/metromanager-return-review.jpg",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-013_TITLE_SCREEN_MOCKUP.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html"
+      ],
+      "blob_sha": "f86fb9141df41967657030dbd9dc50a0a6287721"
+    },
+    {
+      "path": "docs/design/assets/exports/dsg_013/metromanager-motion-preview.gif",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-013_TITLE_SCREEN_MOCKUP.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html"
+      ],
+      "blob_sha": "71a200695d9d728adff4703cac69e14ba9bd42a3"
+    },
+    {
+      "path": "docs/design/tasks/DSG-013_TITLE_SCREEN_MOCKUP.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "2026-12-12 Desktop 기획 대화의 Owner 버전 확정 및 디자인 대화의 DSG-013 Git 제출·병합 승인",
+        "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-design"
+      ],
+      "blob_sha": "6dfbdf8af29930c8a8c0a020b79f5f8d6541bd13"
+    },
+    {
+      "path": "docs/design/tasks/DSG-013_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-013_TITLE_SCREEN_MOCKUP.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html"
+      ],
+      "blob_sha": "1885001d24b76fb2afe330f72b6460fd13176bbe"
+    },
+    {
+      "path": "docs/design/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-013_TITLE_SCREEN_MOCKUP.md",
+        "docs/design/tasks/DSG-013_RESULT.md"
+      ],
+      "old_blob_sha": "d4b0a66ee447faec638ee0d361fb38c7b5dace3d",
+      "blob_sha": "17288228160543f56430467d5f2145eee81e2279"
+    }
+  ]
+}
