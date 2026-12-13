@@ -1,0 +1,113 @@
+# DPT-07 · 정책 결정 색인
+
+2026-12-13 KST · v1.0 · Planning AGT-PLN-0030 · PLN-077 · POST-MVP
+
+[승인 정본](DPT-07_WORK_SCHEDULES_AND_SHIFTS.md) · [결정 색인](DPT-07_DECISION_INDEX.md) · [통합 검토](DPT-07-H_INTEGRATION_REVIEW.md) · [기대 검증](DPT-07_EXPECTED_VALIDATION.md)
+
+A~G 100건은 모두 OWNER 승인이다. H-R01~R12는 적용 관계 검토로 전역 번호를 추가하지 않는다.
+
+| 결정 | 원문 | 항목 | 채택 |
+|---|---|---|---|
+| DPT-DEC-0462 | [DPT-07-A-Q01](DPT-07-A_BASICS.md#dpt-07-a-q01) | 직무 예외 | B |
+| DPT-DEC-0463 | [DPT-07-A-Q02](DPT-07-A_BASICS.md#dpt-07-a-q02) | 설정 단위 | B |
+| DPT-DEC-0464 | [DPT-07-A-Q03](DPT-07-A_BASICS.md#dpt-07-a-q03) | 적용 순서 | B |
+| DPT-DEC-0465 | [DPT-07-A-Q04](DPT-07-A_BASICS.md#dpt-07-a-q04) | 근무제 종류 | B |
+| DPT-DEC-0466 | [DPT-07-A-Q05](DPT-07-A_BASICS.md#dpt-07-a-q05) | 결정 권한 | B |
+| DPT-DEC-0467 | [DPT-07-A-Q06](DPT-07-A_BASICS.md#dpt-07-a-q06) | 기본 상속 | B |
+| DPT-DEC-0468 | [DPT-07-A-Q07](DPT-07-A_BASICS.md#dpt-07-a-q07) | 인력 부족 | B |
+| DPT-DEC-0469 | [DPT-07-A-Q08](DPT-07-A_BASICS.md#dpt-07-a-q08) | 겸임 | B |
+| DPT-DEC-0470 | [DPT-07-B-Q01](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q01) | 주 5일 | B |
+| DPT-DEC-0471 | [DPT-07-B-Q02](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q02) | 주 4일 | B |
+| DPT-DEC-0472 | [DPT-07-B-Q03](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q03) | 일일 범위 | B |
+| DPT-DEC-0473 | [DPT-07-B-Q04](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q04) | 주간 상한 | B |
+| DPT-DEC-0474 | [DPT-07-B-Q05](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q05) | 요일별 시간 | B |
+| DPT-DEC-0475 | [DPT-07-B-Q06](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q06) | 휴무 요일 | B |
+| DPT-DEC-0476 | [DPT-07-B-Q07](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q07) | 분산 그룹 | B |
+| DPT-DEC-0477 | [DPT-07-B-Q08](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q08) | 시각 | B |
+| DPT-DEC-0478 | [DPT-07-B-Q09](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q09) | 최소 휴식 | B |
+| DPT-DEC-0479 | [DPT-07-B-Q10](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q10) | 유연근무 | B |
+| DPT-DEC-0480 | [DPT-07-B-Q11](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q11) | 주간 경계 | B |
+| DPT-DEC-0481 | [DPT-07-B-Q12](DPT-07-B_REGULAR_WORK.md#dpt-07-b-q12) | 예외일 | B |
+| DPT-DEC-0482 | [DPT-07-C-Q01](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q01) | 프리셋 | B |
+| DPT-DEC-0483 | [DPT-07-C-Q02](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q02) | 설정 범위 | B |
+| DPT-DEC-0484 | [DPT-07-C-Q03](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q03) | 교대 구간 | B |
+| DPT-DEC-0485 | [DPT-07-C-Q04](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q04) | 주간 상한 | B |
+| DPT-DEC-0486 | [DPT-07-C-Q05](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q05) | 순환 방식 | B |
+| DPT-DEC-0487 | [DPT-07-C-Q06](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q06) | 반복 주기 | B |
+| DPT-DEC-0488 | [DPT-07-C-Q07](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q07) | 운영 범위 | B |
+| DPT-DEC-0489 | [DPT-07-C-Q08](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q08) | 차등 편성 | B |
+| DPT-DEC-0490 | [DPT-07-C-Q09](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q09) | 직무 충족 | B |
+| DPT-DEC-0491 | [DPT-07-C-Q10](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q10) | 예비 인력 | B |
+| DPT-DEC-0492 | [DPT-07-C-Q11](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q11) | 야간 시간 | B |
+| DPT-DEC-0493 | [DPT-07-C-Q12](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q12) | 연속 제한 | B |
+| DPT-DEC-0494 | [DPT-07-C-Q13](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q13) | 근무 간 휴식 | B |
+| DPT-DEC-0495 | [DPT-07-C-Q14](DPT-07-C_SHIFT_ROTATION.md#dpt-07-c-q14) | 구간 내 휴식 | B |
+| DPT-DEC-0496 | [DPT-07-D-Q01](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q01) | 편성 방식 | B |
+| DPT-DEC-0497 | [DPT-07-D-Q02](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q02) | 계획 기간 | B |
+| DPT-DEC-0498 | [DPT-07-D-Q03](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q03) | 자동 갱신 | B |
+| DPT-DEC-0499 | [DPT-07-D-Q04](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q04) | 편성 순서 | B |
+| DPT-DEC-0500 | [DPT-07-D-Q05](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q05) | 경영 방침 | B |
+| DPT-DEC-0501 | [DPT-07-D-Q06](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q06) | 방침 상속 | B |
+| DPT-DEC-0502 | [DPT-07-D-Q07](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q07) | 일정 고정 | B |
+| DPT-DEC-0503 | [DPT-07-D-Q08](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q08) | 수동 검증 | B |
+| DPT-DEC-0504 | [DPT-07-D-Q09](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q09) | 근무 희망 | B |
+| DPT-DEC-0505 | [DPT-07-D-Q10](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q10) | 형평성 | B |
+| DPT-DEC-0506 | [DPT-07-D-Q11](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q11) | 겸임 충돌 | B |
+| DPT-DEC-0507 | [DPT-07-D-Q12](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q12) | 자동 대응 | B |
+| DPT-DEC-0508 | [DPT-07-D-Q13](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q13) | 비용 예측 | B |
+| DPT-DEC-0509 | [DPT-07-D-Q14](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q14) | 편성안 비교 | B |
+| DPT-DEC-0510 | [DPT-07-D-Q15](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q15) | 부분 재편성 | B |
+| DPT-DEC-0511 | [DPT-07-D-Q16](DPT-07-D_ROSTER_AND_ASSIGNMENT.md#dpt-07-d-q16) | 상태 이력 | B |
+| DPT-DEC-0512 | [DPT-07-E-Q01](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q01) | 교대 성립 | B |
+| DPT-DEC-0513 | [DPT-07-E-Q02](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q02) | 인계 소요 | B |
+| DPT-DEC-0514 | [DPT-07-E-Q03](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q03) | 중첩 배치 | B |
+| DPT-DEC-0515 | [DPT-07-E-Q04](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q04) | 지각 | B |
+| DPT-DEC-0516 | [DPT-07-E-Q05](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q05) | 결근 | B |
+| DPT-DEC-0517 | [DPT-07-E-Q06](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q06) | 긴급 연장 | B |
+| DPT-DEC-0518 | [DPT-07-E-Q07](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q07) | 휴무 호출 | B |
+| DPT-DEC-0519 | [DPT-07-E-Q08](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q08) | 준비·이동 | B |
+| DPT-DEC-0520 | [DPT-07-E-Q09](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q09) | 휴식 중 호출 | B |
+| DPT-DEC-0521 | [DPT-07-E-Q10](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q10) | 휴식 부족 | B |
+| DPT-DEC-0522 | [DPT-07-E-Q11](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q11) | 심각도 | B |
+| DPT-DEC-0523 | [DPT-07-E-Q12](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q12) | 운영 제한 | B |
+| DPT-DEC-0524 | [DPT-07-E-Q13](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q13) | 책임 보존 | B |
+| DPT-DEC-0525 | [DPT-07-E-Q14](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q14) | 반복 분석 | B |
+| DPT-DEC-0526 | [DPT-07-E-Q15](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q15) | 경제적 결과 | B |
+| DPT-DEC-0527 | [DPT-07-E-Q16](DPT-07-E_HANDOVER_AND_GAPS.md#dpt-07-e-q16) | 알림 | B |
+| DPT-DEC-0528 | [DPT-07-F-Q01](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q01) | 실제 경험 | B |
+| DPT-DEC-0529 | [DPT-07-F-Q02](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q02) | 일정 만족도 | B |
+| DPT-DEC-0530 | [DPT-07-F-Q03](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q03) | 평가 기간 | B |
+| DPT-DEC-0531 | [DPT-07-F-Q04](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q04) | 희망 충족 | B |
+| DPT-DEC-0532 | [DPT-07-F-Q05](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q05) | 선호 강도 | B |
+| DPT-DEC-0533 | [DPT-07-F-Q06](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q06) | 규칙성 | B |
+| DPT-DEC-0534 | [DPT-07-F-Q07](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q07) | 휴무 배치 | B |
+| DPT-DEC-0535 | [DPT-07-F-Q08](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q08) | 야간 부담 | B |
+| DPT-DEC-0536 | [DPT-07-F-Q09](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q09) | 단기 부담 | B |
+| DPT-DEC-0537 | [DPT-07-F-Q10](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q10) | 호출 부담 | B |
+| DPT-DEC-0538 | [DPT-07-F-Q11](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q11) | 임금 계약 | B |
+| DPT-DEC-0539 | [DPT-07-F-Q12](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q12) | 추가 보상 | B |
+| DPT-DEC-0540 | [DPT-07-F-Q13](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q13) | 수당 중첩 | B |
+| DPT-DEC-0541 | [DPT-07-F-Q14](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q14) | 복지 | B |
+| DPT-DEC-0542 | [DPT-07-F-Q15](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q15) | 생산성 | B |
+| DPT-DEC-0543 | [DPT-07-F-Q16](DPT-07-F_EMPLOYEE_INTEGRATION.md#dpt-07-f-q16) | 퇴사 | B |
+| DPT-DEC-0544 | [DPT-07-G-Q01](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q01) | 변경 절차 | B |
+| DPT-DEC-0545 | [DPT-07-G-Q02](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q02) | 사전 고지 | B |
+| DPT-DEC-0546 | [DPT-07-G-Q03](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q03) | 영향 검토 | B |
+| DPT-DEC-0547 | [DPT-07-G-Q04](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q04) | 부족 처리 | B |
+| DPT-DEC-0548 | [DPT-07-G-Q05](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q05) | 기존 일정 | B |
+| DPT-DEC-0549 | [DPT-07-G-Q06](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q06) | 임시 제도 | B |
+| DPT-DEC-0550 | [DPT-07-G-Q07](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q07) | 임시 기간 | B |
+| DPT-DEC-0551 | [DPT-07-G-Q08](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q08) | 반복 계획 | B |
+| DPT-DEC-0552 | [DPT-07-G-Q09](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q09) | 중첩 | B |
+| DPT-DEC-0553 | [DPT-07-G-Q10](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q10) | 복귀 | B |
+| DPT-DEC-0554 | [DPT-07-G-Q11](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q11) | 조직 통합 | B |
+| DPT-DEC-0555 | [DPT-07-G-Q12](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q12) | 분할·신설 | B |
+| DPT-DEC-0556 | [DPT-07-G-Q13](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q13) | 인사 이동 | B |
+| DPT-DEC-0557 | [DPT-07-G-Q14](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q14) | 일괄 변경 | B |
+| DPT-DEC-0558 | [DPT-07-G-Q15](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q15) | 긴급 예외 | B |
+| DPT-DEC-0559 | [DPT-07-G-Q16](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q16) | 긴급 기간 | B |
+| DPT-DEC-0560 | [DPT-07-G-Q17](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q17) | 취소·복귀 | B |
+| DPT-DEC-0561 | [DPT-07-G-Q18](DPT-07-G_CHANGES_AND_EXCEPTIONS.md#dpt-07-g-q18) | 관리대장 | B |
+
+Agent-ID: AGT-PLN-0030
+Task-ID: PLN-077

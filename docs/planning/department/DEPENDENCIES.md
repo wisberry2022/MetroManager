@@ -149,3 +149,17 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | [DPT-03](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) · [DPT-04](DPT-04_DEPARTMENT_EFFECTS.md) · [DPT-05](DPT-05_CUSTOM_DEPARTMENTS_AND_TEAMS.md) | 업무·효과 산정과 열람, 변경/비용/이력 비중복, 유형 전환과 실제 재설치를 유지한다. 한도 초과를 새 효과 제재로 사용하지 않고 승인 카탈로그·업무 수의 확장을 자동 적용하지 않는다. |
 | 회계·계약·자산·인사 비용 | 발생하고 지급해야 할 의무와 조직 상태를 구분한다. 새 부채·정산·화폐 규칙을 도입하지 않으며 구체 값은 소관 미결이다. |
 | [기존 Gate 2 승인](../PLN-001_GATE2_FINAL_APPROVAL.md) · DPT-07~10 | 기존 적용 범위 및 세이브를 유지한다. 후속 근무/업무 배정, 예산·자원, 보고, 저장·복구와 제품 검증은 별도 단계다. |
+
+## DPT-07 승인 정본과 연계
+
+[승인 정본](DPT-07_WORK_SCHEDULES_AND_SHIFTS.md) · [결정 색인](DPT-07_DECISION_INDEX.md) · [통합 검토](DPT-07-H_INTEGRATION_REVIEW.md) · [기대 검증](DPT-07_EXPECTED_VALIDATION.md)
+
+| 선행 근거 | 인계 내용 |
+|---|---|
+| [DPT-00-C](DPT-00-C_EMPLOYEE_INTEGRATION.md) · [DPT-01-F](DPT-01-F_RESPONSIBILITY_AND_GAPS.md) · [DPT-02-E](DPT-02-E_ASSIGNMENT_AND_CONCURRENCY.md) | 단일 주 소속, 적격 인계, 겸임 통합 시간, 공백 유지. |
+| [DPT-03](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) · [DPT-04](DPT-04_DEPARTMENT_EFFECTS.md) · [DPT-05-E](DPT-05-E_CONFIGURATION_TRANSITIONS.md) | 평가와 효과를 중복하지 않는다. 비중 변경은 H-R07의 다음 배정부터다. |
+| [DPT-06](DPT-06_INSTALLATION_LIMITS_COSTS_AND_LIFECYCLE.md) | 설치 한도와 가용성 분리, 폐쇄 조직 복원 금지. |
+| [수행](../employee/EMP-03-C_TASK_EXECUTION.md) · [처우](../employee/EMP-04-B_TREATMENT_SATISFACTION.md) · [만족도](../employee/EMP-04_SATISFACTION.md) | 양립 가능한 활동만 병행하고 동일 의무를 한 번 집계한다. 기존 7일과 신규 28일을 구분한다. |
+| [보상](../employee/EMP-06-D_COMPENSATION.md) · [복지](../employee/EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) | 실제 발생·지급·수혜를 확인하고 기존 약정과 대행수당을 유지한다. |
+| [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) · [C01 인계](../employee/C01_EMP_SHIFT_AND_HANDOVER.md) · [임금](../employee/C01_EMP_PAY_AND_OBJECTIONS.md) | 기존 관제·운행 충족과 실제 인수·해제·시간 귀속 보존. 범용 수치 자동 이식 금지. |
+| [후속 추적](OPEN_QUESTIONS.md#dpt-07-followups) | DPT-08 비용 귀속, EMP 편입·요율, 이동·행사·저장·UI·검증을 별도로 다룬다. |
