@@ -346,15 +346,15 @@
       "agent_id": "AGT-DEV-0004",
       "department": "DEV",
       "generation": 2,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Development Project Leader / LAPTOP / second-generation successor",
       "session_scope": "DEVELOPMENT-PROJECT-LEADER-LAPTOP-INCLUDING-B",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-DEV-0001",
       "activated_at": "2026-11-14T17:37:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-13T09:35:50+09:00",
       "role_observed_on": "2026-11-14",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-13",
       "owner_approval_ref": "docs/infra/tasks/INF-010_DEVELOPMENT_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-010_DEVELOPMENT_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-010_DEVELOPMENT_SUCCESSION.md#handoff-record",
@@ -363,10 +363,11 @@
         "docs/infra/tasks/INF-010_DEVELOPMENT_SUCCESSION.md#handoff-record",
         "docs/engineering/evidence/DEV-019_W04A_PARTIAL_QA_HANDOFF.md",
         "docs/engineering/tasks/DEV-019_W04A_MINIMUM_UI.md",
-        "docs/engineering/tasks/DEV-026_S01_EXCEPTION_SCOPE.md"
+        "docs/engineering/tasks/DEV-026_S01_EXCEPTION_SCOPE.md",
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-dev"
       ],
-      "record_version": 1,
-      "notes": "Owner-appointed LAPTOP Project Leader successor under INF-009. Handoff HOF-20261114-DEV-AGT-DEV-0001-AGT-DEV-0004 records transfer effective 2026-11-14T17:37:00+09:00 and successor acknowledgement 2026-11-14T17:38:10+09:00; acknowledgement, recording and merge times are distinct. Same LAPTOP role scope; Convention and DESKTOP remain independent. session_kind is UNCONFIRMED because no explicit successor session-kind declaration was verified. Routine ACHC/T1-T10 were not required and are not certified here. ACTIVE is lifecycle status, not identity authentication or a blanket grant of ticket-specific Git authority."
+      "record_version": 2,
+      "notes": "Owner-appointed LAPTOP Project Leader successor under INF-009. Handoff HOF-20261114-DEV-AGT-DEV-0001-AGT-DEV-0004 records transfer effective 2026-11-14T17:37:00+09:00 and successor acknowledgement 2026-11-14T17:38:10+09:00; acknowledgement, recording and merge times are distinct. Same LAPTOP role scope; Convention and DESKTOP remain independent. session_kind is UNCONFIRMED because no explicit successor session-kind declaration was verified. Routine ACHC/T1-T10 were not required and are not certified here. ACTIVE is lifecycle status, not identity authentication or a blanket grant of ticket-specific Git authority. INF-038 retired AGT-DEV-0004 at 2026-12-13T09:35:50+09:00 on transfer to AGT-DEV-0005 under Owner delegation."
     },
     {
       "agent_id": "AGT-DSG-0004",
@@ -399,15 +400,15 @@
       "agent_id": "AGT-DSG-0005",
       "department": "DSG",
       "generation": 4,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Art Director & UI/UX Designer / Design Track A",
       "session_scope": "DESIGN-TRACK-A-SUCCESSOR-CURRENT",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-DSG-0004",
       "activated_at": "2026-11-29T11:49:40+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-13T09:35:50+09:00",
       "role_observed_on": "2026-11-29",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-13",
       "owner_approval_ref": "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#handoff-record",
@@ -415,10 +416,11 @@
         "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#owner-transfer",
         "docs/infra/tasks/INF-015_TRACK_A_SUCCESSION.md#handoff-record",
         "docs/infra/tasks/INF-009_LIGHTWEIGHT_SUCCESSION.md",
-        "docs/infra/agents/REGISTRY_TRANSITION_RULES.md"
+        "docs/infra/agents/REGISTRY_TRANSITION_RULES.md",
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-design"
       ],
-      "record_version": 1,
-      "notes": "Owner-designated fourth-generation Track A successor to AGT-DSG-0004 under INF-009; the transfer and OWNER/Infrastructure recording assignment were relayed by Design at Owner direction. Effective start is 2026-11-29T11:49:40+09:00. Actual successor acknowledgement time and actual work start time are each NOT_RECORDED pending the successor's direct reply; neither is inferred or backdated, and their absence is not an additional prerequisite for authorized registry recording. role_observed_on records the designation date, not verified actual work start. The inherited session_scope denotes the logical Track A role; session_kind remains UNCONFIRMED. Existing valid Design authority transfers only within the original scope, conditions and term. Track B AGT-DSG-0003 retirement and all historical authorship, approvals and evaluations are preserved. ACTIVE records Owner lifecycle authority, not technical identity authentication, an acceptance-test PASS or blanket Git authority."
+      "record_version": 2,
+      "notes": "Owner-designated fourth-generation Track A successor to AGT-DSG-0004 under INF-009; the transfer and OWNER/Infrastructure recording assignment were relayed by Design at Owner direction. Effective start is 2026-11-29T11:49:40+09:00. Actual successor acknowledgement time and actual work start time are each NOT_RECORDED pending the successor's direct reply; neither is inferred or backdated, and their absence is not an additional prerequisite for authorized registry recording. role_observed_on records the designation date, not verified actual work start. The inherited session_scope denotes the logical Track A role; session_kind remains UNCONFIRMED. Existing valid Design authority transfers only within the original scope, conditions and term. Track B AGT-DSG-0003 retirement and all historical authorship, approvals and evaluations are preserved. ACTIVE records Owner lifecycle authority, not technical identity authentication, an acceptance-test PASS or blanket Git authority. INF-038 retired AGT-DSG-0005 at 2026-12-13T09:35:50+09:00 on transfer to AGT-DSG-0007 under Owner delegation."
     },
     {
       "agent_id": "AGT-PLN-0004",
@@ -498,15 +500,15 @@
       "agent_id": "AGT-PM-0003",
       "department": "PM",
       "generation": 3,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "HQ / Project Manager / third-generation successor",
       "session_scope": "HQ-PM-SUCCESSOR-CURRENT",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PM-0002",
       "activated_at": "2026-11-30T21:10:00+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-13T09:35:50+09:00",
       "role_observed_on": "2026-11-30",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-13",
       "owner_approval_ref": "docs/infra/tasks/INF-018_PM_SUCCESSION.md#owner-transfer",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-018_PM_SUCCESSION.md#owner-transfer",
       "handoff_ref": "docs/infra/tasks/INF-018_PM_SUCCESSION.md#handoff-record",
@@ -515,10 +517,11 @@
         "docs/infra/tasks/INF-018_PM_SUCCESSION.md#handoff-record",
         "docs/infra/tasks/INF-009_LIGHTWEIGHT_SUCCESSION.md",
         "docs/hq/PM-027_POST_MVP_DESIGN_RESET_BRIEF.md",
-        "https://github.com/wisberry2022/MetroManager/issues/222"
+        "https://github.com/wisberry2022/MetroManager/issues/222",
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-pm"
       ],
-      "record_version": 1,
-      "notes": "Owner-designated third-generation HQ/PM successor to AGT-PM-0002 under INF-009. Handoff HOF-20261130-PM-AGT-PM-0002-AGT-PM-0003 and the INF recording assignment were relayed by HQ at Owner direction. Effective start is 2026-11-30T21:10:00+09:00. Actual successor acknowledgement and work-start timestamps are NOT_RECORDED; neither is inferred or backdated. SUCCESSOR_ACKNOWLEDGEMENT_PENDING remains separate from the Owner appointment and registry update. session_kind is UNCONFIRMED; inherited session_scope identifies the logical HQ role, not a physical session. Scope includes PM-027 coordination, existing issues 222-227, department-result integration and existing HQ duties under their valid conditions. Completed PR 221 Git permissions are not reusable for new work. ACTIVE is lifecycle authority, not verified identity, acceptance-test PASS or blanket Git authorization."
+      "record_version": 2,
+      "notes": "Owner-designated third-generation HQ/PM successor to AGT-PM-0002 under INF-009. Handoff HOF-20261130-PM-AGT-PM-0002-AGT-PM-0003 and the INF recording assignment were relayed by HQ at Owner direction. Effective start is 2026-11-30T21:10:00+09:00. Actual successor acknowledgement and work-start timestamps are NOT_RECORDED; neither is inferred or backdated. SUCCESSOR_ACKNOWLEDGEMENT_PENDING remains separate from the Owner appointment and registry update. session_kind is UNCONFIRMED; inherited session_scope identifies the logical HQ role, not a physical session. Scope includes PM-027 coordination, existing issues 222-227, department-result integration and existing HQ duties under their valid conditions. Completed PR 221 Git permissions are not reusable for new work. ACTIVE is lifecycle authority, not verified identity, acceptance-test PASS or blanket Git authorization. INF-038 retired AGT-PM-0003 at 2026-12-13T09:35:50+09:00 on transfer to AGT-PM-0004 under Owner delegation."
     },
     {
       "agent_id": "AGT-PLN-0008",
@@ -1137,6 +1140,82 @@
       ],
       "record_version": 1,
       "notes": "INF-037 assigned AGT-PLN-0030 under Owner delegation, effective 2026-12-12T19:31:50+09:00. The successor reported checking HOF-20261212-PLN-DEPARTMENT-0027-TBD v1.0 and the PLN-073 baseline at 2026-12-12T19:27:20+09:00. Actual planning start NOT_RECORDED. No new DPT-07 ticket or Git authority granted by registration."
+    },
+    {
+      "agent_id": "AGT-DEV-0005",
+      "department": "DEV",
+      "generation": 3,
+      "status": "ACTIVE",
+      "role": "Development Project Leader / LAPTOP / third-generation successor",
+      "session_scope": "DEVELOPMENT-PROJECT-LEADER-LAPTOP-INCLUDING-B",
+      "session_kind": "CODEX",
+      "predecessor_agent_id": "AGT-DEV-0004",
+      "activated_at": "2026-12-13T09:35:50+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-13",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-dev",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-dev",
+      "handoff_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#handoff-dev",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-dev",
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#handoff-dev",
+        "docs/engineering/tasks/DEV-039_DR05_MAP_HUD_BUSINESS.md",
+        "https://github.com/wisberry2022/MetroManager/pull/307"
+      ],
+      "record_version": 1,
+      "notes": "INF-038 assigned AGT-DEV-0005 as successor to AGT-DEV-0004 under Owner delegation, effective 2026-12-13T09:35:50+09:00. See handoff_ref for the handoff and project review. No additional Git permissions granted to the successor."
+    },
+    {
+      "agent_id": "AGT-DSG-0007",
+      "department": "DSG",
+      "generation": 5,
+      "status": "ACTIVE",
+      "role": "Art Director & UI/UX Designer / Design Track A",
+      "session_scope": "DESIGN-TRACK-A-SUCCESSOR-CURRENT",
+      "session_kind": "CODEX",
+      "predecessor_agent_id": "AGT-DSG-0005",
+      "activated_at": "2026-12-13T09:35:50+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-13",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-design",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-design",
+      "handoff_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#handoff-design",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-design",
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#handoff-design",
+        "docs/design/tasks/DSG-012_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/issues/227"
+      ],
+      "record_version": 1,
+      "notes": "INF-038 assigned AGT-DSG-0007 as successor to AGT-DSG-0005 under Owner delegation, effective 2026-12-13T09:35:50+09:00. See handoff_ref for the handoff and project review. No additional Git permissions granted to the successor."
+    },
+    {
+      "agent_id": "AGT-PM-0004",
+      "department": "PM",
+      "generation": 4,
+      "status": "ACTIVE",
+      "role": "HQ / Project Manager / fourth-generation successor",
+      "session_scope": "HQ-PM-SUCCESSOR-CURRENT",
+      "session_kind": "CODEX",
+      "predecessor_agent_id": "AGT-PM-0003",
+      "activated_at": "2026-12-13T09:35:50+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-13",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-pm",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-pm",
+      "handoff_ref": "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#handoff-pm",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#owner-transfer-pm",
+        "docs/infra/tasks/INF-038_DEV_DESIGN_PM_SUCCESSIONS.md#handoff-pm",
+        "docs/hq/tasks/PM-027_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/issues/222",
+        "https://github.com/wisberry2022/MetroManager/issues/227"
+      ],
+      "record_version": 1,
+      "notes": "INF-038 assigned AGT-PM-0004 as successor to AGT-PM-0003 under Owner delegation, effective 2026-12-13T09:35:50+09:00. See handoff_ref for the handoff and project review. No additional Git permissions granted to the successor."
     }
   ],
   "unresolved_identity_checks": [
