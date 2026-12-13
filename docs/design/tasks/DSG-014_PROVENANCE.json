@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "DSG-014",
+  "primary_agent_id": "AGT-DSG-0006",
+  "base_sha": "0413ba3aef99c4916992b157ed9301b51f0dfd95",
+  "artifacts": [
+    {
+      "path": "docs/design/assets/source/dsg_014/metromanager-new-game.html",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-014_NEW_GAME_COMPANY_MOCKUP.md",
+        "Owner 확정 HTML SHA-256 DECDC174343AE814EC346A3F85BDAEC4E85D1F04F16D2091DD797FC6F0744573"
+      ],
+      "blob_sha": "72f90aa8eb0e8f7ee15013a85342c1d7c1c78dab"
+    },
+    {
+      "path": "docs/design/tasks/DSG-014_NEW_GAME_COMPANY_MOCKUP.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "2026-12-13 Desktop 기획의 Owner 버전 확정 및 디자인의 DSG-014 커밋·게시·PR 제출 승인",
+        "docs/infra/tasks/INF-036_DESKTOP_AGENT_REGISTRATION.md#desktop-design"
+      ],
+      "blob_sha": "a127b8bcf4bad4d5812512745b599c728e8a4469"
+    },
+    {
+      "path": "docs/design/tasks/DSG-014_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "AGT-DSG-0006",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-014_NEW_GAME_COMPANY_MOCKUP.md",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "2f2dbced223c023ecf6180f9cb311b1c5d43b4bd"
+    },
+    {
+      "path": "docs/design/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-DSG-0006",
+      "modified_by": "AGT-DSG-0006",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-014_NEW_GAME_COMPANY_MOCKUP.md",
+        "docs/design/tasks/DSG-014_RESULT.md"
+      ],
+      "old_blob_sha": "17288228160543f56430467d5f2145eee81e2279",
+      "blob_sha": "a1da0a1110b32941029e11cb46b24c571e0391f8"
+    }
+  ]
+}
