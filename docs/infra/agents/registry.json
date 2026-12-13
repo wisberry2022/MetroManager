@@ -1095,15 +1095,15 @@
       "agent_id": "AGT-PLN-0029",
       "department": "PLN",
       "generation": 11,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Region and Regional Information planning",
       "session_scope": "PLANNING-REGION-RIF",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0026",
       "activated_at": "2026-12-12T19:31:50+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-13T11:35:31+09:00",
       "role_observed_on": "2026-12-12",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-13",
       "owner_approval_ref": "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#owner-transfer-region",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#owner-transfer-region",
       "handoff_ref": "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#handoff-region",
@@ -1111,24 +1111,25 @@
         "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#owner-transfer-region",
         "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#handoff-region",
         "docs/planning/tasks/PLN-074_RESULT.md",
-        "https://github.com/wisberry2022/MetroManager/pull/305"
+        "https://github.com/wisberry2022/MetroManager/pull/305",
+        "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-region"
       ],
-      "record_version": 1,
-      "notes": "INF-037 assigned AGT-PLN-0029 under Owner delegation, effective 2026-12-12T19:31:50+09:00. The successor reported checking HOF-20261212-PLN-REGION-0026-TBD v1.0 and the PLN-074 baseline at 2026-12-12T19:26:39+09:00. Actual planning start NOT_RECORDED. No new REG-02 ticket or Git authority granted by registration."
+      "record_version": 2,
+      "notes": "INF-037 assigned AGT-PLN-0029 under Owner delegation, effective 2026-12-12T19:31:50+09:00. The successor reported checking HOF-20261212-PLN-REGION-0026-TBD v1.0 and the PLN-074 baseline at 2026-12-12T19:26:39+09:00. Actual planning start NOT_RECORDED. No new REG-02 ticket or Git authority granted by registration. INF-039 retired AGT-PLN-0029 at 2026-12-13T11:35:31+09:00 on transfer to AGT-PLN-0032 under Owner delegation."
     },
     {
       "agent_id": "AGT-PLN-0030",
       "department": "PLN",
       "generation": 8,
-      "status": "ACTIVE",
+      "status": "RETIRED",
       "role": "Game Designer / Department Management planning",
       "session_scope": "PLANNING-DEPARTMENT-MANAGEMENT",
       "session_kind": "UNCONFIRMED",
       "predecessor_agent_id": "AGT-PLN-0027",
       "activated_at": "2026-12-12T19:31:50+09:00",
-      "retired_at": null,
+      "retired_at": "2026-12-13T11:35:31+09:00",
       "role_observed_on": "2026-12-12",
-      "role_retirement_observed_on": null,
+      "role_retirement_observed_on": "2026-12-13",
       "owner_approval_ref": "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#owner-transfer-dpt",
       "agent_id_activation_approval_ref": "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#owner-transfer-dpt",
       "handoff_ref": "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#handoff-dpt",
@@ -1136,10 +1137,11 @@
         "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#owner-transfer-dpt",
         "docs/infra/tasks/INF-037_PLANNING_SUCCESSIONS.md#handoff-dpt",
         "docs/planning/tasks/PLN-073_RESULT.md",
-        "https://github.com/wisberry2022/MetroManager/pull/304"
+        "https://github.com/wisberry2022/MetroManager/pull/304",
+        "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-dpt"
       ],
-      "record_version": 1,
-      "notes": "INF-037 assigned AGT-PLN-0030 under Owner delegation, effective 2026-12-12T19:31:50+09:00. The successor reported checking HOF-20261212-PLN-DEPARTMENT-0027-TBD v1.0 and the PLN-073 baseline at 2026-12-12T19:27:20+09:00. Actual planning start NOT_RECORDED. No new DPT-07 ticket or Git authority granted by registration."
+      "record_version": 2,
+      "notes": "INF-037 assigned AGT-PLN-0030 under Owner delegation, effective 2026-12-12T19:31:50+09:00. The successor reported checking HOF-20261212-PLN-DEPARTMENT-0027-TBD v1.0 and the PLN-073 baseline at 2026-12-12T19:27:20+09:00. Actual planning start NOT_RECORDED. No new DPT-07 ticket or Git authority granted by registration. INF-039 retired AGT-PLN-0030 at 2026-12-13T11:35:31+09:00 on transfer to AGT-PLN-0031 under Owner delegation."
     },
     {
       "agent_id": "AGT-DEV-0005",
@@ -1216,6 +1218,56 @@
       ],
       "record_version": 1,
       "notes": "INF-038 assigned AGT-PM-0004 as successor to AGT-PM-0003 under Owner delegation, effective 2026-12-13T09:35:50+09:00. See handoff_ref for the handoff and project review. No additional Git permissions granted to the successor."
+    },
+    {
+      "agent_id": "AGT-PLN-0031",
+      "department": "PLN",
+      "generation": 9,
+      "status": "ACTIVE",
+      "role": "Game Designer / Department Management planning",
+      "session_scope": "PLANNING-DEPARTMENT-MANAGEMENT",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0030",
+      "activated_at": "2026-12-13T11:35:31+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-13",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-dpt",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-dpt",
+      "handoff_ref": "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#handoff-dpt",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-dpt",
+        "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#handoff-dpt",
+        "docs/planning/tasks/PLN-077_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/pull/313"
+      ],
+      "record_version": 1,
+      "notes": "INF-039 assigned AGT-PLN-0031 as successor to AGT-PLN-0030 under Owner delegation, effective 2026-12-13T11:35:31+09:00. See handoff_ref for the PLN-077 baseline and acknowledgement status. No new DPT-08 policy or Git authority is granted by registration."
+    },
+    {
+      "agent_id": "AGT-PLN-0032",
+      "department": "PLN",
+      "generation": 12,
+      "status": "ACTIVE",
+      "role": "Game Designer / Region and Regional Information planning",
+      "session_scope": "PLANNING-REGION-RIF",
+      "session_kind": "UNCONFIRMED",
+      "predecessor_agent_id": "AGT-PLN-0029",
+      "activated_at": "2026-12-13T11:35:31+09:00",
+      "retired_at": null,
+      "role_observed_on": "2026-12-13",
+      "role_retirement_observed_on": null,
+      "owner_approval_ref": "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-region",
+      "agent_id_activation_approval_ref": "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-region",
+      "handoff_ref": "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#handoff-region",
+      "role_evidence_refs": [
+        "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#owner-transfer-region",
+        "docs/infra/tasks/INF-039_PLANNING_SUCCESSIONS.md#handoff-region",
+        "docs/planning/tasks/PLN-076_RESULT.md",
+        "https://github.com/wisberry2022/MetroManager/pull/310"
+      ],
+      "record_version": 1,
+      "notes": "INF-039 assigned AGT-PLN-0032 as successor to AGT-PLN-0029 under Owner delegation, effective 2026-12-13T11:35:31+09:00. See handoff_ref for the PLN-076 baseline and acknowledgement status. No new REG-03 policy or Git authority is granted by registration."
     }
   ],
   "unresolved_identity_checks": [
