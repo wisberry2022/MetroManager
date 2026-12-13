@@ -57,3 +57,9 @@ RIF-07은 A~H (8/12/14/16/16/18/18/18건) 전부 B안이다. I의 승인 권고�
 ## REG-01
 
 [102개 B안 승인 결정 색인](REG-01_DECISION_INDEX.md). [H 권고 10건](REG-01-H_INTEGRATION_REVIEW.md), 신규 정책 0건. 기존 결정 보존.
+
+## PLN-076 · REG-02 국가 지도 및 공간 체계
+
+[정본](REG-02_NATIONAL_MAP.md) · [결정 색인](REG-02_DECISION_INDEX.md) · [통합 검토](REG-02-I_INTEGRATION_REVIEW.md) · [기대 검증](REG-02_EXPECTED_VALIDATION.md)
+
+A~H 126건 모두 B안, I 권고 10건 승인. REG-00-C-Q02의 육상 공유에 [공식 내륙 하천 경계 예외](REG-02-D_ADJACENCY.md#reg-02-d-q08)를 적용한다. REG-00-C-Q04의 C안 유지. 신규 68사례 NOT_RUN.

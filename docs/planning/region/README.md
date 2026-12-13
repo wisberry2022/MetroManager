@@ -56,3 +56,9 @@ RIF-00의 정책 기준선과 시나리오 적용 승인은 별개다. 이후의
 ## REG-01 국가 및 행정구역 체계
 
 [정본 v1.0](REG-01_ADMINISTRATIVE_DIVISIONS.md) · [결정 색인](REG-01_DECISION_INDEX.md) · [통합 검토](REG-01-H_INTEGRATION_REVIEW.md) · [티켓](../tasks/PLN-074_REG01_ADMINISTRATIVE_DIVISIONS.md) · [결과](../tasks/PLN-074_RESULT.md). OWNER 승인 102건, 기대 48 NOT_RUN, 미결 24 OPEN. REG-01 포함 누적 699 정책·374 기대 사례. 제품 적용 별도.
+
+## PLN-076 · REG-02 국가 지도 및 공간 체계
+
+[정본](REG-02_NATIONAL_MAP.md) · [결정 색인](REG-02_DECISION_INDEX.md) · [통합 검토](REG-02-I_INTEGRATION_REVIEW.md) · [기대 검증](REG-02_EXPECTED_VALIDATION.md) · [티켓](../tasks/PLN-076_REG02_NATIONAL_MAP.md) · [결과](../tasks/PLN-076_RESULT.md)
+
+v1.0 OWNER 승인 126건, 통합 권고 10건, 기대 68건 NOT_RUN, 후속 24개 OPEN. 지역 누적 825건·442사례. 실제 지도와 적용은 별도다.
