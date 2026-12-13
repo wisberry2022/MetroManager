@@ -45,3 +45,9 @@ v1.0 · AGT-PLN-0015 · PLN-062 · 2026-12-06 KST
 
 - [결정 색인](DPT-06_DECISION_INDEX.md) · [통합 검토](DPT-06-G_INTEGRATION_REVIEW.md) · [기대 검증 72건 NOT_RUN](DPT-06_EXPECTED_VALIDATION.md) · [후속 미결 18개](OPEN_QUESTIONS.md#dpt-06-followups) · [공식 티켓](../tasks/PLN-073_DPT06_INSTALLATION_LIMITS_COSTS_AND_LIFECYCLE.md) · [결과 보고](../tasks/PLN-073_RESULT.md).
 - 기존 MVP/C01, 세이브, 타 소관 원본 및 제품 구현을 바꾸지 않는다. DPT-07~10 후속 착수는 별도다.
+
+## PLN-077 · DPT-07 근무제 및 교대근무
+
+[승인 정본](DPT-07_WORK_SCHEDULES_AND_SHIFTS.md) · [결정 색인](DPT-07_DECISION_INDEX.md) · [통합 검토](DPT-07-H_INTEGRATION_REVIEW.md) · [기대 검증](DPT-07_EXPECTED_VALIDATION.md) · [티켓](../tasks/PLN-077_DPT07_WORK_SCHEDULES_AND_SHIFTS.md) · [결과](../tasks/PLN-077_RESULT.md)
+
+2026-12-13 KST · v1.0 · OWNER 승인 100건, 통합 12건, 부서 누적 561건. 제품 기대 검증 100건 NOT_RUN. 후속 20개 OPEN. POST-MVP 별도 활성화.

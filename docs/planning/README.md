@@ -20,7 +20,7 @@
 | 회사 내부 상태값 | [통합 설계서·상세 명세·승인 이력](company-state/README.md) |
 | 직원 및 인사관리 시스템 | [EMP-xx 모듈 명세·결정·의존성](employee/README.md) |
 | 지역 및 지역 정보 | [REG-00~02·RIF-00~07 승인 명세·결정·의존성](region/README.md) |
-| 부서 관리 | [DPT-00~06 승인 명세·결정·의존성](department/README.md) |
+| 부서 관리 | [DPT-00~07 승인 명세·결정·의존성](department/README.md) |
 
 ## REG-01 지역 기획
 
@@ -29,3 +29,9 @@
 ## PLN-076 · REG-02 국가 지도 및 공간 체계
 
 [정본](region/REG-02_NATIONAL_MAP.md) · [결정 색인](region/REG-02_DECISION_INDEX.md) · [통합 검토](region/REG-02-I_INTEGRATION_REVIEW.md) · [티켓](tasks/PLN-076_REG02_NATIONAL_MAP.md) · [결과](tasks/PLN-076_RESULT.md). OWNER 승인 126건, 기대 68건 NOT_RUN.
+
+## PLN-077 · DPT-07 근무제 및 교대근무
+
+[승인 정본](department/DPT-07_WORK_SCHEDULES_AND_SHIFTS.md) · [결정 색인](department/DPT-07_DECISION_INDEX.md) · [통합 검토](department/DPT-07-H_INTEGRATION_REVIEW.md) · [기대 검증](department/DPT-07_EXPECTED_VALIDATION.md) · [티켓](tasks/PLN-077_DPT07_WORK_SCHEDULES_AND_SHIFTS.md) · [결과](tasks/PLN-077_RESULT.md)
+
+2026-12-13 KST · v1.0 · OWNER 승인 100건, 통합 12건, 부서 누적 561건. 제품 기대 검증 100건 NOT_RUN. 후속 20개 OPEN. POST-MVP 별도 활성화.
