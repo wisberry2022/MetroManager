@@ -14,7 +14,16 @@ HQ의 신규 계획·일정·공유 보고서는 이 디렉터리에 둡니다. 
 - [PM-015 제출 범위](tasks/PM-015_GUI_REVIEW_PROTOCOL.md) / [검증 결과](tasks/PM-015_RESULT.md). 기존 PM-008·PM-014 수용 기준과 개별 실행/Git 권한을 유지합니다.
 - Owner가 부서별로 전달할 공통 진입점입니다. PR 게시만으로 세션 간 자동 전달이나 숙지 완료를 가정하지 않습니다.
 
-## MVP 이후 현재 작업 — PM-027 디자인 재선정
+## Windows MVP 인수 종료 · PM-028 · 2026-12-13
+
+Owner가 **DEV-039 candidate-01을 현 상태로 최종 인수하고 이번 MVP 인수 절차를 종료했다.** 6-2 통합 성능 검증은 이번 인수에 한해 예외로 인정했다. 실행 결과는 `NOT_RUN`이다. 실제 참여자 사용성은 기존 `OWNER_DEFERRED / NOT_RUN`을 유지한다.
+
+- [인수 빌드·화면별 적용표·잔여 사항](PM-028_MVP_ACCEPTANCE_CLOSEOUT.md) · [Owner 결정](https://github.com/wisberry2022/MetroManager/issues/227#issuecomment-7663089469) · [DR-05 #227](https://github.com/wisberry2022/MetroManager/issues/227) · [통합 #222](https://github.com/wisberry2022/MetroManager/issues/222)
+- [PM-028 작업과 승인 범위](tasks/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md) · [검증 결과](tasks/PM-028_RESULT.md). 후속 타이틀·저장 기능과 공개 배포는 이번 인수 범위에서 제외한다.
+
+## PM-027 디자인 재선정과 적용 이력
+
+아래 내용은 2026-11-30 당시의 실행 계획이다. 진행 상태와 인수 결과는 위 PM-028을 따른다.
 
 - Owner가 기존 디오라마 방향을 폐기하고 현재 MVP 기반의 신규 디자인 선택·실제 적용을 지시했다. [PM-027 착수안·OD-PM027-01](PM-027_POST_MVP_DESIGN_RESET_BRIEF.md), [디자인·개발·기획 요청서](requests/PM-027_DESIGN_RESET_DEPARTMENT_REQUESTS.md).
 - 2026-11-30 개정: **시안 결정 → 공통 요소 정의 → 디자인 시스템 구축 → 공통 컴포넌트 개발 → 실제 MVP 적용·검수**의 DR-01~05를 진행한다. 같은 이름·버전으로 디자인 규격과 Godot 구현을 연결하고 S01·P07에서 먼저 적용한 뒤 나머지 MVP 화면으로 확장한다.
@@ -22,7 +31,7 @@ HQ의 신규 계획·일정·공유 보고서는 이 디렉터리에 둡니다. 
 - 기존 디오라마 자료는 이력으로 보존하며 새 시안의 기본값으로 사용하지 않는다. 기존 MVP 최종 인수·전달·#92 종료·사용성/보관 이월은 아래 PM-026 상태를 유지한다.
 - [PM-027 작업·이번 Git/세션 전달 승인](tasks/PM-027_POST_MVP_DESIGN_RESET.md), [검증 결과](tasks/PM-027_RESULT.md). 문서 게시와 실제 발송/수신·시안 선택·제품 검수를 구분한다.
 
-## 현재 인수·증거 진입점 — PM-026 / 2026-11-29
+## 기존 MVP 인수·전달 이력 — PM-026 / 2026-11-29
 
 - **MVP_OWNER_FINAL_ACCEPTED / SUPPORT_SPEC_OWNER_ADOPTED / OWNER_PLAY_PACKAGE_DELIVERED**. [MVP 최종 인수·패키지·이슈 종료 기록](PM-026_MVP_FINAL_ACCEPTANCE_AND_DELIVERY.md). Owner가 REC-PM025-01·02를 전부 채택하고 MVP를 최종 인수했다.
 - [W09 최종 증거표](W09_FINAL_EVIDENCE_MATRIX.md): 이름 적용·자동/성능·Design/Planning·E08 패키지·R09 인수를 연결한다. [채택된 지원 권고와 과거 이력](PM-025_W09_REVIEW_AND_SUPPORT_RECOMMENDATION.md), [W09 계획](PM-024_W09_EXECUTION_PLAN.md), [부서별 현재 범위](requests/PM-024_W09_DEPARTMENT_REQUESTS.md).

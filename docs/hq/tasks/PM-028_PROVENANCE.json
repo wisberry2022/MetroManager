@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "task_id": "PM-028",
+  "primary_agent_id": "AGT-PM-0004",
+  "base_sha": "db76ed7c52cf8d4def3783e3a0454151e0d143fd",
+  "artifacts": [
+    {
+      "path": "docs/hq/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0004",
+      "modified_by": "AGT-PM-0004",
+      "created_by": "AGT-PM-0004",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/tasks/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md",
+        "https://github.com/wisberry2022/MetroManager/issues/227#issuecomment-7663089469",
+        "https://github.com/wisberry2022/MetroManager/pull/307"
+      ],
+      "blob_sha": "2dc440d9700114e898c6472693253e88aab8e286"
+    },
+    {
+      "path": "docs/hq/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PM-0004",
+      "modified_by": "AGT-PM-0004",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/tasks/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md",
+        "https://github.com/wisberry2022/MetroManager/issues/227#issuecomment-7663089469",
+        "https://github.com/wisberry2022/MetroManager/pull/307"
+      ],
+      "blob_sha": "f4216abdf37af88f8adc306364667a69b8484b34",
+      "old_blob_sha": "919890c67a7ff7227a7d816c45d113b3846b8449"
+    },
+    {
+      "path": "docs/hq/tasks/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0004",
+      "modified_by": "AGT-PM-0004",
+      "created_by": "AGT-PM-0004",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/tasks/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md",
+        "https://github.com/wisberry2022/MetroManager/issues/227#issuecomment-7663089469",
+        "https://github.com/wisberry2022/MetroManager/pull/307"
+      ],
+      "blob_sha": "5ee28c6814a7337d0b5035885c23902a7f358511"
+    },
+    {
+      "path": "docs/hq/tasks/PM-028_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PM-0004",
+      "modified_by": "AGT-PM-0004",
+      "created_by": "AGT-PM-0004",
+      "contributors": [],
+      "source_refs": [
+        "docs/hq/tasks/PM-028_MVP_ACCEPTANCE_CLOSEOUT.md",
+        "https://github.com/wisberry2022/MetroManager/issues/227#issuecomment-7663089469",
+        "https://github.com/wisberry2022/MetroManager/pull/307"
+      ],
+      "blob_sha": "787e011ba8e1013c65f8d9d295289249f0501290"
+    }
+  ],
+  "notes": "REPORT_ONLY. HQ acceptance closeout and Owner-approved performance exception for DEV-039 candidate-01. This manifest excludes itself."
+}
