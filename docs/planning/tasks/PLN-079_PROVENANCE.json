@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "task_id": "PLN-079",
+  "primary_agent_id": "AGT-PLN-0028",
+  "base_sha": "ba370c051b4e535ae0c5b4f47fe28b2f9704c5b2",
+  "artifacts": [
+    {
+      "path": "docs/planning/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/planning/title-screen/README.md"
+      ],
+      "old_blob_sha": "42fb940f333a1686a9e6ead95c32a9d7108c392a",
+      "blob_sha": "446d487f41f568790fbfd9ece37517fc0eac3062"
+    },
+    {
+      "path": "docs/planning/title-screen/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/tasks/DSG-014_RESULT.md"
+      ],
+      "old_blob_sha": "8084524b32ae056431383b64c3919a324d207a29",
+      "blob_sha": "d67051d467eddae87553a63632c9a6b6689b8834"
+    },
+    {
+      "path": "docs/planning/title-screen/COMPANY_INFORMATION.md",
+      "change_type": "add",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/tasks/PLN-079_NEW_GAME_COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html",
+        "docs/design/tasks/DSG-014_RESULT.md"
+      ],
+      "blob_sha": "23f7446766b4ec4bfe4907a5e752917b7f96db4e"
+    },
+    {
+      "path": "docs/planning/tasks/PLN-079_NEW_GAME_COMPANY_INFORMATION.md",
+      "change_type": "add",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "2026-12-13 Desktop 기획 Owner 회사 정보 목업 확정 및 지역 선택 보류 지시",
+        "docs/design/tasks/DSG-014_RESULT.md"
+      ],
+      "blob_sha": "aa0c37e3ee19c6217d68377610f704d2ac4095e2"
+    },
+    {
+      "path": "docs/planning/tasks/PLN-079_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-PLN-0028",
+      "modified_by": "AGT-PLN-0028",
+      "created_by": "AGT-PLN-0028",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/tasks/PLN-079_NEW_GAME_COMPANY_INFORMATION.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html",
+        "docs/design/tasks/DSG-014_RESULT.md"
+      ],
+      "blob_sha": "156516509e7cdbcdb7d8654d055d3e913294f657"
+    }
+  ]
+}
