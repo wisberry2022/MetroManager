@@ -47,3 +47,7 @@
 ## REG-01 후속 미결
 
 [24개 OPEN 묶음](REG-01-H_INTEGRATION_REVIEW.md#open-questions). 기존 미결은 별도 해결 근거 없이 종료하지 않는다.
+
+## PLN-076 · REG-02 국가 지도 및 공간 체계
+
+[REG-02-I 후속 24개](REG-02-I_INTEGRATION_REVIEW.md#open-questions) OPEN. 실제 경계·지명·판정 오차, 고립 지역의 확장, 권한과 실적, 전환 및 제품 검증은 남아 있다. 선행 미결을 자동 종료하지 않는다.
