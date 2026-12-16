@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "DSG-015",
+  "primary_agent_id": "AGT-DSG-0007",
+  "base_sha": "4752ec3ad1428ace1dc3d98bf9ca95bfe9325c2f",
+  "artifacts": [
+    {
+      "path": "docs/design/assets/source/dsg_015/metromanager-new-game.html",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0007",
+      "modified_by": "AGT-DSG-0007",
+      "created_by": "AGT-DSG-0007",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html",
+        "docs/design/tasks/DSG-015_CENTER_COMPANY_TRANSFER.md"
+      ],
+      "blob_sha": "7c9f445aa0b9d24c1baa71122304752619cb4656"
+    },
+    {
+      "path": "docs/design/tasks/DSG-015_CENTER_COMPANY_TRANSFER.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0007",
+      "modified_by": "AGT-DSG-0007",
+      "created_by": "AGT-DSG-0007",
+      "contributors": [],
+      "source_refs": [
+        "2026-12-16 Owner 게임 시작 환승선과 회사 정보 입력란 중앙 배치 요청",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html",
+        "2026-12-16 Owner 메뉴 노선도 축소 및 사각 테두리와 순번 제거 요청",
+        "2026-12-16 Owner DSG-015 수정 목업 확정 및 원격 main 병합 요청"
+      ],
+      "blob_sha": "e44687bd0e3e546960d5ba3688e42f4b258d197c"
+    },
+    {
+      "path": "docs/design/tasks/DSG-015_RESULT.md",
+      "change_type": "add",
+      "agent_id": "AGT-DSG-0007",
+      "modified_by": "AGT-DSG-0007",
+      "created_by": "AGT-DSG-0007",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-015_CENTER_COMPANY_TRANSFER.md",
+        "docs/design/assets/source/dsg_015/metromanager-new-game.html"
+      ],
+      "blob_sha": "f3ec201c4fac862e86d1924033aff805a387535e"
+    },
+    {
+      "path": "docs/design/README.md",
+      "change_type": "modify",
+      "agent_id": "AGT-DSG-0007",
+      "modified_by": "AGT-DSG-0007",
+      "created_by": "UNKNOWN",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/tasks/DSG-015_CENTER_COMPANY_TRANSFER.md",
+        "docs/design/tasks/DSG-015_RESULT.md"
+      ],
+      "old_blob_sha": "a1da0a1110b32941029e11cb46b24c571e0391f8",
+      "blob_sha": "538466c91f9406f0a45956daeb059a4dd8dcce9b"
+    }
+  ]
+}
