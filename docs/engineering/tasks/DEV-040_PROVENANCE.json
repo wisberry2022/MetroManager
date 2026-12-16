@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "task_id": "DEV-040",
+  "primary_agent_id": "AGT-DEV-0005",
+  "base_sha": "4e313d19fd83299e07681c6878ebf3ef698c2655",
+  "artifacts": [
+    {
+      "path": "assets/ui/title_mark.svg",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "d27b3f0a7b1fa6fb099231f9100ab6584bf32cf9"
+    },
+    {
+      "path": "assets/ui/title_mark.svg.import",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "f59c18a6886d6c1ad4b2e06a7192f5c1a3d4c9af"
+    },
+    {
+      "path": "assets/ui/title_train.svg",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "019e66da3683afedd0c8904095d69f84dc905d6a"
+    },
+    {
+      "path": "assets/ui/title_train.svg.import",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "66c2a963d8d3eb2ab7494ccee2bffd4a6687c9d3"
+    },
+    {
+      "path": "docs/engineering/tasks/DEV-040_POST_MVP_TITLE.md",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "55ed73b44047873712df385d2ccec2f17243f09b"
+    },
+    {
+      "path": "project.godot",
+      "change_type": "modify",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md"
+      ],
+      "blob_sha": "577cc487aeb564f7fc96d624e9be53468244d522",
+      "old_blob_sha": "0d42c2d289447eb4c984c3845fa861843aa716a1"
+    },
+    {
+      "path": "scenes/title.tscn",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md"
+      ],
+      "blob_sha": "bc3f67fc015f79d85a5f7d33a95de78d4c983b8b"
+    },
+    {
+      "path": "scripts/ui/title_company_form.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "6d22e04fcc3b0555a1ae71e4d588c7dc2d213ab8"
+    },
+    {
+      "path": "scripts/ui/title_company_form.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "a822653ec10b14038a52543d9a54be2906dba17a"
+    },
+    {
+      "path": "scripts/ui/title_dialog.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "1384e53c1f375da84df382cfe4652411142a5617"
+    },
+    {
+      "path": "scripts/ui/title_dialog.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "7ef02e07cc3fcebb24a6a3ec8538bce223a6e9ff"
+    },
+    {
+      "path": "scripts/ui/title_name_input.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "e820ab02a16df2a77105501453c64f193bbce4b4"
+    },
+    {
+      "path": "scripts/ui/title_name_input.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "815b4c112b2559e6b6ebbe0d8d7d7fd7801200bd"
+    },
+    {
+      "path": "scripts/ui/title_rail.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "69cd0bd15fe304cf6072aebbc1622f03151cf8fb"
+    },
+    {
+      "path": "scripts/ui/title_rail.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "827e04ce1eca0fcaec5df8acf772123b67b090e6"
+    },
+    {
+      "path": "scripts/ui/title_screen.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "f7656b13078dd8f388934b9134cc1a87752defa8"
+    },
+    {
+      "path": "scripts/ui/title_screen.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "093e0f9ddc9120e89ca57f1c5457f6e3445e151b"
+    },
+    {
+      "path": "scripts/ui/title_theme.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "0cceaac894ba3f3c5158b4c65aba242bc4612f73"
+    },
+    {
+      "path": "scripts/ui/title_theme.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "8d224d98db5a15c7bfe27ce0a3e36ff548b2df8e"
+    },
+    {
+      "path": "tests/game/run_title_tests.gd",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "edd3ae4481689a9034b5bd4e716443717a7e243b"
+    },
+    {
+      "path": "tests/game/run_title_tests.gd.uid",
+      "change_type": "add",
+      "agent_id": "AGT-DEV-0005",
+      "contributors": [],
+      "source_refs": [
+        "docs/planning/title-screen/README.md",
+        "docs/planning/title-screen/COMPANY_INFORMATION.md",
+        "docs/design/assets/source/dsg_013/metromanager-title.html",
+        "docs/design/assets/source/dsg_014/metromanager-new-game.html"
+      ],
+      "blob_sha": "fb0285eaa64e3b61713901c8b2472121d9801ecb"
+    }
+  ]
+}
