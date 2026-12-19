@@ -163,3 +163,17 @@ DPT-01 대조 기준 `617889ef2a4b723a887f54c6564fd965bc25eb39`. 위 DPT-00 최�
 | [보상](../employee/EMP-06-D_COMPENSATION.md) · [복지](../employee/EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) | 실제 발생·지급·수혜를 확인하고 기존 약정과 대행수당을 유지한다. |
 | [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) · [C01 인계](../employee/C01_EMP_SHIFT_AND_HANDOVER.md) · [임금](../employee/C01_EMP_PAY_AND_OBJECTIONS.md) | 기존 관제·운행 충족과 실제 인수·해제·시간 귀속 보존. 범용 수치 자동 이식 금지. |
 | [후속 추적](OPEN_QUESTIONS.md#dpt-07-followups) | DPT-08 비용 귀속, EMP 편입·요율, 이동·행사·저장·UI·검증을 별도로 다룬다. |
+
+## DPT-08
+
+[승인 정본](DPT-08_BUDGETS_RESOURCES_AND_COLLABORATION.md) · [결정 색인](DPT-08_DECISION_INDEX.md) · [통합 검토](DPT-08-H_INTEGRATION_REVIEW.md) · [기대 검증](DPT-08_EXPECTED_VALIDATION.md)
+
+| 선행 기준 | DPT-08의 적용 범위 |
+|---|---|
+| [DPT-00](DPT-00_FOUNDATION.md) · [DPT-01](DPT-01_STANDARD_DEPARTMENTS.md) · [DPT-02](DPT-02_ORGANIZATION_AND_STAFFING.md) | 단일 주 소속, 주관 책임과 겸임 권한을 보존한다. 지원 요청만으로 인사권을 넘기지 않는다. |
+| [DPT-03](DPT-03_PRODUCTIVITY_AND_WORKLOAD.md) · [DPT-04](DPT-04_DEPARTMENT_EFFECTS.md) | 원본 작업과 실제 인력시간으로 DP를 계산한다. 인정 기여율과 회사 효과를 중복 가산하지 않는다. |
+| [DPT-05](DPT-05_CUSTOM_DEPARTMENTS_AND_TEAMS.md) · [DPT-06](DPT-06_INSTALLATION_LIMITS_COSTS_AND_LIFECYCLE.md) | 사용자 설정과 확정 예약을 보존한다. 폐쇄·통합은 최종 인원·슬롯·정원·비용과 미완료 인계를 함께 검증한다. |
+| [DPT-07](DPT-07_WORK_SCHEDULES_AND_SHIFTS.md) · [교대 통합 검토](DPT-07-H_INTEGRATION_REVIEW.md) | 개인별 시간, 배정 효력, 주 소속 동률, 공백, 인계 및 휴식 기준은 H-R04~09에 연결한다. 부서별 인건비 귀속은 G에 따른다. |
+| [EMP 수행](../employee/EMP-03-C_TASK_EXECUTION.md) · [만족도](../employee/EMP-04_SATISFACTION.md) · [보상](../employee/EMP-06-D_COMPENSATION.md) · [복지](../employee/EMP-07-D_FAMILY_REST_AND_EXCHANGE.md) | 양립 허용 범위와 기존 지급 의무를 우선한다. 내부 비용 귀속만으로 임금·만족도·복지를 변경하지 않는다. |
+| [Gate 2](../PLN-001_GATE2_FINAL_APPROVAL.md) · [C01 인계](../employee/C01_EMP_SHIFT_AND_HANDOVER.md) · [임금](../employee/C01_EMP_PAY_AND_OBJECTIONS.md) · [REG/RIF](../region/README.md) | 기존 충족·운행·지급 및 지역 관할과 공개 범위를 유지한다. |
+| [후속 추적](OPEN_QUESTIONS.md#dpt-08-followups) | 정보 공개는 DPT-09, 저장·복구·장기 검증은 DPT-10에 인계한다. 회계 수치와 구현 검증은 각각 소관에서 다룬다. |
