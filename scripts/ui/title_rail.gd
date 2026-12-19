@@ -46,7 +46,11 @@ var blocked := false
 var branch := false
 var editing := false
 var target := 0
-var progress := 0.0
+var progress := 0.0:
+	set(value):
+		progress = value
+		if moving and branch and selected == START:
+			_company_buttons()
 var keys: Dictionary[String,Button] = {}
 var keyboard := false
 var info_open := false
@@ -111,7 +115,17 @@ func _pan(at: int) -> float:
 	return maxf(0, at - 1.45)
 
 
+func _company_x() -> float:
+	# 지역 선택까지 이동해도 카메라는 회사 정보 역에서 멈춘다.
+	var pan := float(mini(step, 1))
+	if moving:
+		pan = lerpf(pan, mini(target, 1), smoothstep(0, 1, progress))
+	return lerpf(_axis.x, size.x * 0.5 - _line_gap, pan)
+
+
 func _spur(i: int) -> Vector2:
+	if selected == START:
+		return Vector2(_company_x() + _line_gap * i, _axis.y)
 	return _axis + Vector2(_line_gap * (i - _pan(step)), 0)
 
 
@@ -139,7 +153,7 @@ func refresh() -> void:
 	_back = clampf(size.y * 0.15, 82, 140)
 	_stub = clampf(size.x * 0.03, 34, 56)
 	_line_gap = (
-		minf(size.x * 0.25, 360)
+		minf(size.x * 0.35, maxf(size.x * 0.25, 332))
 		if selected == START
 		else minf(_gap * 0.77, minf(size.x * 0.27, 224))
 	)
@@ -149,16 +163,18 @@ func refresh() -> void:
 	if size.x <= 680:
 		_axis.x = size.x * 0.125
 		_edge = 16
-		_line_gap = minf(size.x * 0.39, 230) if selected == START else _line_gap
+		_line_gap = size.x * 0.39 if selected == START else _line_gap
 		_gap = clampf(size.y * 0.235, 126, 210)
 	var focused := get_viewport().gui_get_focus_owner()
 	for button: Button in keys.values():
 		button.hide()
-	if branch:
+	if branch and selected == START:
+		if _compact_form():
+			_back = 114
+		_company_buttons()
+	elif branch:
 		_place("back", "메인으로", Rect2(_axis.x + 12, _axis.y - _back, 88, 36))
-		if selected == START:
-			_company_buttons()
-		elif step > 0:
+		if step > 0:
 			_save_buttons()
 	else:
 		_main_buttons()
@@ -204,6 +220,7 @@ func _main_buttons() -> void:
 
 
 func _company_buttons() -> void:
+	_place("back", "메인으로", Rect2(_company_x() + 12, _axis.y - _back, 88, 36))
 	var origin := Vector2(56, 62 + lift * lift_distance())
 	_place("company", "회사 정보", Rect2(_spur(1) - origin, Vector2(112, 87)), not editing)
 	var label := "지역 선택" if unlocked else "지역 선택, 회사 정보 작성 후 개통"
@@ -247,13 +264,19 @@ func _small_size() -> int:
 	return roundi(clampf(size.x * 0.0105, 13, 17))
 
 
+func _compact_form() -> bool:
+	return size.y < 720
+
+
 func form_rect() -> Rect2:
-	var gutter := clampf(size.x * 0.01, 12, 20)
-	var start := _axis.x + 22 + _width("환경 설정", _small_size(), _bold) + gutter
-	var width := minf(464, size.x - gutter - start)
-	var x := clampf(_axis.x + _line_gap - width * 0.5, start, size.x - gutter - width)
-	var y := _axis.y - _back + 49
-	return Rect2(x, y + lift_distance() * (1 - lift), width, size.y - y - _bottom - 100)
+	var inset := 20.0
+	if size.x > 950:
+		inset = 22 + _width(NAMES[SETTINGS], _small_size(), _bold) + clampf(size.x * 0.01, 12, 20)
+	var width := minf(464, 2 * (_line_gap - inset))
+	var y := _axis.y - _back + (43 if _compact_form() else 49)
+	return Rect2(
+		(size.x - width) * 0.5, y + lift_distance() * (1 - lift), width, size.y - y - _bottom - 112
+	)
 
 
 func lift_distance() -> float:
@@ -332,8 +355,11 @@ func _motion() -> Dictionary:
 	var angle := 0.0
 	if branch:
 		var end := target if moving else step
-		var pan := lerpf(_pan(step), _pan(end), p - 0.26 * p * (1 - p))
-		origin.x -= pan * _line_gap
+		if selected == START:
+			origin.x = _company_x()
+		else:
+			var pan := lerpf(_pan(step), _pan(end), p - 0.26 * p * (1 - p))
+			origin.x -= pan * _line_gap
 		car.x = origin.x + _line_gap * lerpf(step, end, p)
 		angle = PI * 0.5
 		if step == 0:
@@ -418,13 +444,10 @@ func _draw_stop(i: int, pos: Vector2) -> void:
 	if absi(i - selected) == 1:
 		if moving and not branch and i == target and not blocked:
 			dim *= 1 - smoothstep(0.48, 0.78, smoothstep(0, 1, progress))
-		_text(
-			NAMES[i],
-			pos + Vector2(_stub + 6 if spur else 22, 0),
-			_small_size(),
-			Color(label, dim),
-			_bold
-		)
+		var offset := _stub + 6 if spur else 22.0
+		if i == SETTINGS and branch and selected == START and size.x <= 950:
+			offset = -18 - _width(NAMES[i], _small_size(), _bold)
+		_text(NAMES[i], pos + Vector2(offset, 0), _small_size(), Color(label, dim), _bold)
 
 
 func _transfer(origin: Vector2) -> void:
@@ -590,13 +613,17 @@ func _branch_labels() -> void:
 	_text(feedback, at + Vector2(0, 80), 13, TitleStyle.GOLD, _plain, true)
 
 
+func _map_rect() -> Rect2:
+	var gap := clampf(size.x * 0.0525, 62, 76)
+	var height := 43 + clampf(size.x * 0.009, 12, 13) * 1.35
+	var extent := Vector2(gap * (NAMES.size() - first()), height)
+	return Rect2(size - Vector2(_edge, _bottom) - extent, extent)
+
+
 func _map() -> void:
-	var width := clampf(size.x * 0.31, 310, 470)
-	var corner := size - Vector2(_edge + width, _bottom + 99)
-	draw_rect(Rect2(corner, Vector2(width, 99)), Color("0c0c0c"))
-	draw_rect(Rect2(corner, Vector2(width, 99)), Color("37332b"), false, 1)
-	draw_line(corner, corner + Vector2(width, 0), Color("a28b5d"), 1)
-	var p := corner + Vector2(22, 25)
+	var bounds := _map_rect()
+	var corner := bounds.position
+	var p := corner + Vector2(10, 10)
 	draw_polyline(
 		PackedVector2Array([p, p + Vector2(4, 0), p + Vector2(7, -6), p + Vector2(10, -6)]),
 		TitleStyle.GOLD,
@@ -605,17 +632,11 @@ func _map() -> void:
 	)
 	_dot(p, 2.5, TitleStyle.GOLD, false, 1)
 	_dot(p + Vector2(10, -6), 2.5, TitleStyle.GOLD, false, 1)
-	_text("메뉴 노선도", corner + Vector2(43, 22), 12, Color("e9e4d8"), _bold)
+	_text("메뉴 노선도", corner + Vector2(27, 7), 11, Color("cbc4b6"), _bold)
 	var count := NAMES.size() - first()
-	_text(
-		"%02d / %02d" % [selected - first() + 1, count],
-		corner + Vector2(width - 65, 22),
-		12,
-		Color("b4a585"),
-		_plain
-	)
-	var gap := (width - 28) / count
-	var begin := corner + Vector2(14 + gap * 0.5, 50)
+	var gap := bounds.size.x / count
+	var pixels := roundi(clampf(size.x * 0.009, 12, 13))
+	var begin := corner + Vector2(gap * 0.5, 30)
 	for i in range(count - 1):
 		var a := begin + Vector2(i * gap, 0)
 		if i == 0 and saves.is_empty():
@@ -626,12 +647,12 @@ func _map() -> void:
 		var spot := begin + Vector2(i * gap, 0)
 		var active := selected == first() + i
 		var closed := i == 0 and saves.is_empty()
-		_dot(spot, 10 if active else 6, TitleStyle.GOLD if active else Color("a49c8d"), closed)
+		_dot(spot, 8 if active else 5, TitleStyle.GOLD if active else Color("a49c8d"), closed)
 		var tint := TitleStyle.MUTED if closed else Color("d5d1c8")
 		_text(
 			NAMES[first() + i],
-			spot + Vector2(0, 25),
-			13 if gap < 70 else 14,
+			spot + Vector2(0, 13 + pixels * 0.675),
+			pixels,
 			TitleStyle.GOLD if active else tint,
 			_bold if active else _plain,
 			true

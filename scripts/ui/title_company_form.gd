@@ -29,17 +29,18 @@ var _tip := PanelContainer.new()
 var _explanation: Label
 var _whitespace := RegEx.create_from_string("^[\\s\\p{Z}]+|[\\s\\p{Z}]+$")
 var _editing := false
+var _compact := true
 
 
 func _ready() -> void:
-	var style := TitleStyle.panel(Color("0c0e0f"), Color("3d3635"), TitleStyle.RED, 21, 18)
-	style.content_margin_bottom = 4
+	var style := TitleStyle.panel(Color("0c0e0f"), Color("3d3635"), TitleStyle.RED, 21, 13)
+	style.content_margin_bottom = 12
 	add_theme_stylebox_override("panel", style)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	add_child(_scroll)
 	_content.size_flags_horizontal = SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation", 14)
+	_content.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_content)
 	_content.add_child(TitleStyle.label("회사 정보 입력", 21, TitleStyle.PAPER, true))
 	var names := _row()
@@ -138,8 +139,6 @@ func _blur(i: int) -> void:
 
 func _show_error(i: int, value: bool) -> void:
 	_errors[i].visible = value
-	var invalid := _errors[0].visible or _errors[1].visible
-	_content.add_theme_constant_override("separation", 6 if invalid else 14)
 	fields[i].accessibility_description = _errors[i].text if value else ""
 	_input_style(fields[i], value)
 
@@ -278,8 +277,13 @@ func end() -> void:
 
 
 func arrange(bounds: Rect2) -> void:
+	var panel := get_theme_stylebox("panel")
+	var compact := get_viewport_rect().size.y < 720
+	if _compact != compact:
+		_compact = compact
+		panel.content_margin_top = 13 if compact else 18
+		panel.content_margin_bottom = 12 if compact else 17
+		_content.add_theme_constant_override("separation", 8 if compact else 14)
+	var height := _content.get_combined_minimum_size().y + panel.get_minimum_size().y
 	position = bounds.position.round()
-	size = (
-		Vector2(bounds.size.x, minf(bounds.size.y, _content.get_combined_minimum_size().y + 36))
-		. floor()
-	)
+	size = Vector2(bounds.size.x, minf(bounds.size.y, height)).floor()
