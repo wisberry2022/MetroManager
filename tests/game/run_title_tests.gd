@@ -25,6 +25,7 @@ func _run() -> void:
 		ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/title.tscn",
 		"title is default"
 	)
+	await _transfer_layout()
 	await _fresh()
 	await _main()
 	await _ime()
@@ -87,6 +88,53 @@ func _click(control: Control) -> void:
 
 func _tick(seconds: float = 1.0) -> void:
 	_view._process(seconds)
+
+
+func _transfer_layout() -> void:
+	await _fresh()
+	_check(_rail._map_rect().size.round() == Vector2(248, 59), "four menu stops")
+	_check(_rail._motion().origin.is_equal_approx(Vector2(518.4, 317.52)), "initial main")
+	_key(KEY_ENTER)
+	_tick(0.39)
+	_check_pan(381.2, 547.2)
+	_tick()
+	_tick()
+	await _layout()
+	_check_pan(244, 576)
+	_check(_rail.keys.region.get_rect().get_center().x == 908, "region hit area")
+	var form := _view.form
+	_key(KEY_TAB)
+	_key(KEY_TAB)
+	_key(KEY_TAB, true)
+	await _layout()
+	_check(form._errors[0].visible and form._errors[1].visible, "both errors visible")
+	_check(not form._scroll.get_v_scroll_bar().visible, "both errors fit")
+	_check(form._scroll.get_global_rect().encloses(form.next.get_global_rect()), "error footer")
+	_check(form.get_rect().get_center().x == 576, "form centered")
+	var label_end := 244 + 22 + _rail._width("환경 설정", _rail._small_size(), _rail._bold)
+	_check(form.position.x >= label_end + 12, "settings clearance")
+	_check(_rail._map_rect().position.y - form.get_rect().end.y >= 48, "menu clearance")
+	var wide := Rail.new()
+	root.add_child(wide)
+	wide.size = Vector2(1437, 732)
+	wide.branch = true
+	wide.step = 1
+	wide.refresh()
+	_check(wide._map_rect().size.round() == Vector2(302, 60), "wide menu")
+	_check(wide.form_rect().get_center().x == 718.5, "wide form centered")
+	_check(wide._motion().train.x == 718.5, "wide train centered")
+	wide.free()
+
+
+func _check_pan(junction: float, car: float) -> void:
+	var motion := _rail._motion()
+	_check(is_equal_approx(motion.origin.x, junction), "main track x")
+	_check(is_equal_approx(motion.train.x, car), "train x")
+	_check(_rail.keys.back.position.x == roundf(junction + 12), "back follows junction")
+	_check(
+		_rail.keys.company.get_rect().get_center().x == roundf(junction + 332), "company hit area"
+	)
+	_check(_rail.selected == Rail.START, "menu highlights game start")
 
 
 func _main() -> void:
@@ -323,7 +371,10 @@ func _company() -> void:
 	_check(name.has_focus() and name.text == "  새봄철도  ", "reopen")
 	_check(_rail.keys.region.get_global_rect().end.y < form.position.y, "lift hitbox")
 	_click(_rail.keys.region)
+	_tick(0.28)
+	_check_pan(244, 742)
 	_tick()
+	_check_pan(244, 908)
 	_check(
 		_rail.step == 2 and not form.visible and name.text == "새봄철도" and ceo.text == "한결",
 		"region and trim"
@@ -351,6 +402,8 @@ func _company() -> void:
 	_tick()
 	_check(_rail.step == 2, "depart button")
 	_click(_rail.keys.company)
+	_tick(0.28)
+	_check_pan(244, 742)
 	_tick()
 	await _layout()
 	_check(_rail.editing and name.has_focus(), "return by company stop")
@@ -361,7 +414,10 @@ func _company() -> void:
 	_click(_rail.keys.back)
 	await _layout()
 	_click(_view.dialog.confirm)
+	_tick(0.24)
+	_check_pan(381.2, 547.2)
 	_tick()
+	_check(is_equal_approx(_rail._motion().origin.x, 518.4), "main restored")
 	_check(not form.has_draft() and not _rail.branch and _rail.keys.entry.has_focus(), "discard")
 	_key(KEY_ENTER)
 	_tick()
@@ -383,6 +439,7 @@ func _saves() -> void:
 	_tick()
 	_check(_rail.note == "저장된 게임이 없습니다." and not _rail.branch, "empty distinct")
 	await _fresh(true, [ONE, TWO])
+	_check(_rail._map_rect().size.round() == Vector2(310, 59), "five menu stops")
 	_key(KEY_UP)
 	_check(_rail.selected == Rail.RESUME and not _rail.moving, "resume top")
 	_key(KEY_ENTER)
@@ -401,6 +458,8 @@ func _saves() -> void:
 	_tick()
 	_key(KEY_RIGHT)
 	_check(not _rail.moving and _rail.step == 2 and _opened.size() == 1, "save right end")
+	_check(_rail._motion().train.is_equal_approx(_rail._spur(2)), "save train and stop")
+	_check(_rail.keys.back.position.x == 530, "save back stays on main axis")
 	_key(KEY_LEFT)
 	_tick()
 	_key(KEY_RIGHT)
