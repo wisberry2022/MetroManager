@@ -20,7 +20,7 @@
 | 회사 내부 상태값 | [통합 설계서·상세 명세·승인 이력](company-state/README.md) |
 | 직원 및 인사관리 시스템 | [EMP-xx 모듈 명세·결정·의존성](employee/README.md) |
 | 지역 및 지역 정보 | [REG-00~02·RIF-00~07 승인 명세·결정·의존성](region/README.md) |
-| 부서 관리 | [DPT-00~07 승인 명세·결정·의존성](department/README.md) |
+| 부서 관리 | [DPT-00~08 승인 명세·결정·의존성](department/README.md) |
 | 메인 타이틀과 새 게임 | [본선 메뉴·불러오기](title-screen/README.md) · [회사 정보 입력·확정 목업](title-screen/COMPANY_INFORMATION.md) |
 
 ## REG-01 지역 기획
@@ -36,3 +36,9 @@
 [승인 정본](department/DPT-07_WORK_SCHEDULES_AND_SHIFTS.md) · [결정 색인](department/DPT-07_DECISION_INDEX.md) · [통합 검토](department/DPT-07-H_INTEGRATION_REVIEW.md) · [기대 검증](department/DPT-07_EXPECTED_VALIDATION.md) · [티켓](tasks/PLN-077_DPT07_WORK_SCHEDULES_AND_SHIFTS.md) · [결과](tasks/PLN-077_RESULT.md)
 
 2026-12-13 KST · v1.0 · OWNER 승인 100건, 통합 12건, 부서 누적 561건. 제품 기대 검증 100건 NOT_RUN. 후속 20개 OPEN. POST-MVP 별도 활성화.
+
+## PLN-080 · DPT-08 부서 예산과 자원 배분 및 협업
+
+[승인 정본](department/DPT-08_BUDGETS_RESOURCES_AND_COLLABORATION.md) · [결정 색인](department/DPT-08_DECISION_INDEX.md) · [통합 검토](department/DPT-08-H_INTEGRATION_REVIEW.md) · [기대 검증](department/DPT-08_EXPECTED_VALIDATION.md) · [티켓](tasks/PLN-080_DPT08_BUDGETS_RESOURCES_AND_COLLABORATION.md) · [결과](tasks/PLN-080_RESULT.md) · [후속 20건](department/OPEN_QUESTIONS.md#dpt-08-followups)
+
+2026-12-19 KST · v1.0 · OWNER 승인 100건, 통합 검토 16건, 부서 누적 661건. 제품 기대 검증 100건 NOT_RUN. POST-MVP 별도 활성화.
